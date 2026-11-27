@@ -246,7 +246,7 @@ body.party.ingame .board{display:flex}
 <main class="stage" data-mode="map">
   <div id="pano" aria-label="Street photo viewer"></div>
   <div id="map" aria-label="Map of street photo coverage"></div>
-  <div class="empty" id="empty"><div><p>No street photo yet. Open the map, zoom in and tap a green line to step into the street.</p><button class="b go" id="bEmptyMap">Open the map</button></div></div>
+  <div class="empty" id="empty"><div><p>No street photo yet. Open the map, zoom in and tap a street to step into it.</p><button class="b go" id="bEmptyMap">Open the map</button></div></div>
   <div class="scope" id="scope" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <div class="ctl">
     <button class="cb" id="bMode" aria-label="Back to the street" title="Street / map"></button>
@@ -274,7 +274,7 @@ body.party.ingame .board{display:flex}
     <p class="why" id="stMsg" role="status" hidden></p>
     <p class="lede" id="lede">You get a random thing to find (an orange car, a rocket, a ship, even a whale). Jump anywhere on Earth, step into real street photos and hunt for it. Frame it in the scope, tap <b>Found it!</b> and an AI referee checks your photo.</p>
     <ul class="how">
-      <li><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Tap a green line on the map to step into the street. Drag to look around, tap the arrows to walk.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span id="howTap">Tap a street on the map to step into it.</span> Drag to look around, tap the arrows to walk.</li>
       <li><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M12 10v4M10 12h4"/></svg>Zoom in until it fills the scope, then tap Found it!</li>
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Quick finds score up to double. Hints halve the points.</li>
     </ul>
@@ -373,6 +373,9 @@ body.party.ingame .board{display:flex}
 'use strict';
 /* Optional: paste a Mapillary client token here when you host the game, so players skip that step. */
 const BUILT_IN_MAPILLARY_TOKEN = '';
+/* Google Street View (Maps JavaScript API + Street View Static API). The key is locked to this site in Google Cloud.
+   If it doesn't work here (e.g. the file is opened from a computer), the game falls back to Mapillary. */
+const GOOGLE_KEY = 'AIzaSyAGZ6dunLpRassNp64yB-zO2wZ2YEBS5Xc';
 /* Optional relay (TURN) servers for party mode, for networks that block direct connections between devices.
    Paste the entries your relay provider gives you, e.g. {urls: 'turns:relay.example.com:443?transport=tcp', username: '...', credential: '...'} */
 const RELAY_SERVERS = [
@@ -387,6 +390,8 @@ const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const okImg = (s, max = 3e6) => typeof s === 'string' && s.length < max && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
 const okId = s => /^\d{1,24}$/.test(String(s)) ? String(s) : '';
+const okPano = s => /^[A-Za-z0-9_-]{10,120}$/.test(String(s)) ? String(s) : '';
+const okSpot = f => f && (f.g ? okPano(f.iid) : okId(f.iid));
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY = 'streetspotter.v1';
@@ -534,6 +539,8 @@ const spr = o => `<span class="spr g-${o.g}"><svg viewBox="0 0 64 64" aria-hidde
 
 /* ---------- links ---------- */
 const mlyURL = iid => `https://www.mapillary.com/app/?pKey=${okId(iid)}&focus=photo`;
+const gURL = (pano, b) => `https://www.google.com/maps/@?api=1&map_action=pano&pano=${encodeURIComponent(okPano(pano))}&heading=${Math.round(((+b % 360) + 360) % 360)}`;
+const spotURL = f => f.g ? gURL(f.iid, f.b) : mlyURL(f.iid);
 const svURL = (la, ln, b) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${(+la).toFixed(6)},${(+ln).toFixed(6)}&heading=${Math.round(((+b % 360) + 360) % 360)}`;
 
 /* ---------- Mapillary data ---------- */
@@ -572,6 +579,7 @@ function thumbOf(cv) {
   return t.toDataURL('image/jpeg', .72);
 }
 async function snapStreet() {
+  if (curImg && curImg.g) return snapGoogle();
   const img = curImg, box = $('#pano').getBoundingClientRect(), sc = $('#scope').getBoundingClientRect();
   const cx = sc.left - box.left + sc.width / 2, cy = sc.top - box.top + sc.height / 2, h = sc.width * .75;
   const [c, a, b] = await Promise.all([[cx, cy], [cx - h, cy - h], [cx + h, cy + h]].map(p => viewer.unprojectToBasic(p).catch(() => null)));
@@ -676,11 +684,12 @@ function pick(t, used) {
 const fresh = o => ({o, hint: false, showHint: false, rej: 0});
 const potential = () => { const c = G0.cur; return Math.round(TIERS[c.o.t][1] * (c.hint ? .5 : 1) * Math.max(.4, .85 ** c.rej) / 10) * 10; };
 const worth = (sec, v) => Math.round(potential() * (1 + Math.max(0, 1 - sec / 180)) * (v ? 1 : .5) / 10) * 10;
-const spotNow = () => curImg ? {iid: String(curImg.id), la: +curImg.lngLat.lat.toFixed(6), ln: +curImg.lngLat.lng.toFixed(6), b: Math.round(bearing)} : null;
+const spotNow = () => curImg ? {iid: String(curImg.id), g: curImg.g ? 1 : 0, la: +curImg.lngLat.lat.toFixed(6), ln: +curImg.lngLat.lng.toFixed(6), b: Math.round(bearing)} : null;
 
-function newGame() {
+async function newGame() {
   if (NET.role) return;   // in a party the host starts the games
-  if (!mlyToken()) return openSetup('mly', 'Add your free Mapillary token so the game can load street photos.');
+  if (GS.state === 'loading') await GS.wait;
+  if (!streetOK()) return openSetup('mly', 'Add your free Mapillary token so the game can load street photos.');
   startMsg('');
   ['#ovStart', '#ovResults', '#ovGuide'].forEach(hide);
   $('#bMenu').hidden = true;
@@ -693,7 +702,7 @@ function nextRound() {
   if (G0.i >= G0.rounds) return endGame(false);
   G0.cur = fresh(pick(G0.plan[G0.i], G0.used)); G0.snap = null; G0.spot = null; G0.th = ''; G0.state = 'hunt';
   tStart(); render();
-  if (!curImg) toast('Zoom into a place, then tap a green line to step into the street.');
+  if (!curImg) toast(`Zoom into a place, then ${TAP()} to step into it.`);
 }
 function skip() {
   if (G0.skips > 0) { G0.skips--; G0.cur = fresh(pick(G0.cur.o.t, G0.used)); tStart(); render(); toast(`New target: ${G0.cur.o.n}`); return; }
@@ -701,7 +710,7 @@ function skip() {
 }
 async function onFound() {
   if (!G0 || G0.state !== 'hunt') return;
-  if (!curImg) { toast('Step into a street photo first: open the map and tap a green line.'); pulse('#bMode'); return; }
+  if (!curImg) { toast(`Step into a street first: open the map and ${TAP()}.`); pulse('#bMode'); return; }
   if (stage.dataset.mode !== 'street') { setMode('street'); toast('Line it up in the scope, then tap Found it!'); return; }
   const party = !!G0.party;
   if ((!party || NET.role === 'host') && !aiReady()) return openSetup('ai', party ? "Set up the AI referee (or tick the honor system). It checks everyone's finds." : 'Set up the AI referee so it can check your find.');
@@ -730,7 +739,7 @@ function oops(msg, key) { G0.err = msg; G0.errKey = key; G0.state = 'error'; ren
 function saveFind(o, f, v, th) {
   if (!f) return;
   const arr = (S.found[o.id] || []).map(({th, ...r}) => r);   // keep only the newest thumbnail
-  arr.unshift({...f, d: new Date().toISOString().slice(0, 10), v: v ? 1 : 0, th: th || ''});
+  arr.unshift({...f, d: new Date().toISOString().slice(0, 10), v: v ? 1 : 0, th: f.g ? '' : th || ''});   // Google's terms: don't store its imagery
   S.found[o.id] = arr.slice(0, 3);
   save();
 }
@@ -889,7 +898,7 @@ function showResults() {
   $('#rLog').innerHTML = L.map(x => {
     const found = x.status === 'found', ok = found && x.spot;
     const meta = found ? `${x.sec ? `${fmt(x.sec * 1000)} · ` : ''}${x.pts.toLocaleString()} pts<span class="badge${x.v ? ' v' : ''}">${x.v ? '✓ AI' : 'unverified'}</span>${x.first ? '<span class="badge v">First</span>' : ''}` : x.status === 'missed' ? 'Time ran out · 0 pts' : 'Gave up · 0 pts';
-    const links = ok ? `<span class="links"><a href="${mlyURL(x.spot.iid)}" target="_blank" rel="noopener">Photo ↗</a><a href="${svURL(x.spot.la, x.spot.ln, x.spot.b)}" target="_blank" rel="noopener">Street View ↗</a></span>` : '<span></span>';
+    const links = ok ? `<span class="links">${x.spot.g ? '' : `<a href="${mlyURL(x.spot.iid)}" target="_blank" rel="noopener">Photo ↗</a>`}<a href="${x.spot.g ? gURL(x.spot.iid, x.spot.b) : svURL(x.spot.la, x.spot.ln, x.spot.b)}" target="_blank" rel="noopener">Street View ↗</a></span>` : '<span></span>';
     return `<li>${ok ? pic(x.snap, x.o) : spr(x.o)}<div><b>${ESC(cap(x.o.n))}</b><small>${meta}</small>${x.seen ? `<small>AI: “${ESC(x.seen)}”</small>` : ''}</div>${links}</li>`;
   }).join('') || (party ? '' : '<li class="mute" style="display:block">Nothing logged this time.</li>');
   $('#copyBox').hidden = true;
@@ -897,10 +906,10 @@ function showResults() {
 }
 function resultText() {
   if (G0.party) return [`Street Spotter party, ${G0.rounds} rounds`, ...standings().map((p, k) => `${k + 1}. ${p.name}: ${p.score.toLocaleString()} pts (${p.finds} found)`),
-    ...G0.log.filter(x => x.status === 'found' && x.spot).map(x => `${x.v ? '✓' : '•'} I found ${x.o.n} in ${fmt(x.sec * 1000)}: ${mlyURL(x.spot.iid)}`)].join('\n');
+    ...G0.log.filter(x => x.status === 'found' && x.spot).map(x => `${x.v ? '✓' : '•'} I found ${x.o.n} in ${fmt(x.sec * 1000)}: ${spotURL(x.spot)}`)].join('\n');
   const got = G0.log.filter(x => x.status === 'found').length;
   return [`Street Spotter: ${G0.score.toLocaleString()} pts (${got}/${G0.rounds} found)`, ...G0.log.map(x => x.status === 'found' && x.spot
-    ? `${x.v ? '✓' : '•'} ${cap(x.o.n)} in ${fmt(x.sec * 1000)}: ${mlyURL(x.spot.iid)}`
+    ? `${x.v ? '✓' : '•'} ${cap(x.o.n)} in ${fmt(x.sec * 1000)}: ${spotURL(x.spot)}`
     : `✗ ${cap(x.o.n)}: gave up`)].join('\n');
 }
 $('#bCopy').onclick = () => {
@@ -920,10 +929,10 @@ function showGuide() {
 }
 $('#gGrid').onclick = e => {
   const b = e.target.closest('.gc.got'); if (!b) return;
-  const f = S.found[b.dataset.id][0]; if (!okId(f.iid)) return;
+  const f = S.found[b.dataset.id][0]; if (!okSpot(f)) return;
   ['#ovGuide', '#ovStart', '#ovResults'].forEach(hide);
   document.body.classList.add('explore'); $('#bMenu').hidden = false;
-  openImage(f.iid);
+  openSpot(f);
 };
 $('#bMenu').onclick = () => { $('#bMenu').hidden = true; document.body.classList.remove('explore'); renderStart(); show(G0 && G0.state === 'over' ? '#ovResults' : '#ovStart'); };
 $('#bGuide').onclick = showGuide; $('#bGuide2').onclick = showGuide; $('#bGClose').onclick = () => hide('#ovGuide');
@@ -939,9 +948,11 @@ const segR = $('#segRounds');
 const setRounds = n => { S.rounds = n; save(); segR.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === n)); };
 segR.onclick = e => { const b = e.target.closest('button'); if (b) setRounds(+b.dataset.r); };
 function renderStart() {
-  const ms = $('#mlyStatus'), hasM = !!mlyToken();
-  ms.textContent = hasM ? 'Mapillary token saved' : 'Needs a free Mapillary token'; ms.className = 'aist' + (hasM ? ' ok' : '');
-  $('#bMlyStart').textContent = hasM ? 'Change' : 'Set up';
+  const ms = $('#mlyStatus'), hasM = !!mlyToken(), g = useG();
+  ms.textContent = g ? 'Google Street View' : GS.state === 'loading' ? 'Connecting to Google Street View…' : hasM ? 'Mapillary token saved' : 'Needs a free Mapillary token';
+  ms.className = 'aist' + (g || hasM ? ' ok' : '');
+  $('#bMlyStart').hidden = g; $('#bMlyStart').textContent = hasM ? 'Change' : 'Set up';
+  $('#howTap').textContent = g ? 'Tap any street on the map to step into it.' : 'Tap a green line on the map to step into the street.';
   const ready = !!(S.ai.k[S.ai.p] || '').trim(), st = $('#aiStatus');
   st.textContent = S.ai.honor ? 'Off: honor system' : ready ? `${S.ai.p === 'claude' ? 'Claude' : 'Gemini'} key saved` : 'Not set up yet';
   st.className = 'aist' + (ready && !S.ai.honor ? ' ok' : '');
@@ -998,6 +1009,81 @@ $('#bSetSave').onclick = () => {
 $('#bSetClose').onclick = () => hide('#ovSetup');
 $('#bMlyStart').onclick = () => openSetup('mly'); $('#bAIStart').onclick = () => openSetup('ai'); $('#bSet').onclick = () => openSetup('');
 
+/* ---------- Google Street View (preferred when the key works here) ---------- */
+const GS = {state: GOOGLE_KEY ? 'loading' : 'off', pano: null, svc: null, wait: null};
+const useG = () => GS.state === 'on';
+const streetOK = () => useG() || !!mlyToken();
+const TAP = () => useG() ? 'tap any street' : 'tap a green line';
+GS.wait = new Promise(done => {
+  if (!GOOGLE_KEY) return done(false);
+  const end = st => { if (GS.state !== 'loading') return; GS.state = st; done(st === 'on'); addCoverage(); renderStart(); };
+  window.gm_authFailure = () => { if (GS.state === 'loading') end('failed'); else gFail(); };
+  window.__ssGoogle = () => end(window.google && google.maps && google.maps.StreetViewPanorama ? 'on' : 'failed');
+  const s = document.createElement('script'); s.async = true;
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_KEY)}&v=weekly&callback=__ssGoogle`;
+  s.onerror = () => end('failed');
+  document.head.appendChild(s);
+  setTimeout(() => end('failed'), 12000);
+});
+function gFail() {   // the key was refused (e.g. this copy isn't on the website): carry on with Mapillary
+  if (GS.state === 'failed') return;
+  const was = curImg && curImg.g;
+  GS.state = 'failed'; GS.pano = null; $('#pano').innerHTML = '';
+  if (was) { curImg = null; stage.classList.remove('has-img'); $('#empty').hidden = false; setMode('map'); if (G0 && G0.state === 'hunt') render(); }
+  addCoverage(); renderStart();
+  toast(mlyToken() ? "Google Street View isn't available here, so the game switched to Mapillary." : "Google Street View isn't available here. Add a Mapillary token in Setup to use free street photos instead.");
+}
+function gPano() {
+  if (GS.pano) return GS.pano;
+  const p = GS.pano = new google.maps.StreetViewPanorama($('#pano'), {visible: false, addressControl: false, fullscreenControl: false, motionTracking: false, motionTrackingControl: false, showRoadLabels: false, enableCloseButton: false, panControl: false, imageDateControl: false, clickToGo: true, linksControl: true, zoomControl: true});
+  const moved = () => {
+    const pos = p.getPosition(), id = p.getPano();
+    if (!pos || !okPano(id)) return;
+    curImg = {id, g: true, lngLat: {lat: pos.lat(), lng: pos.lng()}}; bearing = (p.getPov() || {}).heading || 0; onImage();
+  };
+  p.addListener('pano_changed', moved); p.addListener('position_changed', moved);
+  p.addListener('pov_changed', () => { bearing = p.getPov().heading || 0; updateMe(); });
+  p.addListener('status_changed', () => { if (p.getStatus() !== 'OK') { toast("Couldn't open that spot. Try another street nearby."); if (!curImg) setMode('map'); } });
+  return p;
+}
+async function nearestPano(lat, lng, far = 300) {
+  if (!GS.svc) GS.svc = new google.maps.StreetViewService();
+  for (const radius of [50, far]) {
+    try {
+      const r = await GS.svc.getPanorama({location: {lat, lng}, radius, preference: google.maps.StreetViewPreference.NEAREST, sources: [google.maps.StreetViewSource.OUTDOOR]});
+      const id = r && r.data && r.data.location && okPano(r.data.location.pano); if (id) return id;
+    } catch (e) { if (!/ZERO_RESULTS/.test(String(e && (e.code || e.message)))) throw e; }
+  }
+  return '';
+}
+function openPano(id) {
+  if (!useG() || !okPano(id)) return;
+  setMode('street');
+  const p = gPano(); p.setPano(id); p.setVisible(true);
+}
+function openSpot(f) {
+  if (!f.g) return openImage(f.iid);
+  if (useG()) return openPano(f.iid);
+  toast("Google Street View isn't available right now.");
+}
+/* the AI's photo: the scope area, re-shot by the Street View Static API at the same heading and pitch */
+async function snapGoogle() {
+  const p = GS.pano, pov = p.getPov(), z = p.getZoom() || 1;
+  const box = $('#pano').getBoundingClientRect(), sc = $('#scope').getBoundingClientRect();
+  const fov = Math.round(Math.max(10, Math.min(120, 180 / 2 ** z * (sc.width * 1.5) / Math.max(1, box.width))));
+  const u = new URL('https://maps.googleapis.com/maps/api/streetview');
+  Object.entries({size: '640x640', pano: curImg.id, heading: ((pov.heading % 360) + 360) % 360, pitch: Math.max(-89, Math.min(89, pov.pitch || 0)), fov, return_error_code: 'true', key: GOOGLE_KEY}).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u);
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    throw Object.assign(new Error(r.status === 403 && /not activated|not authorized|API/i.test(t) ? 'Turn on the Street View Static API for your Google key, then try again.' : "Couldn't grab the Street View photo. Try again."), {user: true});
+  }
+  const bmp = await createImageBitmap(await r.blob());
+  const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+  cv.getContext('2d').drawImage(bmp, 0, 0);
+  return {url: cv.toDataURL('image/jpeg', .86), th: thumbOf(cv)};
+}
+
 /* ---------- street photos (MapillaryJS) ---------- */
 const ICON_MAP = '<svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4zM9 4v13M15 6.5v13"/></svg>';
 const ICON_STREET = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><path d="M9.5 21v-6H8v-4.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2V15h-1.5v6z"/></svg>';
@@ -1023,7 +1109,7 @@ function onImage() {
 function updateMe() {
   if (!curImg) return;
   const ll = curImg.lngLat;
-  $('#svLink').href = svURL(ll.lat, ll.lng, bearing);
+  $('#svLink').href = curImg.g ? gURL(curImg.id, bearing) : svURL(ll.lat, ll.lng, bearing);
   if (!mapG || !window.maplibregl) return;
   if (!meMarker) {
     const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<i></i>';
@@ -1039,7 +1125,7 @@ function setMode(m) {
 }
 $('#bMode').onclick = () => {
   if (stage.dataset.mode === 'street') return setMode('map');
-  if (!curImg) { toast('Tap a green line on the map first.'); return; }
+  if (!curImg) { toast(`Open the map and ${TAP()} first.`); return; }
   setMode('street'); if (curImg && mapG) mapG.easeTo({center: [curImg.lngLat.lng, curImg.lngLat.lat], duration: 0});
 };
 $('#bEmptyMap').onclick = () => setMode('map');
@@ -1049,7 +1135,7 @@ function addCoverage() {
   if (!mapG || !mapReady) return;
   for (const id of ['mly-img', 'mly-seq', 'mly-ov']) if (mapG.getLayer(id)) mapG.removeLayer(id);
   if (mapG.getSource('mly')) mapG.removeSource('mly');
-  if (!mlyToken()) return;
+  if (!mlyToken() || useG()) return;
   mapG.addSource('mly', {type: 'vector', tiles: [`https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y}?access_token=${encodeURIComponent(mlyToken())}`], minzoom: 0, maxzoom: 14, attribution: '© Mapillary'});
   mapG.addLayer({id: 'mly-ov', type: 'circle', source: 'mly', 'source-layer': 'overview', maxzoom: 6, paint: {'circle-radius': 2, 'circle-color': '#05cb63', 'circle-opacity': .7}});
   mapG.addLayer({id: 'mly-seq', type: 'line', source: 'mly', 'source-layer': 'sequence', minzoom: 6, layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#05cb63', 'line-opacity': .85, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 14, 3, 18, 5]}});
@@ -1057,8 +1143,16 @@ function addCoverage() {
 }
 async function onMapClick(e) {
   if (stage.dataset.mode !== 'map') { if (wide()) setMode('map'); return; }
-  if (!mlyToken()) return openSetup('mly', 'Add your free Mapillary token so the game can load street photos.');
-  if (mapG.getZoom() < 12) { mapG.flyTo({center: e.lngLat, zoom: Math.min(mapG.getZoom() + 4, 15)}); toast('Zoom in, then tap a green line to step into the street.'); return; }
+  if (GS.state === 'loading') await GS.wait;
+  if (!streetOK()) return openSetup('mly', 'Add your free Mapillary token so the game can load street photos.');
+  if (mapG.getZoom() < 12) { mapG.flyTo({center: e.lngLat, zoom: Math.min(mapG.getZoom() + 4, 15)}); toast(`Zoom in, then ${TAP()} to step into it.`); return; }
+  if (useG()) {
+    toast('Looking for Street View here…');
+    let pano = '';
+    try { pano = await nearestPano(e.lngLat.lat, e.lngLat.lng); } catch (err) { toast("Couldn't reach Google Street View. Try again."); return; }
+    if (pano) openPano(pano); else toast('No Street View right there. Tap closer to a road.');
+    return;
+  }
   let id = '';
   try { const f = mapG.queryRenderedFeatures([[e.point.x - 7, e.point.y - 7], [e.point.x + 7, e.point.y + 7]], {layers: ['mly-img']})[0]; id = f && f.properties ? okId(f.properties.id) : ''; } catch (err) {}
   if (!id) {
@@ -1071,10 +1165,10 @@ async function goHotspot(h) {
   if (!mapG) return;
   setMode('map'); mapG.flyTo({center: [h[2], h[1]], zoom: h[3], duration: 2000}); toast(`Flying to ${h[0]}…`);
   try {
-    const id = await nearestImage(h[1], h[2]);
+    const g = useG(), id = g ? await nearestPano(h[1], h[2], 400) : await nearestImage(h[1], h[2]);
     await wait(2000);
-    if (id) openImage(id); else toast(`No street photos right at ${h[0]}. Tap a green line nearby.`);
-  } catch (e) { toast(mlyMsg(e)); }
+    if (id) (g ? openPano : openImage)(id); else toast(`No street photos right at ${h[0]}. ${cap(TAP())} nearby.`);
+  } catch (e) { toast(useG() ? "Couldn't reach Google Street View. Try again." : mlyMsg(e)); }
 }
 if (window.maplibregl) {
   mapG = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [40, 20], zoom: 1.3, attributionControl: {compact: true}, dragRotate: false, pitchWithRotate: false});
@@ -1131,7 +1225,7 @@ $('#qres').onclick = e => {
   else if (r.bb && r.bb.length === 4) mapG.fitBounds([[r.bb[2], r.bb[0]], [r.bb[3], r.bb[1]]], {maxZoom: 15, duration: 1200});
   else mapG.flyTo({center: [r.lng, r.lat], zoom: 13});
   $('#searchPanel').hidden = true; $('#qres').innerHTML = ''; $('#q').value = '';
-  toast('Tap a green line to step into the street.');
+  toast(`${cap(TAP())} to step into it.`);
 };
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -1262,7 +1356,7 @@ async function hostJudge(P, d) {
   if (NET.role !== 'host' || !o || H.state !== 'round' || (d.i | 0) !== i || P.st !== 'hunt') return;
   if (P.busy) return tell(P, {t: 'verdict', i, req, err: 'Still checking your last photo. Wait a moment, then try again.'});
   const shot = okImg(d.shot, 2e6), th = okImg(d.th, 1e5), sp = d.spot && typeof d.spot === 'object' ? d.spot : {};
-  if (!shot || !okId(sp.iid)) return tell(P, {t: 'verdict', i, req, err: "Your photo didn't arrive. Try again."});
+  if (!shot || !(sp.g ? okPano(sp.iid) : okId(sp.iid))) return tell(P, {t: 'verdict', i, req, err: "Your photo didn't arrive. Try again."});
   if (d.unv && P.err !== i) return tell(P, {t: 'verdict', i, req, err: "Only finds the referee couldn't check can be logged unverified."});
   const sec = (Date.now() - H.start) / 1000, live = () => NET.H === H && H.i === i && H.state === 'round';
   P.busy = true; hostLobby();
@@ -1582,8 +1676,9 @@ $('#jForm').onsubmit = e => {
   joinErr(''); joinBusy('Connecting…'); joinParty(code, name);
 };
 $('#bJClose').onclick = () => { if (NET.role && !(NET.role === 'host' ? NET.code : NET.me)) closeNet(); hide('#ovJoin'); };
-$('#bHost').onclick = () => {
-  if (!mlyToken()) return openSetup('mly', 'Add your free Mapillary token first. Your friends borrow it during the party, so only you need one.');
+$('#bHost').onclick = async () => {
+  if (GS.state === 'loading') await GS.wait;
+  if (!streetOK()) return openSetup('mly', 'Add your free Mapillary token first. Your friends borrow it during the party, so only you need one.');
   if (!aiReady()) return openSetup('ai', "Set up the AI referee first (or tick the honor system). It checks everyone's finds.");
   openJoin('host');
 };
