@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e64d14">
+<title>Street Spotter: a street-view scavenger hunt game</title>
+<meta name="description" content="Free online scavenger hunt game in real street photos. Find an orange car, a rocket, a ship or even a whale anywhere on Earth, checked by an AI referee. Play solo or live with friends.">
+<meta name="keywords" content="street view game, scavenger hunt, geography game, multiplayer, play with friends, AI, Mapillary">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Street Spotter: a street-view scavenger hunt game">
+<meta property="og:description" content="Find random things in real street photos anywhere on Earth. Play solo or live with friends.">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="index, follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css">
+<style>
+/* VOICE: a playful street expedition, crisp and quick to read mid-hunt
+   IDEA: a spotter's recognition card plus a camera viewfinder held up to real street photos
+   PICTURE: the street photo itself, framed by a scope; every target drawn as a little side-on scene
+   COLOUR and TYPE: white field cards, near-black ink, signal-orange accent, Mapillary green for coverage; Saira Stencil titles, Barlow text
+   LAYOUT: stats bar / full-bleed street photo (or map) with a centred scope / dock holding the target card and actions */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9e7e1,#0c0d0f);--panel:light-dark(#fff,#16181b);--ink:light-dark(#121417,#f1f0ec);
+  --mute:light-dark(#585d65,#a3a8af);--line:light-dark(#e2dfd8,#2c2f34);--soft:light-dark(#f4f2ed,#202327);
+  --acc:light-dark(#e64d14,#ff6a2c);--ok:light-dark(#18804a,#43c47b);--bad:light-dark(#c42b2b,#ff6d6d);--mly:#05cb63;
+  --t0:light-dark(#51575f,#8d949c);--t1:light-dark(#1c66d1,#3f8cff);--t2:light-dark(#7a35e6,#9b70ff);--t3:light-dark(#b37400,#f0b429);
+  --F:clamp(150px,38vmin,240px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acc{color:var(--acc)}.mute{color:var(--mute)}
+
+/* stats bar */
+.top{grid-row:1}.stage{grid-row:2}.dock{grid-row:3}
+.top{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font:400 21px/1 'Saira Stencil One',Impact,sans-serif;white-space:nowrap}
+.brand span{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:2px 16px;margin-right:auto;font:600 17px/1.15 'Barlow Condensed',Barlow,sans-serif}
+.time{font-variant-numeric:tabular-nums;color:var(--acc)}
+.tools{display:flex;gap:6px}
+.ib,.cb{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;text-decoration:none;color:var(--ink)}
+.ib{border:1.5px solid var(--line);background:var(--panel)}
+.ib svg,.cb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.brand{display:none}.stats{font-size:16px;gap:0 12px}}
+@media(max-width:380px){.ib{width:40px;height:40px}}
+
+/* stage: street photo or map */
+.stage{position:relative;overflow:hidden;background:#0b1820}
+#pano,#map{position:absolute;inset:0}
+#pano{z-index:0;background:#0b1820}
+#map{z-index:1;background:#dfe6e9}
+.stage[data-mode=street] #map{visibility:hidden}
+.stage[data-mode=map] #pano{visibility:hidden}
+@media(min-width:900px){
+  .stage[data-mode=street] #map{visibility:visible;inset:16px auto auto 16px;width:300px;height:200px;border-radius:14px;overflow:hidden;z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.45);outline:3px solid #fff;cursor:zoom-in}
+}
+.maplibregl-ctrl-attrib{font:11px/1.4 Barlow,sans-serif}
+.me{width:36px;height:36px}
+.me::before{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.me i{position:absolute;left:50%;top:-4px;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom:20px solid rgba(255,90,31,.55)}
+.empty{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:20px;text-align:center}
+.empty>div{max-width:340px;padding:20px;border-radius:16px;background:rgba(14,16,19,.86);color:#fff}
+.empty p{margin:0 0 12px}
+.stage[data-mode=map] .empty{display:none}
+.scope{position:absolute;left:50%;top:50%;width:var(--F);height:var(--F);transform:translate(-50%,-50%);pointer-events:none;z-index:2;display:none}
+body.ingame .stage[data-mode=street].has-img .scope{display:block}
+.scope i{position:absolute;width:28px;height:28px;border:0 solid #fff;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.75))}
+.scope i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px;border-top-left-radius:9px}
+.scope i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0;border-top-right-radius:9px}
+.scope i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px;border-bottom-left-radius:9px}
+.scope i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0;border-bottom-right-radius:9px}
+.scope b{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;opacity:.85;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9));background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat}
+.ctl{position:absolute;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:4}
+.stage[data-mode=street] .m-only,.stage[data-mode=map] .s-only{display:none}
+.cb{border:0;background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.35);font:600 26px/1 Barlow,sans-serif}
+.cb.pulse{animation:pulse .5s 2}
+@keyframes pulse{50%{transform:scale(1.15);background:var(--acc);color:#fff}}
+.pill{position:absolute;left:12px;bottom:12px;z-index:5;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--panel);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.toast{position:absolute;left:50%;bottom:16px;z-index:6;transform:translate(-50%,8px);width:max-content;max-width:min(92%,480px);background:#14171a;color:#fff;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.search{position:absolute;top:10px;left:50%;z-index:5;transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:var(--panel);border-radius:14px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.search form{display:flex;gap:6px}
+.search input,.fld input{flex:1;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);font-size:16px}
+.search ul{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto}
+.search ul:not(:empty){margin-top:6px}
+.search li>button{display:block;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;text-align:left;font-weight:600}
+.search li>button:hover{background:var(--soft)}
+.search small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.search li.mute{padding:9px 10px}
+
+/* dock */
+.dock{background:var(--panel);border-top:1px solid var(--line);padding:12px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+body:not(.ingame) .top,body:not(.ingame) .dock{display:none}
+.dw{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.tcard,.res{display:flex;gap:12px;align-items:center;flex:1 1 330px}
+.spr{position:relative;display:block;flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);background:linear-gradient(to bottom,#cfe7f6 0,#e6f2f9 74.9%,var(--gr,#6b6f75) 75%)}
+.spr svg{display:block;width:100%;height:100%}
+.g-street{--gr:#6b6f75}.g-park{--gr:#6a9a45}.g-sea{--gr:#2a7ea0}.g-sand{--gr:#d9c08a}.g-plaza{--gr:#c9c2b1}.g-sky{--gr:#e6f2f9}
+.tl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font:600 15px/1.1 'Barlow Condensed',Barlow,sans-serif;color:var(--mute)}
+.tier{display:inline-block;padding:3px 8px 2px;border-radius:999px;background:var(--t0);color:#fff;font:700 13px/1.15 'Barlow Condensed',Barlow,sans-serif}
+.tier.t1{background:var(--t1)}.tier.t2{background:var(--t2)}.tier.t3{background:var(--t3);color:#1b1300}
+.tn{margin:5px 0 2px;font:700 22px/1.12 Barlow,sans-serif}
+.tn small{margin-right:6px;font-size:15px;font-weight:600;color:var(--mute)}
+.tk{margin:0;font-size:14px;line-height:1.3;color:var(--mute)}
+.acts{display:flex;gap:8px;flex:1 1 280px;justify-content:flex-end}
+.b{min-height:46px;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);font-weight:600;white-space:nowrap}
+.b:hover{border-color:var(--mute)}
+.b.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.b.go.dim{opacity:.55}
+.b.sm{min-height:38px;padding:0 12px;font-size:15px}
+.b.big{min-height:52px;padding:0 22px;font-size:18px}
+.b:disabled{opacity:.5;cursor:not-allowed}
+.hint{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.hint p{flex:1 1 100%;margin:0}
+.chip{min-height:40px;padding:0 14px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-weight:600}
+.photo{position:relative;flex:none;width:92px;height:92px;border-radius:12px;overflow:hidden;background:#1d2a33}
+.photo>img{display:block;width:100%;height:100%;object-fit:cover}
+.photo>.spr{width:100%;height:100%;border-radius:0}
+.scan{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(255,106,44,.6) 50%,transparent 60%) 0 0/100% 220%;animation:scan 1.1s linear infinite}
+@keyframes scan{from{background-position:0 100%}to{background-position:0 -120%}}
+.stamp{position:absolute;left:4px;right:4px;top:30%;text-align:center;font:400 14px/1.5 'Saira Stencil One',Impact,sans-serif;white-space:nowrap;color:var(--ok);background:rgba(255,255,255,.88);border:2.5px solid currentColor;border-radius:6px;transform:rotate(-12deg);animation:stamp .4s cubic-bezier(.2,1.5,.4,1) both}
+.stamp.no{color:#c42b2b}.stamp.mid{color:#9a6400}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.3);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+.msg h2{margin:0;font:700 22px/1.12 Barlow,sans-serif}
+.msg p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+@media(max-width:600px){.acts{flex-basis:100%}.acts .b{padding:0 12px}.acts .go{flex:1}.tn,.msg h2{font-size:20px}.tk{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media(prefers-reduced-motion:reduce){.stamp,.scan,.cb.pulse{animation:none}.toast{transition:none}}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));background:rgba(8,10,12,.5);overflow:auto}
+.card{width:100%;max-width:580px;background:var(--panel);color:var(--ink);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.card.wide{max-width:1000px}
+.card h1{margin:0 0 6px;font:400 clamp(32px,7vw,46px)/1.05 'Saira Stencil One',Impact,sans-serif;text-wrap:balance}
+.card p{margin:8px 0}
+.sh{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font:700 19px/1.2 Barlow,sans-serif}
+.wanted{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.wanted .spr{width:100%;height:auto;aspect-ratio:1;border-radius:14px}
+.lede{font-size:17px}
+.how{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:8px;font-size:15px;color:var(--mute)}
+.how li{display:flex;gap:10px;align-items:center}
+.how svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.lbl{min-width:7.5em;font-weight:600}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:42px;padding:0 16px;border:0;background:none;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.aist{flex:1;color:var(--mute)}.aist.ok{color:var(--ok)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cta .go{flex:1 1 200px}
+.fine{font-size:13px;color:var(--mute)}
+.big-score{margin:4px 0 0!important;font:400 clamp(46px,12vw,66px)/1 'Saira Stencil One',Impact,sans-serif;color:var(--acc)}
+.big-score small{font-size:.45em}
+.log{list-style:none;margin:12px 0 0;padding:0}
+.log li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.log .spr,.log .pic{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.log b{display:block}.log small{display:block;color:var(--mute);font-size:13px}
+.links{display:grid;gap:4px;justify-items:end}
+.links a{font-weight:600;font-size:14px;white-space:nowrap}
+.badge{display:inline-block;margin-left:6px;padding:3px 6px 2px;border-radius:6px;background:var(--soft);color:var(--mute);font:700 12px/1 'Barlow Condensed',Barlow,sans-serif}
+.badge.v{background:var(--ok);color:#fff}
+.copybox{width:100%;height:130px;margin-top:10px;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);font:13px/1.4 ui-monospace,monospace}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{flex:none;width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:none;font-size:24px;line-height:1}
+.bar{height:8px;margin:6px 0 16px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.gc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);text-align:left;cursor:default}
+.gc.got{border-color:var(--ok);cursor:pointer}
+.gc .spr,.gc .pic{width:100%;height:auto;aspect-ratio:1;border-radius:10px;object-fit:cover}
+.gn{font-weight:600;line-height:1.2}
+.gx{font-size:13px;color:var(--mute)}
+.fld{display:grid;gap:4px;margin-top:12px}
+.fld>span:first-child{font-weight:600}
+.keyrow{display:flex;gap:6px}
+.help{font-size:14px;color:var(--mute)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px}
+.chk input{flex:none;width:22px;height:22px;accent-color:var(--acc)}
+.st-ok{color:var(--ok)}.st-bad{color:var(--bad)}
+.why{padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:600}
+
+/* party mode */
+.board{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right));z-index:4;display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 20px);pointer-events:none}
+body.party.ingame .board{display:flex}
+@media(min-width:900px){.stage[data-mode=street] .board{max-width:calc(100% - 350px)}}
+.pc{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 10px;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3);font:600 15px/1.1 'Barlow Condensed',Barlow,sans-serif;white-space:nowrap}
+.pc .pn{max-width:7.5em;overflow:hidden;text-overflow:ellipsis}
+.pc b{font-variant-numeric:tabular-nums}
+.pc i{font-style:normal;font-weight:700}
+.pc.you{box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 0 0 2px var(--acc)}
+.pc.s-found i{color:var(--ok)}
+.pc.s-out,.pc.s-late{opacity:.72}.pc.s-out i,.pc.s-late i{color:var(--bad)}
+.pc.cd{color:var(--mute);font-weight:600}
+.time.low{color:var(--bad)}
+.feed{position:absolute;left:50%;bottom:72px;z-index:6;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92%,420px);padding:8px 16px 8px 8px;border-radius:14px;background:#14171a;color:#fff;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.feed.on{opacity:1;transform:translate(-50%,0)}
+.feed img,.feed .spr{flex:none;width:52px;height:52px;border-radius:10px;object-fit:cover}
+.feed small{display:block;color:#c9ced4;font-size:14px}
+.rr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rr .pc{box-shadow:none;background:var(--soft);min-height:28px}
+.rr .pc.you{box-shadow:inset 0 0 0 2px var(--acc)}
+.pty .b{flex:1 1 150px}
+.code{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 2px}
+.code span{font-weight:600;color:var(--mute)}
+.code b{font:400 clamp(38px,11vw,52px)/1 'Saira Stencil One',Impact,sans-serif;letter-spacing:.14em;color:var(--acc)}
+.invite{display:flex;gap:6px;margin-top:8px}
+.invite input{flex:1;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);font-size:15px}
+.plist{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.plist li{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 14px;border-radius:999px;background:var(--soft);font-weight:600}
+.plist li.you{box-shadow:inset 0 0 0 2px var(--acc)}
+.plist small{color:var(--mute);font-weight:500;font-size:13px}
+#jCode{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
+.stand{list-style:none;margin:14px 0 0;padding:0;counter-reset:r}
+.stand li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-weight:600}
+.stand li::before{counter-increment:r;content:counter(r);font:400 22px/1 'Saira Stencil One',Impact,sans-serif;color:var(--mute)}
+.stand li:first-child::before{color:var(--t3)}
+.stand li.you{color:var(--acc)}
+.stand small{color:var(--mute);font-weight:500}
+.stand b{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Street Spotter is a free scavenger hunt game in real street photos. Turn on JavaScript to play.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="sh" x="-25%" y="-25%" width="160%" height="160%"><feDropShadow dx="1.4" dy="1.8" stdDeviation=".6" flood-color="#000" flood-opacity=".28"/></filter></defs></svg>
+
+<header class="top">
+  <b class="brand">Street <span>Spotter</span></b>
+  <div class="stats"><span id="sRound">Round 1/5</span><span id="sScore">0 pts</span><span id="sTime" class="time">0:00</span></div>
+  <div class="tools">
+    <button class="ib" id="bSearch" aria-label="Jump to a place" title="Jump to a place"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    <button class="ib" id="bSet" aria-label="Setup: street photos and AI referee" title="Setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+    <button class="ib" id="bEnd" aria-label="End this hunt" title="End hunt"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg></button>
+  </div>
+</header>
+
+<main class="stage" data-mode="map">
+  <div id="pano" aria-label="Street photo viewer"></div>
+  <div id="map" aria-label="Map of street photo coverage"></div>
+  <div class="empty" id="empty"><div><p>No street photo yet. Open the map, zoom in and tap a green line to step into the street.</p><button class="b go" id="bEmptyMap">Open the map</button></div></div>
+  <div class="scope" id="scope" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+  <div class="ctl">
+    <button class="cb" id="bMode" aria-label="Back to the street" title="Street / map"></button>
+    <button class="cb m-only" id="zIn" aria-label="Zoom in">+</button>
+    <button class="cb m-only" id="zOut" aria-label="Zoom out">−</button>
+    <button class="cb m-only" id="zWorld" aria-label="Zoom out to the whole world" title="Whole world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18"/></svg></button>
+    <a class="cb s-only" id="svLink" href="https://www.google.com/maps" target="_blank" rel="noopener" aria-label="Open this spot in Google Street View" title="Open this spot in Google Street View"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><path d="M9.5 21v-6H8v-4.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2V15h-1.5v6z"/></svg></a>
+  </div>
+  <div class="search" id="searchPanel" hidden>
+    <form id="qf"><input id="q" type="search" placeholder="Jump to a city, town or area" autocomplete="off" enterkeyhint="search" aria-label="Place name"><button class="b go" type="submit">Go</button></form>
+    <ul id="qres"></ul>
+  </div>
+  <button class="pill" id="bMenu" hidden>← Menu</button>
+  <div class="board" id="board" aria-label="Party scores"></div>
+  <div class="feed" id="feed" role="status" aria-live="polite"><span id="feedImg"></span><span id="feedTxt"></span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<footer class="dock" id="dock"></footer>
+
+<section class="ov" id="ovStart" aria-labelledby="stTitle">
+  <div class="card">
+    <div class="wanted" id="stSprites" aria-hidden="true"></div>
+    <h1 id="stTitle">Street Spotter</h1>
+    <p class="why" id="stMsg" role="status" hidden></p>
+    <p class="lede" id="lede">You get a random thing to find (an orange car, a rocket, a ship, even a whale). Jump anywhere on Earth, step into real street photos and hunt for it. Frame it in the scope, tap <b>Found it!</b> and an AI referee checks your photo.</p>
+    <ul class="how">
+      <li><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Tap a green line on the map to step into the street. Drag to look around, tap the arrows to walk.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M12 10v4M10 12h4"/></svg>Zoom in until it fills the scope, then tap Found it!</li>
+      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Quick finds score up to double. Hints halve the points.</li>
+    </ul>
+    <div class="row"><span class="lbl">Rounds</span><div class="seg" id="segRounds"><button data-r="5">5</button><button data-r="10">10</button></div></div>
+    <div class="row"><span class="lbl">Street photos</span><span class="aist" id="mlyStatus"></span><button class="b sm" id="bMlyStart">Set up</button></div>
+    <div class="row"><span class="lbl">AI referee</span><span class="aist" id="aiStatus"></span><button class="b sm" id="bAIStart">Set up</button></div>
+    <div class="cta"><button class="b go big" id="bStart" data-focus>Play solo</button><button class="b big" id="bGuide">Field guide</button></div>
+    <h2 class="sh">Play with friends</h2>
+    <p class="help">Everyone hunts for the same thing at the same time, each on their own phone or computer. First to find it gets a bonus.</p>
+    <div class="cta pty"><button class="b big" id="bHost">Host a party</button><button class="b big" id="bJoinStart">Join a party</button></div>
+    <p class="fine">Street photos: Mapillary (crowd-sourced, so coverage varies by place). Map: OpenFreeMap, © OpenStreetMap contributors.</p>
+    <p class="fine" id="stBest"></p>
+  </div>
+</section>
+
+<section class="ov" id="ovResults" aria-labelledby="rTitle" hidden>
+  <div class="card">
+    <h1 id="rTitle">Hunt complete</h1>
+    <p class="big-score"><span id="rScore">0</span> <small>pts</small></p>
+    <p class="mute" id="rSub"></p>
+    <ol class="stand" id="rStand" hidden></ol>
+    <h2 class="sh" id="rLogH" hidden>Your rounds</h2>
+    <ul class="log" id="rLog"></ul>
+    <p class="why" id="rWait" hidden></p>
+    <div class="cta"><button class="b go big" id="bAgain" data-focus>Hunt again</button><button class="b go big" id="bRejoin" hidden>Rejoin</button><button class="b big" id="bCopy">Copy results</button><button class="b big" id="bGuide2">Field guide</button><button class="b big" id="bRLeave" hidden>Leave party</button></div>
+    <textarea class="copybox" id="copyBox" readonly hidden aria-label="Results to copy"></textarea>
+  </div>
+</section>
+
+<section class="ov" id="ovGuide" aria-labelledby="gTitle" hidden>
+  <div class="card wide">
+    <div class="ghead"><h1 id="gTitle">Field guide</h1><button class="x" id="bGClose" aria-label="Close field guide" data-focus>×</button></div>
+    <p class="mute" id="gProg"></p>
+    <div class="bar"><i id="gBar"></i></div>
+    <div class="grid" id="gGrid"></div>
+  </div>
+</section>
+
+<section class="ov" id="ovJoin" aria-labelledby="jTitle" hidden>
+  <div class="card">
+    <div class="ghead"><h1 id="jTitle">Join a party</h1><button class="x" id="bJClose" aria-label="Close">×</button></div>
+    <p class="help" id="jHelp"></p>
+    <form id="jForm" novalidate>
+      <label class="fld"><span>Your name</span><input id="jName" maxlength="16" autocomplete="nickname" spellcheck="false" enterkeyhint="next"></label>
+      <label class="fld" id="jCodeF"><span>Party code</span><input id="jCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" enterkeyhint="go"></label>
+      <p class="st-bad" id="jErr" role="alert" hidden></p>
+      <div class="cta"><button class="b go big" id="bJoin" type="submit">Join</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="ov" id="ovLobby" aria-labelledby="lbTitle" hidden>
+  <div class="card">
+    <h1 id="lbTitle">Party lobby</h1>
+    <div class="code"><span>Party code</span><b id="lbCode"></b></div>
+    <p class="help" id="lbHow"></p>
+    <div class="invite" id="lbInvite" hidden><input id="lbLink" readonly aria-label="Invite link"><button class="b" id="bLbCopy" type="button">Copy link</button></div>
+    <h2 class="sh">Players <span class="mute" id="lbCount"></span></h2>
+    <ul class="plist" id="lbList"></ul>
+    <div id="lbHost">
+      <div class="row"><span class="lbl">Rounds</span><div class="seg" id="segPR"><button data-r="3">3</button><button data-r="5">5</button><button data-r="10">10</button></div></div>
+      <div class="row"><span class="lbl">Time per round</span><div class="seg" id="segPT"><button data-s="180">3 min</button><button data-s="300">5 min</button><button data-s="480">8 min</button></div></div>
+    </div>
+    <p class="mute" id="lbWait" role="status"></p>
+    <div class="cta"><button class="b go big" id="bLbStart" data-focus>Start the hunt</button><button class="b big" id="bLbLeave">Leave</button></div>
+    <p class="fine" id="lbFine"></p>
+  </div>
+</section>
+
+<section class="ov" id="ovSetup" aria-labelledby="aTitle" hidden>
+  <div class="card">
+    <div class="ghead"><h1 id="aTitle">Setup</h1><button class="x" id="bSetClose" aria-label="Close">×</button></div>
+    <p class="why" id="setWhy" hidden></p>
+    <h2 class="sh" id="hMly">Street photos (Mapillary)</h2>
+    <p class="help">Free: sign in at <a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener">mapillary.com/dashboard/developers</a>, register an app (any name; your own site or https://example.com for the URLs), then copy its <b>Client Token</b>. It starts with MLY|.</p>
+    <label class="fld"><span>Client token</span><span class="keyrow"><input id="mlyKey" type="password" autocomplete="off" spellcheck="false" placeholder="MLY|…"><button class="b sm" id="bShowMly" type="button">Show</button></span></label>
+    <div class="row"><button class="b" id="bTestMly">Test token</button><span id="mlyTest" class="mute" role="status"></span></div>
+    <h2 class="sh" id="hAI">AI referee</h2>
+    <p class="help">When you tap Found it!, the game sends the photo inside your scope to an AI vision model, which decides whether it really shows the target.</p>
+    <div class="seg" id="segProv"><button data-p="gemini">Gemini (free key)</button><button data-p="claude">Claude</button></div>
+    <p class="help" id="provHelp"></p>
+    <label class="fld"><span>API key</span><span class="keyrow"><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key"><button class="b sm" id="bShowKey" type="button">Show</button></span></label>
+    <details><summary>Model</summary><label class="fld"><span>Model name</span><input id="aiModel" autocomplete="off" spellcheck="false"></label><p class="help">Leave it empty for the default. Change it only if the provider renames its models.</p></details>
+    <div class="row"><button class="b" id="bTest">Test key</button><span id="aiTest" class="mute" role="status"></span></div>
+    <label class="chk"><input type="checkbox" id="aiHonor"> Play without AI (honor system, finds score half)</label>
+    <p class="fine">Tokens and keys are saved only in this browser. The Mapillary token goes only to Mapillary; the AI key only to Google or Anthropic with each check. On Gemini's free tier, Google may use the photos to improve its products.</p>
+    <div class="cta"><button class="b go big" id="bSetSave">Save</button></div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+(() => {
+'use strict';
+/* Optional: paste a Mapillary client token here when you host the game, so players skip that step. */
+const BUILT_IN_MAPILLARY_TOKEN = '';
+
+const $ = s => document.querySelector(s);
+const ESC = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const okImg = (s, max = 3e6) => typeof s === 'string' && s.length < max && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+const okId = s => /^\d{1,24}$/.test(String(s)) ? String(s) : '';
+
+/* ---------- saved progress (this browser only) ---------- */
+const KEY = 'streetspotter.v1';
+let S = {best: 0, found: {}, recent: [], rounds: 5, mly: '', ai: {p: 'gemini', k: {}, m: {}, honor: false}, name: '', party: {rounds: 5, secs: 300}};
+try {
+  const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (o && typeof o === 'object') S = {...S, ...o, ai: {...S.ai, ...(o.ai || {})}};
+} catch (e) {}
+S.found = S.found || {}; S.recent = Array.isArray(S.recent) ? S.recent : []; S.ai.k = S.ai.k || {}; S.ai.m = S.ai.m || {};
+S.name = typeof S.name === 'string' ? S.name.slice(0, 16) : '';
+S.party = S.party && [3, 5, 10].includes(+S.party.rounds) && [180, 300, 480].includes(+S.party.secs) ? {rounds: +S.party.rounds, secs: +S.party.secs} : {rounds: 5, secs: 300};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Your browser is out of space for saved finds.'); } };
+/* live party connection (see "party mode" further down). A guest borrows the host's Mapillary token, in memory only. */
+const NET = {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', cfg: {rounds: 5, secs: 300, honor: false}, players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0};
+const mlyToken = () => (S.mly || BUILT_IN_MAPILLARY_TOKEN || NET.mly || '').trim();
+
+/* ---------- side-on sprites, 64×64; ground line at y=48 ---------- */
+const R = (x, y, w, h, f, rx = 0, a = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${a}/>`;
+const C = (x, y, r, f, a = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${a}/>`;
+const E = (x, y, rx, ry, f, a = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${a}/>`;
+const P = (d, f, a = '') => `<path d="${d}" fill="${f}" ${a}/>`;
+const G = (t, s) => `<g transform="${t}">${s}</g>`;
+const K = (c, w) => `stroke="${c}" stroke-width="${w}"`;
+const RL = 'stroke-linecap="round" stroke-linejoin="round"';
+const T = (x, y, s, t, f = '#fff') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="${s}" font-weight="700" fill="${f}">${t}</text>`;
+const GL = '#22303b';
+const SHD = (w = 22, x = 32) => E(x, 48.6, w, 2.2, 'rgba(0,0,0,.22)');
+const wheel = (x, y = 44, r = 4.6) => C(x, y, r, '#1d1f22') + C(x, y, r * .45, '#b9bec4');
+const rows = (n, f) => Array.from({length: n}, (_, i) => f(i)).join('');
+const car = (c, x = '') => SHD(24) + P('M8 44v-7c0-2 1-3 3-3.5l7-1.5 6-6c1-1 2-1.5 4-1.5h12c2 0 3 .5 4 1.5l6 6 4 1c2 .5 3 2 3 4v7z', c) + P('M23 31l5-4.5h6V31z', GL) + P('M36 26.5h4c1.2 0 2 .4 2.8 1.2l3.4 3.3H36z', GL) + R(8, 37.5, 49, 1.1, 'rgba(255,255,255,.28)') + R(55, 36, 2.4, 2, '#fff3b0', .6) + R(8, 36.5, 2, 2, '#ff6b5e', .6) + x + wheel(19) + wheel(46);
+const taxi = () => car('#ffc21a', R(29, 21, 9, 3.6, '#222', 1) + R(8, 39.6, 49, 1.4, '#2a2a2a'));
+const police = () => car('#f4f5f7', R(8, 38.4, 49, 3, '#1d3fae') + R(29.5, 21.3, 4.5, 3.2, '#e33', 1) + R(34, 21.3, 4.5, 3.2, '#2a62ff', 1));
+const vintage = () => SHD(24) + P('M7 44v-4c0-3 2-5 5-5h5c2-6 6-10 12-10h7c5 0 8 3 9 7l1 3h8c3 0 5 2 5 5v4z', '#2f6b4f') + P('M22 34c1-4 4-6 8-6h3v6z', GL) + P('M35 28h1c3 0 5 2 6 6h-7z', GL) + P('M9 44c0-5 4-8 9-8s9 3 9 8M39 44c0-5 4-8 9-8s9 3 9 8', '#245a42') + C(55, 38, 2, '#fff3b0') + [18, 48].map(x => C(x, 44, 5, '#1d1f22') + C(x, 44, 3.2, '#f2f2ee') + C(x, 44, 1.5, '#9aa1a9')).join('');
+const bus = (c, roof, x = '') => SHD(27) + R(4, 20, 56, 25, c, 4) + R(4, 20, 56, 4, roof, 3) + rows(5, i => R(7 + i * 8.6, 27, 6.6, 8, GL, 1.2)) + R(51, 27, 6, 15, GL, 1.2) + x + wheel(15) + wheel(48);
+const dbus = () => SHD(26) + R(6, 9, 52, 36, '#d7261e', 5) + rows(5, i => R(9 + i * 9.6, 12, 7.6, 7.5, GL, 1.2)) + rows(4, i => R(9 + i * 9.6, 28, 7.6, 7.5, GL, 1.2)) + R(6, 24, 52, 1.6, '#f2d36b') + R(50, 28, 6, 14, GL, 1.2) + wheel(16) + wheel(48);
+const truck = () => SHD(27) + R(4, 16, 38, 28, '#efefea', 2) + rows(6, i => R(9 + i * 5.6, 18, 1, 24, '#d3d3cc')) + P('M43 44V26c0-1.5 1-2.5 2.5-2.5H52l6 8v12.5z', '#d8332a') + P('M47 26.5h4.5l4.5 6H47z', GL) + wheel(12) + wheel(22) + wheel(51);
+const ambulance = () => SHD(26) + P('M5 44V21c0-1.7 1.3-3 3-3h34l8 9h4c2 0 4 2 4 4v13z', '#f6f6f3') + R(5, 35, 53, 2.6, '#e33') + R(18.5, 22, 3.4, 10, '#e33') + R(15.2, 25.3, 10, 3.4, '#e33') + P('M43 21h1.5l5 6H43z', GL) + R(28, 15, 7, 3, '#2a62ff', 1.2) + wheel(15) + wheel(48);
+const firetruck = () => SHD(27) + R(4, 24, 40, 20, '#d7261e', 2) + P('M44 44V24c0-1.5 1-2.5 2.5-2.5H53l6 8v14.5z', '#d7261e') + P('M47.5 24.5h4.5l4.5 6H47.5z', GL) + R(6, 14.5, 38, 1.6, '#cfd4da') + R(6, 19, 38, 1.6, '#cfd4da') + rows(7, i => R(8 + i * 5.4, 14.5, 1.4, 6, '#cfd4da')) + R(6, 33, 38, 2, '#f2d36b') + R(50, 19, 5, 2.4, '#2a62ff', 1) + wheel(12) + wheel(24) + wheel(52);
+const tram = () => SHD(27) + P('M26 19l6-8 6 8', 'none', K('#333', 1.5) + ' ' + RL) + R(22, 10, 20, 1.6, '#333') + R(4, 19, 56, 26, '#f2c230', 6) + R(4, 37, 56, 3, '#c7392b') + rows(6, i => R(7.5 + i * 8.4, 23, 6.4, 9, GL, 1.2)) + [14, 22, 42, 50].map(x => C(x, 45.5, 2.6, '#1d1f22')).join('');
+const train = () => SHD(28) + R(0, 46.6, 64, 1.4, '#6d6052') + P('M3 44V21h38c9 0 16 7 19 15v8z', '#2b6fd1') + R(3, 35, 57, 3, '#f2c230') + P('M44 24h3c4 0 8 3 10 9H44z', GL) + rows(3, i => R(7 + i * 11, 25, 8, 7, GL, 1.2)) + [10, 18, 34, 42].map(x => C(x, 44.5, 3, '#1d1f22')).join('');
+const auto = () => SHD(22) + P('M14 34V22c0-3 2-5 5-5h20c4 0 7 2 8 5l3 12z', '#1b1b1b') + P('M12 34h40l4 7v3H12z', '#2f9e44') + R(16, 22, 11, 10, 'rgba(255,255,255,.16)', 1.5) + P('M41 21h3c1.5 0 2.5 1 3 2.5l2 8.5h-8z', GL) + R(14, 17, 34, 3, '#ffd21f', 1.5) + wheel(20, 44, 4) + wheel(48, 44, 4);
+const bicycle = () => SHD(22) + C(17, 40, 8, 'none', K('#222', 2.2)) + C(47, 40, 8, 'none', K('#222', 2.2)) + P('M17 40l9-13h15l6 13M26 27l7 13H17M41 27l-1.5-5M36 21h7M24 23h5', 'none', K('#e8453c', 2.4) + ' ' + RL) + C(33, 40, 2, '#333');
+const scooter = () => SHD(22) + P('M13 41c0-6 4-10 11-10h9l7-13h4l-5 15c5 1 8 4 8 8z', '#2b7bd1') + R(21, 27, 13, 3.4, '#222', 1.7) + R(40, 15, 6, 2.4, '#333', 1.2) + wheel(17, 43, 5) + wheel(47, 43, 5);
+const tlight = () => R(30, 30, 4, 18, '#3a3d42') + R(23.5, 6, 17, 28, '#26292d', 4) + C(32, 12.5, 6, 'rgba(255,59,48,.25)') + C(32, 12.5, 3.8, '#ff3b30') + C(32, 20.5, 3.8, '#ffcc00', 'opacity=".3"') + C(32, 28.5, 3.8, '#34c759', 'opacity=".3"');
+const stop = () => R(30.6, 30, 2.8, 18, '#9aa1a9') + P('M26.6 9.1h10.8l7.6 7.5v10.8l-7.6 7.5H26.6l-7.5-7.5V16.6z', '#d7261e', K('#fff', 1.6)) + T(32, 25, 8.5, 'STOP');
+const zebra = () => P('M19 49h26l1.2 2.4H17.8z', '#f3f2ee') + P('M15.5 53.5h33l1.6 3.4H13.9z', '#f3f2ee') + P('M11 59h42l1.6 4H9.4z', '#f3f2ee') + R(46, 18, 2.4, 30, '#5a5f66') + R(41, 9, 12, 12, '#2b6fd1', 1.5) + P('M47 11l5 8h-10z', '#fff');
+const bench = () => SHD(22) + R(15, 26, 3, 22, '#3a3d42', 1) + R(46, 26, 3, 22, '#3a3d42', 1) + R(12, 24, 40, 4, '#8a5a3a', 1.5) + R(12, 31, 40, 4, '#9a6a45', 1.5) + R(10, 36, 44, 3.6, '#8a5a3a', 1.5);
+const busstop = () => SHD(24) + R(10, 17, 34, 27, 'rgba(178,220,238,.6)', 1, K('#9aa1a9', 1)) + R(10, 17, 2, 31, '#5a5f66') + R(42, 17, 2, 31, '#5a5f66') + R(8, 13, 38, 4, '#2b7bd1', 2) + R(15, 35, 24, 3, '#8a5a3a', 1) + R(51, 10, 2.4, 38, '#5a5f66') + C(52.2, 11, 5.2, '#2b7bd1', K('#fff', 1.2)) + R(49.4, 9.9, 5.6, 2.4, '#fff', 1);
+const cone = () => SHD(14) + R(21, 45, 22, 3.4, '#ff7a1a', 1.2) + P('M25 45.5l5.6-33h2.8l5.6 33z', '#ff7a1a') + P('M27.6 35h8.8l.8 5h-10.4z', '#fff') + P('M29.3 25h5.4l.6 4h-6.6z', '#fff');
+const billboard = () => SHD(18) + R(17, 34, 3, 14, '#3a3d42') + R(44, 34, 3, 14, '#3a3d42') + R(5, 7, 54, 28, '#fff', 2, K('#3a3d42', 2)) + R(9, 11, 20, 20, '#ff7a1a', 2) + C(19, 21, 6, '#ffd21f') + R(33, 13, 22, 4, '#2b6fd1', 1) + R(33, 21, 16, 3, '#9aa1a9', 1) + R(33, 27, 19, 3, '#9aa1a9', 1);
+const dog = () => SHD(16) + P('M15 30c-3-2-5-6-4-10', 'none', K('#b07a45', 2.6) + ' ' + RL) + [19, 24, 33, 38].map(x => R(x, 36, 3.2, 12, '#b07a45', 1.4)).join('') + E(29, 33, 13, 6.5, '#b07a45') + E(44, 26, 6, 5.4, '#b07a45') + E(50, 28, 4, 2.8, '#b07a45') + C(53.6, 27.4, 1.2, '#222') + C(45.5, 24.5, 1.1, '#222') + P('M40 22l-1-7 5 4z', '#8a5a33');
+const cow = () => SHD(20) + [17, 22, 37, 42].map(x => R(x, 36, 3.6, 11, '#efece6', 1.6) + R(x, 45.6, 3.6, 2.4, '#3a3d42', .8)).join('') + E(30, 32, 16, 8.5, '#efece6') + E(39, 23.5, 5, 3.5, '#efece6') + E(24, 31, 4.2, 3.4, '#2b2a28') + E(34, 36, 3.6, 2.8, '#2b2a28') + P('M14 30c-3 3-3 8-1 12', 'none', K('#efece6', 2) + ' ' + RL) + E(49, 27, 6, 5, '#efece6') + E(53, 30.5, 3.4, 2.6, '#e7b2a5') + P('M46 22.5c-1-3 0-5 2-6M51 22.5c1-3 0-5-2-6', 'none', K('#d8cfb8', 1.6) + ' ' + RL) + C(50.5, 25.5, 1, '#222');
+const horse = () => SHD(19) + [17, 22, 37, 42].map(x => R(x, 34, 3.2, 14, '#8b5a2b', 1.4)).join('') + E(29, 30, 15, 7.5, '#8b5a2b') + P('M38 28l6-13c1-2 3-3 5-2l3 1-6 15z', '#8b5a2b') + P('M47 12c3-1 6 0 7 2l1 3-6 2z', '#8b5a2b') + P('M42 15c0-3 2-5 4-5', 'none', K('#4a2f17', 2.6) + ' ' + RL) + P('M14 28c-3 2-4 7-3 12', 'none', K('#4a2f17', 3) + ' ' + RL) + C(51, 14.5, 1, '#222');
+const camel = () => SHD(19) + [18, 23, 36, 41].map(x => R(x, 34, 2.8, 14, '#c7935a', 1.2)).join('') + E(29, 31, 13, 6.5, '#c7935a') + E(28, 23.5, 7.5, 6, '#c7935a') + P('M39 31c4-5 6-12 6-17h4.4c0 7-3 14-7 19z', '#c7935a') + E(50, 13, 5, 3, '#c7935a') + C(51.5, 12, .9, '#222') + P('M16 30c-2 2-3 5-2 9', 'none', K('#a87645', 2) + ' ' + RL);
+const elephant = () => SHD(22) + [16, 24, 35, 42].map(x => R(x, 34, 6, 14, '#8d8a86', 2)).join('') + E(29, 30, 16, 11, '#8d8a86') + C(45, 24, 9, '#8d8a86') + E(41, 25, 5, 7.5, '#9e9a95') + P('M51 27c3 4 3 12 1 19h-3.6c2-6 2-12 0-16z', '#8d8a86') + P('M49 31c2 2.5 5 2.5 7 .5', 'none', K('#f3eee2', 1.8) + ' ' + RL) + C(48.5, 21.5, 1.1, '#222') + P('M13 28c-2 2-3 6-2 10', 'none', K('#77736e', 1.8) + ' ' + RL);
+const giraffe = () => SHD(15) + [19, 23, 31, 35].map(x => R(x, 31, 2.6, 17, '#e8b44a', 1.2)).join('') + E(27, 30, 10, 6, '#e8b44a') + P('M31 28L42 7l4.6 2L37 31z', '#e8b44a') + E(46, 7.5, 5, 3, '#e8b44a') + R(43, 2.5, 1.2, 3.5, '#8a5a1e') + R(46, 2.5, 1.2, 3.5, '#8a5a1e') + [[22, 28], [28, 32], [31, 27], [38, 18], [40, 13], [25, 33]].map(([x, y]) => R(x, y, 3, 2.6, '#a8661c', 1)).join('') + C(47.5, 6.8, .9, '#222');
+const whale = () => P('M14 18c-2-5-6-6-8-4M14 18c0-5 2-8 5-8M14 18v-7', 'none', K('#bfe3f2', 1.6) + ' ' + RL) + P('M6 36c0-9 12-15 26-15 12 0 20 5 24 12l6-6c1 3 1 7-1 10 2 3 2 7 1 10l-6-6c-5 6-13 9-24 9C17 50 6 45 6 36z', '#2f4656') + P('M9 39c6 6 16 8 26 7 6-1 11-3 15-7', 'none', K('#c9d6dc', 2)) + P('M26 42l-6 7 8-3z', '#3a5568') + C(14, 33, 1.3, '#fff') + E(32, 49, 28, 2.4, 'rgba(255,255,255,.45)');
+const ship = () => P('M3 37h58l-6 11H9z', '#34495e') + R(7, 44.6, 50, 2, '#c0392b') + [9, 15, 21, 27, 33].map((x, i) => R(x, 30, 5.4, 7, ['#e2452c', '#2b7bd1', '#f2b630', '#3b9a5a', '#ededea'][i], .6) + R(x, 23, 5.4, 7, ['#2b7bd1', '#3b9a5a', '#e2452c', '#ededea', '#f2b630'][i], .6)).join('') + R(40, 22, 14, 15, '#f2f2f0', 1) + R(42, 25, 10, 3, GL, .8) + R(43, 14, 6, 8, '#e2452c', 1) + R(43, 14, 6, 2, '#1b1b1b') + E(32, 49, 30, 1.6, 'rgba(255,255,255,.4)');
+const rocket = () => R(16, 46, 32, 2.2, '#9aa1a9', 1) + P('M32 3c5 5 7 12 7 20v19H25V23c0-8 2-15 7-20z', '#f6f6f3') + R(25, 25, 14, 3, '#1b1b1b') + R(25, 33, 14, 2, '#1b1b1b') + C(32, 17, 2.6, '#2b7bd1', K('#cfd4da', 1)) + P('M25 31l-7 10v5h7z', '#d33') + P('M39 31l7 10v5h-7z', '#d33') + P('M27.5 42h9l1.5 4h-12z', '#555');
+const plane = () => P('M10 25L6 12h5l9 13z', '#2a6fd1') + P('M24 29.5l-6-6h4l7 6z', '#aeb4bb') + P('M5 30c0-3 3-5 7-5h38c4 0 8 2.5 10 5-2 2.5-6 5-10 5H12c-4 0-7-2-7-5z', '#f4f5f7') + P('M30 31l-9 12h6l13-12z', '#c5c9cf') + P('M52 26.5c2.6.4 4.8 1.8 6.2 3.5h-6.2z', GL) + rows(8, i => C(16 + i * 4.2, 29.2, .95, '#6b7a89'));
+const heli = () => SHD(16) + R(5, 25.6, 20, 3.2, '#c8322b', 1.6) + C(7, 27, 4.4, 'none', K('rgba(40,40,40,.55)', 1.4)) + E(35, 28, 13, 8.4, '#c8322b') + P('M38 22c4 0 8 2.6 9.4 6H38z', GL) + R(33, 17, 2.4, 4, '#333') + R(9, 15.6, 50, 2, '#333', 1) + P('M24 41h24M27 36.4l-2 4.6M44 36.4l2 4.6', 'none', K('#333', 2) + ' ' + RL);
+const windmill = () => P('M24 48l4-28h8l4 28z', '#7a4b2a') + R(29.5, 40, 5, 8, '#3a2414', 2.4) + P('M26 20c0-4 3-6 6-6s6 2 6 6z', '#5a3418') + [35, 125, 215, 305].map(a => G(`rotate(${a} 32 17)`, R(30.5, -5, 3, 22, '#ece5d3', .5) + rows(4, k => R(30.5, -2 + k * 5, 3, .7, '#8a7a5a')))).join('') + C(32, 17, 2.2, '#3a2414');
+const lighthouse = () => P('M36 14l22-7v14z', 'rgba(255,236,150,.6)') + P('M26 48l3-30h6l3 30z', '#f7f7f5') + P('M27.1 39h9.8l.7 5.5H26.4z', '#d63a2f') + P('M28 29.5h8l.6 5H27.4z', '#d63a2f') + R(26.5, 17, 11, 1.6, '#333') + R(28, 11, 8, 6, '#ffd84d') + P('M27 11l5-5 5 5z', '#d63a2f');
+const ferris = () => { const cs = ['#e8453c', '#f2c230', '#2b7bd1']; let s = SHD(14) + P('M32 25L22 48M32 25l10 23', 'none', K('#9aa1a9', 2.4)) + C(32, 25, 19, 'none', K('#dfe3e8', 2.4));
+  for (let i = 0; i < 8; i++) s += G(`rotate(${i * 22.5} 32 25)`, R(31.4, 6, 1.2, 38, '#cfd4da'));
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s += C((32 + 19 * Math.cos(a)).toFixed(1), (27 + 19 * Math.sin(a)).toFixed(1), 2.6, cs[i % 3]); }
+  return s + C(32, 25, 3, '#9aa1a9'); };
+const clocktower = () => R(20, 44, 24, 4, '#b08a52') + R(24, 13, 16, 32, '#c9a46b') + P('M22 13l10-10 10 10z', '#8a4b2a') + C(32, 21, 5, '#fff', K('#333', 1)) + P('M32 21v-3.6M32 21h2.6', 'none', K('#333', 1.2) + ' ' + RL) + R(29, 30, 6, 9, GL, 3);
+const fountain = () => P('M32 34c-3-12-10-15-17-9M32 34c3-12 10-15 17-9M32 34V12', 'none', K('#7fd0f0', 2.2) + ' ' + RL) + R(30, 24, 4, 14, '#c5c9cf') + R(23, 22, 18, 3, '#c5c9cf', 1.5) + P('M9 41h46l-4 7H13z', '#9aa1a9') + R(7, 38, 50, 3.4, '#c5c9cf', 1.6) + R(12, 39, 40, 1.6, '#7fd0f0');
+const statue = () => { const b = '#5e8f7a'; return R(20, 33, 24, 3, '#b9b1a0') + R(22, 36, 20, 12, '#d8d1c2') + C(32, 9, 3.6, b) + P('M28 13h8l1.4 11h-1.4l.5 9h-3l-.5-8h-2l-.5 8h-3l.5-9h-1.4z', b) + P('M36 14l6-8 1.8 1.4-5.8 8z', b) + P('M28 14l-3 9 1.8.6 3-8z', b); };
+const mural = () => R(3, 9, 58, 39, '#ece5d8', 1) + C(19, 26, 10, '#ff7a1a') + C(36, 21, 8, '#2b7bd1') + P('M4 44c8-8 14-8 22-2s16 6 34-4v10H4z', '#3fbf7f') + P('M48 12l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z', '#ffd21f') + R(3, 9, 58, 39, 'none', 1, K('#c9bfae', 1.4));
+const phonebox = () => SHD(12) + R(23, 8, 18, 40, '#d7261e', 2) + R(22, 6, 20, 4, '#b51d17', 2) + R(25.6, 11, 12.8, 3, '#1b1b1b', .6) + rows(4, r => rows(3, c => R(26 + c * 4.2, 17 + r * 5.6, 3.4, 4.6, '#f2f6f8', .4))) + R(37.6, 34, 1.4, 4, '#f2d36b');
+const umbrella = () => SHD(12) + P('M32 13v20', 'none', K('#333', 1.4)) + R(31, 33, 8, 11, '#3a3d42', 3) + R(32, 43, 2.6, 5, '#3a3d42') + R(36, 43, 2.6, 5, '#3a3d42') + C(35, 30, 3.4, '#c8956b') + P('M14 26a18 13 0 0 1 36 0c-3-2-6-2-9 0-3-2-6-2-9 0-3-2-6-2-9 0-3-2-6-2-9 0z', '#2b7bd1') + [[12, 34], [52, 32], [47, 40], [17, 42], [56, 22]].map(([x, y]) => P(`M${x} ${y}l-1.2 3`, 'none', K('#7fb6d8', 1.2) + ' ' + RL)).join('');
+const crane = () => R(18, 9, 5, 39, '#f2c230') + rows(8, i => P(`M18 ${11 + i * 4.6}l5 4.6`, 'none', K('#b8901a', 1))) + R(8, 9, 50, 4, '#f2c230') + rows(10, i => R(24 + i * 3.4, 9, .8, 4, '#b8901a')) + R(8, 13, 8, 6, '#7b8089', 1) + R(18, 13, 7, 5, '#3a3d42', 1) + R(50.6, 13, .9, 17, '#333') + P('M49 30h3.6v2.4c0 2-3.6 2-3.6 0', 'none', K('#333', 1.4)) + R(14, 46, 13, 2.4, '#7b8089');
+const dino = () => SHD(22) + [18, 24, 36, 42].map(x => R(x, 34, 5, 14, '#4f9a43', 2)).join('') + E(30, 32, 15, 9, '#4f9a43') + P('M40 29c4-6 7-14 8-22h5c0 9-4 19-9 25z', '#4f9a43') + E(51, 7, 5, 3.4, '#4f9a43') + P('M16 31c-6 1-11 5-14 11h4c3-4 7-7 11-8z', '#4f9a43') + C(52.6, 6, 1, '#222') + E(30, 35, 10, 4, 'rgba(255,255,255,.12)');
+const icecream = () => SHD(18) + R(31, 12, 1.6, 16, '#9aa1a9') + P('M14 13a18 8 0 0 1 35 0z', '#ff8fc0') + P('M14 13c3 2 6 2 9 0 3 2 6 2 9 0 3 2 6 2 8.7 0 3 2 6 2 8.3 0', 'none', K('#fff', 1.2)) + R(14, 26, 30, 17, '#f7f7f5', 2) + R(14, 26, 30, 4, '#ff8fc0', 2) + P('M26 33l3 8 3-8z', '#e0a24e') + C(29, 31.6, 3, '#ffd1e6') + R(44, 30, 8, 2, '#9aa1a9', 1) + wheel(20, 44, 4) + wheel(38, 44, 4);
+const letters = () => SHD(26) + R(9, 18, 9, 30, '#e8453c', 1.5) + R(6, 18, 15, 4, '#e8453c', 1) + R(6, 44, 15, 4, '#e8453c', 1) + P('M42 46C30 38 26 30 28 24c2-6 9-7 14-2 5-5 12-4 14 2 2 6-2 14-14 22z', '#ff5fa8');
+const hotair = () => P('M32 3c11 0 19 8 19 18 0 9-8 15-12 20H25c-4-5-12-11-12-20 0-10 8-18 19-18z', '#e8453c') + P('M32 3c-5 4-7 11-7 18 0 8 2 14 3 20h8c1-6 3-12 3-20 0-7-2-14-7-18z', '#f2c230') + P('M32 3c-1.5 5-2 11-2 18s.5 14 1 20h2c.5-6 1-13 1-20s-.5-13-2-18z', '#2b7bd1') + P('M25 41l3 6M39 41l-3 6', 'none', K('#6b4a2a', 1)) + R(28, 46, 8, 6, '#8a5a3a', 1);
+const ufo = () => P('M23 33l-9 15h36l-9-15z', 'rgba(255,240,170,.45)') + E(32, 28, 22, 6.5, '#9aa1a9') + E(32, 26.6, 22, 4, '#c5c9cf') + P('M21 26a11 10 0 0 1 22 0z', 'rgba(150,225,255,.9)') + [14, 23, 32, 41, 50].map(x => C(x, 29.5, 1.6, '#ffd84d')).join('');
+const sub = () => P('M6 34c0-6 6-9 14-9h26c8 0 12 4 12 9s-4 9-12 9H20c-8 0-14-3-14-9z', '#2d3a44') + R(26, 15, 10, 11, '#2d3a44', 2.5) + R(32, 7, 1.6, 9, '#2d3a44') + R(32, 7, 4.4, 1.6, '#2d3a44') + P('M57 34l6-6v12z', '#2d3a44') + [16, 22, 40, 46].map(x => C(x, 34, 1.8, '#ffd84d')).join('') + R(8, 38, 48, 1.4, 'rgba(255,255,255,.12)') + E(32, 46, 28, 1.6, 'rgba(255,255,255,.35)');
+
+/* ---------- the things to find ----------
+   t: tier (0 common, 1 uncommon, 2 rare, 3 legendary)   g: scene ground   rep: statues/murals/models count
+   look: what it looks like (also sent to the AI)   tip: the paid hint   hs: hint hotspots [label, lat, lng, zoom] */
+const TIERS = [['Common', 100], ['Uncommon', 200], ['Rare', 400], ['Legendary', 1000]];
+const BLR = ['Majestic, Bengaluru', 12.9774, 77.5713, 17];
+const O = [
+  {id:'redcar', n:'a red car', t:0, g:'street', d:() => car('#d7261e'), look:'a red car, parked or driving', tip:'Any busy street or car park will do.'},
+  {id:'bus', n:'a bus', t:0, g:'street', d:() => bus('#2b6fd1', '#e8eef7'), look:'a big bus with a long row of windows', tip:'Main roads and bus stations.', hs:[BLR]},
+  {id:'truck', n:'a truck', t:0, g:'street', d:truck, look:'a truck or lorry with a cab and a cargo box', tip:'Highways, markets and industrial areas.'},
+  {id:'bicycle', n:'a bicycle', t:0, g:'street', d:bicycle, look:'a bicycle, ridden or parked', tip:'Amsterdam is bike heaven.', hs:[['Dam Square, Amsterdam', 52.3731, 4.8926, 17]]},
+  {id:'scooter', n:'a motorbike or scooter', t:0, g:'street', d:scooter, look:'a motorbike or scooter, ridden or parked', tip:'Indian and Southeast Asian streets are packed with them.', hs:[BLR]},
+  {id:'tlight', n:'a traffic light', t:0, g:'street', d:tlight, look:'a traffic signal with red, amber and green lights', tip:'Any big junction in a city.'},
+  {id:'stop', n:'a stop sign', t:0, g:'street', d:stop, look:'a red octagonal STOP sign', tip:'Everywhere in North America, and in many other countries too.'},
+  {id:'zebra', n:'a zebra crossing', t:0, g:'street', d:zebra, look:'white stripes painted across the road', tip:'Busy streets near junctions, schools and stations.'},
+  {id:'bench', n:'a bench', t:0, g:'park', d:bench, look:'a public bench to sit on', tip:'Parks, promenades and bus stops.'},
+  {id:'busstop', n:'a bus stop', t:0, g:'street', d:busstop, look:'a bus shelter or a bus stop sign', tip:'Main roads in any town.'},
+  {id:'cone', n:'a traffic cone', t:0, g:'street', d:cone, look:'an orange-and-white traffic cone', tip:'Roadworks and building sites.'},
+  {id:'billboard', n:'a billboard', t:0, g:'street', d:billboard, look:'a big advertising board', tip:'Highways and busy junctions.'},
+  {id:'dog', n:'a dog', t:0, g:'street', d:dog, look:'a dog on the street or pavement', tip:'Residential streets. Indian streets have plenty of friendly strays.'},
+
+  {id:'orangecar', n:'an orange car', t:1, g:'street', d:() => car('#ff7a1a'), look:'an orange car', tip:'Rarer than red. Keep scanning busy roads and car parks.'},
+  {id:'taxi', n:'a yellow taxi', t:1, g:'street', d:taxi, look:'a yellow taxi cab', tip:"New York's avenues are full of yellow cabs.", hs:[['Times Square, New York', 40.758, -73.9855, 17]]},
+  {id:'police', n:'a police car', t:1, g:'street', d:police, look:'a police car with markings or a light bar', tip:'City centres and police stations.'},
+  {id:'ambulance', n:'an ambulance', t:1, g:'street', d:ambulance, look:'an ambulance with emergency markings', tip:'Near hospitals.'},
+  {id:'firetruck', n:'a fire engine', t:1, g:'street', d:firetruck, look:'a red fire engine or fire truck', tip:'Fire stations, often parked right at the doors.'},
+  {id:'redbus', n:'a red double-decker bus', t:1, g:'street', d:dbus, look:'a red bus with two decks', tip:"London's buses are red. Try Oxford Street.", hs:[['Oxford Street, London', 51.5152, -0.1419, 17]]},
+  {id:'schoolbus', n:'a yellow school bus', t:1, g:'street', d:() => bus('#ffc21a', '#e7a800', R(4, 38, 56, 1.6, '#222') + R(4, 41, 56, 1, '#222')), look:'a yellow school bus', tip:'American suburbs, especially near schools.'},
+  {id:'tram', n:'a tram', t:1, g:'street', d:tram, look:'a tram or streetcar running on rails in the road', tip:'Melbourne has the biggest tram network in the world.', hs:[['Flinders Street, Melbourne', -37.8183, 144.9671, 17]]},
+  {id:'train', n:'a train', t:1, g:'park', d:train, look:'a train or locomotive on railway tracks', tip:'Level crossings, stations and roads beside railway lines.'},
+  {id:'auto', n:'an auto-rickshaw', t:1, g:'street', d:auto, look:'a three-wheeled auto-rickshaw (tuk-tuk)', tip:'Indian cities. Bus and train stations always have a queue of autos.', hs:[BLR]},
+  {id:'cow', n:'a cow', t:1, g:'street', d:cow, look:'a cow, on the road or in a field', tip:'Indian streets and village roads.'},
+  {id:'horse', n:'a horse', t:1, g:'park', d:horse, look:'a horse, ridden, pulling a cart or in a field', tip:'Countryside roads, or horse carts in old city centres.'},
+  {id:'ship', n:'a ship', t:1, g:'sea', d:ship, look:'a ship or large boat on the water', tip:"Harbours and riverfronts, like Mumbai's Gateway of India.", hs:[['Gateway of India, Mumbai', 18.922, 72.8347, 17]]},
+  {id:'statue', n:'a statue', t:1, g:'plaza', d:statue, look:'a statue of a person or an animal', tip:'Town squares, parks and roundabouts.'},
+  {id:'fountain', n:'a fountain', t:1, g:'plaza', d:fountain, look:'a fountain with water', tip:'Plazas and parks. European city centres have lots.'},
+  {id:'clocktower', n:'a clock tower', t:1, g:'plaza', d:clocktower, look:'a tower with a big clock face', tip:'Old town centres and railway stations.'},
+  {id:'mural', n:'a mural', t:1, g:'street', d:mural, look:'a big painting or street art on a wall', tip:'Arty neighbourhoods. Look at large blank walls.'},
+  {id:'phonebox', n:'a red phone box', t:1, g:'street', d:phonebox, look:'a red telephone box', tip:'British towns still have them.', hs:[['Oxford Street, London', 51.5152, -0.1419, 17]]},
+  {id:'umbrella', n:'someone with an umbrella', t:1, g:'street', d:umbrella, look:'a person holding an open umbrella', tip:'Rainy cities, or sunny markets where vendors shade themselves.'},
+  {id:'crane', n:'a construction crane', t:1, g:'street', d:crane, look:'a tall construction crane', tip:'Building sites in fast-growing cities.'},
+
+  {id:'rocket', n:'a rocket', t:2, g:'plaza', rep:1, d:rocket, look:'a rocket, real or a replica, usually standing upright', tip:"Space museums. Alabama's Space & Rocket Center has a Saturn V you can see from the road.", hs:[['US Space & Rocket Center', 34.7114, -86.6545, 16], ['Kennedy Space Center', 28.5244, -80.6815, 16]]},
+  {id:'pinkcar', n:'a pink car', t:2, g:'street', d:() => car('#ff5fa8'), look:'a pink car', tip:'Very rare. Keep your eyes peeled on busy streets.'},
+  {id:'vintage', n:'a vintage car', t:2, g:'street', d:vintage, look:'an old-fashioned car, decades old', tip:"Havana's streets are full of classic cars.", hs:[['Capitolio, Havana', 23.1352, -82.3596, 17]]},
+  {id:'camel', n:'a camel', t:2, g:'sand', d:camel, look:'a camel', tip:'Desert towns in Rajasthan, the UAE or Egypt.'},
+  {id:'elephant', n:'an elephant', t:2, g:'park', rep:1, d:elephant, look:'an elephant, real or a statue', tip:'Temple towns in Kerala and Tamil Nadu, zoos and safari parks.'},
+  {id:'plane', n:'an airplane', t:2, g:'sky', d:plane, look:'an airplane, flying overhead or on the ground', tip:'Roads near big airports, or aviation museums.'},
+  {id:'heli', n:'a helicopter', t:2, g:'street', d:heli, look:'a helicopter', tip:'Heliports, hospitals and aviation museums.'},
+  {id:'windmill', n:'an old windmill', t:2, g:'park', d:windmill, look:'a traditional windmill with four sails', tip:'The Netherlands. Kinderdijk has nineteen.', hs:[['Kinderdijk', 51.8825, 4.6494, 16]]},
+  {id:'lighthouse', n:'a lighthouse', t:2, g:'sea', d:lighthouse, look:'a lighthouse tower', tip:"Coastal roads and harbours, like Chennai's Marina Beach.", hs:[['Marina Beach, Chennai', 13.0398, 80.2794, 17]]},
+  {id:'ferris', n:'a Ferris wheel', t:2, g:'plaza', d:ferris, look:'a big Ferris wheel', tip:'Fairgrounds and waterfronts, like the London Eye.', hs:[['London Eye', 51.5033, -0.1196, 17]]},
+  {id:'dino', n:'a dinosaur', t:2, g:'park', rep:1, d:dino, look:'a dinosaur statue or model', tip:'Theme parks, museums and roadside attractions.'},
+  {id:'icecream', n:'an ice-cream cart', t:2, g:'plaza', d:icecream, look:'an ice-cream cart, van or kiosk', tip:'Beaches, parks and seafronts.'},
+  {id:'letters', n:'giant letters', t:2, g:'plaza', d:letters, look:'a sign made of giant standalone letters, like an "I ♥ (city)" sign', tip:'Tourist spots love giant city-name signs.'},
+
+  {id:'whale', n:'a whale', t:3, g:'sea', rep:1, d:whale, look:'a whale: real, a statue or a mural', tip:'Seaside towns have whale statues and murals. Real ones show up in harbours too.'},
+  {id:'giraffe', n:'a giraffe', t:3, g:'park', rep:1, d:giraffe, look:'a giraffe, real or a statue', tip:'Zoos, safari parks, or giraffe statues outside toy shops.'},
+  {id:'hotair', n:'a hot-air balloon', t:3, g:'sky', d:hotair, look:'a hot-air balloon in the sky or on the ground', tip:'Balloon country like Cappadocia, Turkey.', hs:[['Göreme, Cappadocia', 38.6431, 34.8289, 16]]},
+  {id:'ufo', n:'a UFO', t:3, g:'park', rep:1, d:ufo, look:'a flying-saucer sculpture, sign or UFO-shaped building', tip:'Roswell, New Mexico loves UFOs.', hs:[['Roswell, New Mexico', 33.3943, -104.523, 16]]},
+  {id:'sub', n:'a submarine', t:3, g:'sea', rep:1, d:sub, look:'a submarine, often a museum ship', tip:'Naval museums by the sea, like INS Kursura in Visakhapatnam.'},
+];
+const BY = Object.fromEntries(O.map(o => [o.id, o]));
+const spr = o => `<span class="spr g-${o.g}"><svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#sh)">${o.d()}</g></svg></span>`;
+
+/* ---------- links ---------- */
+const mlyURL = iid => `https://www.mapillary.com/app/?pKey=${okId(iid)}&focus=photo`;
+const svURL = (la, ln, b) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${(+la).toFixed(6)},${(+ln).toFixed(6)}&heading=${Math.round(((+b % 360) + 360) % 360)}`;
+
+/* ---------- Mapillary data ---------- */
+async function mlyGet(path, params = {}, token = mlyToken()) {
+  const u = new URL(`https://graph.mapillary.com/${path}`);
+  u.searchParams.set('access_token', token);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  const r = await fetch(u);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) {
+    const er = j.error || {}, e = new Error(er.message || `Mapillary error ${r.status}`);
+    e.status = r.status; e.code = er.code; e.token = r.status === 401 || r.status === 403 || er.code === 190 || /oauth|access token/i.test(er.message || '');
+    throw e;
+  }
+  return j;
+}
+const mlyMsg = e => e instanceof TypeError ? "Couldn't reach Mapillary. Check your internet connection." : e.token ? "Your Mapillary token isn't working. Check it in Setup." : e.status >= 500 ? "Mapillary didn't answer properly. Check your token in Setup, or try again in a minute." : e.message;
+async function nearestImage(lat, lng) {
+  const near = await mlyGet('images', {lat: lat.toFixed(6), lng: lng.toFixed(6), radius: 50, limit: 1, fields: 'id'}).catch(e => { if (e.token) throw e; return null; });
+  if (near && near.data && near.data[0]) return String(near.data[0].id);
+  const d = .004, j = await mlyGet('images', {bbox: [lng - d, lat - d, lng + d, lat + d].map(v => v.toFixed(6)).join(','), limit: 200, fields: 'id,computed_geometry,geometry'});
+  let best = null, bd = Infinity;
+  for (const im of j.data || []) {
+    const g = im.computed_geometry || im.geometry; if (!g || !g.coordinates) continue;
+    const dx = (g.coordinates[0] - lng) * Math.cos(lat * Math.PI / 180), dy = g.coordinates[1] - lat, dd = dx * dx + dy * dy;
+    if (dd < bd) { bd = dd; best = String(im.id); }
+  }
+  return best;
+}
+
+/* ---------- the photo the AI sees: the scope area, cut from the current street photo ---------- */
+const loadImg = u => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('photo')); i.src = u; });
+function thumbOf(cv) {
+  const t = document.createElement('canvas'), s = Math.min(cv.width, cv.height); t.width = t.height = 160;
+  t.getContext('2d').drawImage(cv, (cv.width - s) / 2, (cv.height - s) / 2, s, s, 0, 0, 160, 160);
+  return t.toDataURL('image/jpeg', .72);
+}
+async function snapStreet() {
+  const img = curImg, box = $('#pano').getBoundingClientRect(), sc = $('#scope').getBoundingClientRect();
+  const cx = sc.left - box.left + sc.width / 2, cy = sc.top - box.top + sc.height / 2, h = sc.width * .75;
+  const [c, a, b] = await Promise.all([[cx, cy], [cx - h, cy - h], [cx + h, cy + h]].map(p => viewer.unprojectToBasic(p).catch(() => null)));
+  if (!c) throw Object.assign(new Error('Point the scope at the photo itself, not the empty edge.'), {user: true});
+  const meta = await mlyGet(String(img.id), {fields: 'thumb_2048_url,thumb_original_url,is_pano'});
+  const pano = !!meta.is_pano;
+  let x0 = a ? a[0] : c[0] - .12, y0 = a ? a[1] : c[1] - .12, x1 = b ? b[0] : c[0] + .12, y1 = b ? b[1] : c[1] + .12;
+  if (pano && x1 < x0) x1 += 1;
+  if (!(x1 - x0 > .005) || !(y1 - y0 > .005)) { x0 = c[0] - .12; x1 = c[0] + .12; y0 = c[1] - .12; y1 = c[1] + .12; }
+  y0 = Math.max(0, y0); y1 = Math.min(1, y1);
+  if (!pano) { x0 = Math.max(0, x0); x1 = Math.min(1, x1); }
+  let im = await loadImg(meta.thumb_2048_url);
+  if ((x1 - x0) * im.naturalWidth < 480 && meta.thumb_original_url) { try { im = await loadImg(meta.thumb_original_url); } catch (e) {} }
+  const IW = im.naturalWidth, IH = im.naturalHeight, sx = x0 * IW, sy = y0 * IH, sw = (x1 - x0) * IW, sh = (y1 - y0) * IH;
+  const k = Math.min(2, 768 / Math.max(sw, sh)), cw = Math.max(1, Math.round(sw * k)), ch = Math.max(1, Math.round(sh * k));
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
+  if (pano && x1 > 1) ctx.drawImage(im, sx - IW, sy, sw, sh, 0, 0, cw, ch);   // the part past the 360° seam
+  if (pano && x0 < 0) ctx.drawImage(im, sx + IW, sy, sw, sh, 0, 0, cw, ch);
+  return {url: cv.toDataURL('image/jpeg', .86), th: thumbOf(cv)};
+}
+
+/* ---------- AI referee (Gemini or Claude, called straight from this page) ---------- */
+const DEF = {gemini: 'gemini-flash-latest', claude: 'claude-haiku-5-5'};
+const HELP = {
+  gemini: 'Free: open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, sign in with Google and create an API key. No card needed; free keys have daily limits.',
+  claude: 'Use a Claude API key from <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>. It is pay-as-you-go; a check with Claude Haiku costs well under a cent.'
+};
+const modelFor = (p, m) => (m || '').trim().replace(/^models\//, '') || DEF[p];
+const aiReady = () => S.ai.honor || !!(S.ai.k[S.ai.p] || '').trim();
+const ask = o => `You are the referee of a street-photo scavenger hunt.
+The player must find: ${o.n}. It usually looks like: ${o.look}.
+${o.rep ? 'A statue, model, mural or picture of it also counts.' : 'It has to be the real thing, not a picture, toy or advert.'}
+This image is cropped from a street-level photo (sometimes from a 360° camera, so it can look a little warped). The player says the target is in or near the centre of the image.
+Say found=true only if you can clearly see ${o.n} in the image. If the target names a colour, the colour must match.
+Reply with JSON only: {"found": true or false, "confidence": a number from 0 to 1, "seen": "what is actually in the middle of the image, at most 12 words"}`;
+function fail(status, msg) {
+  msg = msg ? String(msg).slice(0, 180) : '';
+  let t = msg || 'Something went wrong talking to the AI.';
+  if (status === 400 && /api.?key/i.test(msg)) t = "That API key isn't valid. Check it in Setup.";
+  else if (status === 401 || status === 403) t = 'The AI service refused this key. Check it in Setup.' + (msg ? ` (${msg})` : '');
+  else if (status === 429) t = 'AI quota used up for now. Wait a minute (free keys also have a daily cap) and try again.';
+  else if (status === 404) t = "That AI model wasn't found. Check the model name in Setup.";
+  else if (status >= 500) t = 'The AI service is busy. Try again in a moment.';
+  const e = new Error(t); e.status = status; e.key = (status === 400 && /api.?key/i.test(msg)) || status === 401 || status === 403 || status === 404; return e;
+}
+const netMsg = e => e instanceof TypeError ? "Couldn't reach the AI service. Check your internet connection." : e.message;
+async function gemini(key, m, parts, signal) {
+  const go = async mm => {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mm)}:generateContent`, {method: 'POST', signal, headers: {'Content-Type': 'application/json', 'x-goog-api-key': key}, body: JSON.stringify({contents: [{role: 'user', parts}]})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw fail(r.status, j.error && j.error.message);
+    const c = (j.candidates || [])[0], t = ((c && c.content && c.content.parts) || []).filter(x => x.text && !x.thought).map(x => x.text).join('');
+    if (!t) throw fail(0, j.promptFeedback && j.promptFeedback.blockReason ? 'The AI declined to look at this photo.' : 'The AI sent an empty reply. Try again.');
+    return t;
+  };
+  try { return await go(m); }
+  catch (e) { if ((e.status === 404 || e.status === 429) && m === DEF.gemini) return go('gemini-flash-lite-latest'); throw e; }
+}
+async function claude(key, m, content, signal) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', signal, headers: {'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'}, body: JSON.stringify({model: m, max_tokens: 1024, messages: [{role: 'user', content}]})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw fail(r.status, j.error && j.error.message);
+  const t = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  if (!t) throw fail(0, 'The AI sent an empty reply. Try again.');
+  return t;
+}
+function verdict(t) {
+  let o;
+  try { o = JSON.parse(String(t).match(/\{[\s\S]*\}/)[0]); } catch (e) { throw fail(0, "The AI's answer couldn't be read. Try again."); }
+  const yes = o.found === true || /^(true|yes)$/i.test(String(o.found));
+  const conf = Math.max(0, Math.min(1, Number(o.confidence) || (yes ? .6 : 0)));
+  return {ok: yes && conf >= .5, conf, seen: String(o.seen || '').slice(0, 100)};
+}
+async function referee(o, dataUrl, signal) {
+  const b64 = dataUrl.split(',')[1], p = S.ai.p, key = (S.ai.k[p] || '').trim(), m = modelFor(p, S.ai.m[p]);
+  const text = p === 'claude'
+    ? await claude(key, m, [{type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: b64}}, {type: 'text', text: ask(o)}], signal)
+    : await gemini(key, m, [{inline_data: {mime_type: 'image/jpeg', data: b64}}, {text: ask(o)}], signal);
+  return verdict(text);
+}
+
+/* ---------- the hunt ---------- */
+const PLAN = {3: [0, 1, 9], 5: [0, 1, 1, 2, 9], 10: [0, 0, 1, 1, 1, 2, 2, 2, 2, 9]};   // 9 = rare, or legendary 35% of the time
+let G0 = null, mapG = null, mapReady = false, viewer = null, curImg = null, bearing = 0, meMarker = null;
+const stage = $('.stage');
+const Tm = {el: 0, since: 0};
+const tNow = () => Tm.el + (Tm.since ? performance.now() - Tm.since : 0);
+const tStart = () => { Tm.el = 0; Tm.since = performance.now(); };
+const tPause = () => { if (Tm.since) { Tm.el += performance.now() - Tm.since; Tm.since = 0; } };
+const tResume = () => { if (!Tm.since) Tm.since = performance.now(); };
+
+function pick(t, used) {
+  let pool = O.filter(o => o.t === t && !used.has(o.id));
+  if (!pool.length) pool = O.filter(o => !used.has(o.id));
+  const fresh = pool.filter(o => !S.recent.includes(o.id)), arr = fresh.length ? fresh : pool;
+  const o = arr[Math.floor(Math.random() * arr.length)];
+  used.add(o.id); S.recent = [o.id, ...S.recent.filter(x => x !== o.id)].slice(0, 20); save();
+  return o;
+}
+const fresh = o => ({o, hint: false, showHint: false, rej: 0});
+const potential = () => { const c = G0.cur; return Math.round(TIERS[c.o.t][1] * (c.hint ? .5 : 1) * Math.max(.4, .85 ** c.rej) / 10) * 10; };
+const worth = (sec, v) => Math.round(potential() * (1 + Math.max(0, 1 - sec / 180)) * (v ? 1 : .5) / 10) * 10;
+const spotNow = () => curImg ? {iid: String(curImg.id), la: +curImg.lngLat.lat.toFixed(6), ln: +curImg.lngLat.lng.toFixed(6), b: Math.round(bearing)} : null;
+
+function newGame() {
+  if (NET.role) return;   // in a party the host starts the games
+  if (!mlyToken()) return openSetup('mly', 'Add your free Mapillary token so the game can load street photos.');
+  startMsg('');
+  ['#ovStart', '#ovResults', '#ovGuide'].forEach(hide);
+  $('#bMenu').hidden = true;
+  document.body.classList.remove('explore'); document.body.classList.add('ingame');
+  G0 = {rounds: S.rounds, plan: PLAN[S.rounds].map(v => v === 9 ? (Math.random() < .35 ? 3 : 2) : v), i: 0, score: 0, skips: 3, log: [], used: new Set()};
+  if (!curImg) setMode('map');
+  nextRound();
+}
+function nextRound() {
+  if (G0.i >= G0.rounds) return endGame(false);
+  G0.cur = fresh(pick(G0.plan[G0.i], G0.used)); G0.snap = null; G0.spot = null; G0.th = ''; G0.state = 'hunt';
+  tStart(); render();
+  if (!curImg) toast('Zoom into a place, then tap a green line to step into the street.');
+}
+function skip() {
+  if (G0.skips > 0) { G0.skips--; G0.cur = fresh(pick(G0.cur.o.t, G0.used)); tStart(); render(); toast(`New target: ${G0.cur.o.n}`); return; }
+  tPause(); G0.log.push({o: G0.cur.o, pts: 0, sec: tNow() / 1000, status: 'gave up'}); G0.state = 'gaveup'; render();
+}
+async function onFound() {
+  if (!G0 || G0.state !== 'hunt') return;
+  if (!curImg) { toast('Step into a street photo first: open the map and tap a green line.'); pulse('#bMode'); return; }
+  if (stage.dataset.mode !== 'street') { setMode('street'); toast('Line it up in the scope, then tap Found it!'); return; }
+  const party = !!G0.party;
+  if ((!party || NET.role === 'host') && !aiReady()) return openSetup('ai', party ? "Set up the AI referee (or tick the honor system). It checks everyone's finds." : 'Set up the AI referee so it can check your find.');
+  if (!party) tPause();
+  G0.spot = spotNow(); G0.snap = null; G0.th = ''; G0.seen = ''; G0.errUnv = false; G0.state = 'check'; render();
+  const ctrl = new AbortController(); G0.abort = ctrl;
+  let shot = null, why = '';
+  try { shot = await snapStreet(); } catch (e) { why = e.user ? e.message : ''; }
+  if (!G0 || G0.abort !== ctrl || G0.state !== 'check') return;
+  if (shot) { G0.snap = shot.url; G0.th = shot.th; }
+  if (party) { G0.abort = null; return shot ? submitFind(false) : oops(why || "Couldn't grab the photo from Mapillary. Try again.", false); }
+  if (S.ai.honor) return accept(false, '');
+  if (!shot) return oops(why || "Couldn't grab the photo from Mapillary. Try again, or log it unverified.", false);
+  render();
+  try {
+    const v = await referee(G0.cur.o, G0.snap, ctrl.signal);
+    if (!G0 || G0.abort !== ctrl || G0.state !== 'check') return;
+    if (v.ok) accept(true, v.seen);
+    else { G0.cur.rej++; G0.seen = v.seen; G0.state = 'reject'; render(); }
+  } catch (e) {
+    if (ctrl.signal.aborted || !G0 || G0.abort !== ctrl || G0.state !== 'check') return;
+    oops(netMsg(e), !!e.key);
+  }
+}
+function oops(msg, key) { G0.err = msg; G0.errKey = key; G0.state = 'error'; render(); }
+function saveFind(o, f, v, th) {
+  if (!f) return;
+  const arr = (S.found[o.id] || []).map(({th, ...r}) => r);   // keep only the newest thumbnail
+  arr.unshift({...f, d: new Date().toISOString().slice(0, 10), v: v ? 1 : 0, th: th || ''});
+  S.found[o.id] = arr.slice(0, 3);
+  save();
+}
+function accept(v, seen) {
+  const o = G0.cur.o, sec = tNow() / 1000, pts = worth(sec, v), f = G0.spot || spotNow();
+  G0.score += pts;
+  G0.log.push({o, pts, sec, v, seen, spot: f, snap: G0.snap, status: 'found'});
+  saveFind(o, f, v, G0.th);
+  G0.state = 'found'; render();
+}
+function undo() {
+  const L = G0.log.pop(); if (!L) return;
+  G0.score -= L.pts;
+  const arr = S.found[L.o.id]; if (arr) { arr.shift(); if (!arr.length) delete S.found[L.o.id]; }
+  save(); G0.state = 'hunt'; G0.snap = null; tResume(); render(); toast('Find removed. Keep hunting.');
+}
+function endGame(early) {
+  if (G0.party) return;
+  tPause(); if (G0.abort) G0.abort.abort();
+  G0.early = early; G0.state = 'over'; G0.newBest = G0.score > S.best;
+  if (G0.newBest) S.best = G0.score;
+  save(); document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on');
+  showResults();
+}
+
+const photo = extra => `<div class="photo">${G0.snap ? `<img src="${G0.snap}" alt="Your photo">` : spr(G0.cur.o)}${extra}</div>`;
+const tcard = (o, c) => `<div class="tcard">${spr(o)}<div><div class="tl"><span class="tier t${o.t}">${TIERS[o.t][0]}</span><span>${potential()} pts</span></div><h2 class="tn"><small>Find</small>${ESC(o.n)}</h2><p class="tk">${ESC(cap(o.look))}</p></div></div>`
+  + (c.showHint ? `<div class="hint"><p>${ESC(o.tip)}</p>${(o.hs || []).map((x, i) => `<button class="chip" data-hs="${i}">Take me to ${ESC(x[0])}</button>`).join('')}</div>` : '');
+const hintBtn = c => `<button class="b" id="bHint" aria-expanded="${!!c.showHint}">${c.hint ? (c.showHint ? 'Hide hint' : 'Show hint') : 'Hint −50%'}</button>`;
+const reject = () => `<div class="res">${photo('<span class="stamp no">Nope</span>')}<div class="msg"><h2>Not quite</h2><p>AI sees: “${ESC(G0.seen || 'something else')}”. This one is now worth ${potential()} pts.</p></div></div><div class="acts"><button class="b go" id="bKeep">Keep looking</button></div>`;
+function render() {
+  if (!G0 || !G0.cur) return;
+  if (G0.party) return renderParty();
+  const c = G0.cur, o = c.o, st = G0.state, last = G0.i + 1 >= G0.rounds, nextLbl = last ? 'See results' : 'Next target';
+  $('#sRound').textContent = `Round ${Math.min(G0.i + 1, G0.rounds)}/${G0.rounds}`;
+  $('#sScore').textContent = `${G0.score.toLocaleString()} pts`;
+  let h = '';
+  if (st === 'hunt') {
+    h = tcard(o, c) + `<div class="acts">${hintBtn(c)}<button class="b" id="bSkip">${G0.skips ? `Skip (${G0.skips})` : 'Give up'}</button><button class="b go${curImg ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
+  } else if (st === 'check') {
+    h = `<div class="res">${photo('<span class="scan"></span>')}<div class="msg"><h2>Checking your photo…</h2><p>${S.ai.honor ? 'Logging your find.' : `The AI referee is looking for ${ESC(o.n)}.`}</p></div></div><div class="acts"><button class="b" id="bCancel">Cancel</button></div>`;
+  } else if (st === 'found') {
+    const L = G0.log[G0.log.length - 1];
+    h = `<div class="res">${photo(`<span class="stamp${L.v ? '' : ' mid'}">${L.v ? 'Verified' : 'Logged'}</span>`)}<div class="msg"><h2><span class="acc">+${L.pts.toLocaleString()}</span> pts</h2><p>${ESC(cap(o.n))} spotted in ${fmt(L.sec * 1000)}. ${L.v ? `AI saw: “${ESC(L.seen)}”` : 'Unverified, so half points.'}</p></div></div><div class="acts"><button class="b" id="bUndo">Undo</button><button class="b go" id="bNext">${nextLbl}</button></div>`;
+  } else if (st === 'reject') {
+    h = reject();
+  } else if (st === 'error') {
+    h = `<div class="res">${photo('')}<div class="msg"><h2>Couldn't check</h2><p>${ESC(G0.err)}</p></div></div><div class="acts">${G0.errKey ? '<button class="b" id="bAIset">Setup</button>' : ''}<button class="b" id="bUnv">Log unverified</button><button class="b go" id="bRetry">Try again</button></div>`;
+  } else if (st === 'gaveup') {
+    h = `<div class="res">${spr(o)}<div class="msg"><h2>Gave up</h2><p>No points for ${ESC(o.n)} this round.</p></div></div><div class="acts"><button class="b go" id="bNext">${nextLbl}</button></div>`;
+  }
+  $('#dock').innerHTML = `<div class="dw">${h}</div>`;
+}
+function renderParty() {
+  const c = G0.cur, o = c.o, st = G0.state, host = NET.role === 'host';
+  $('#sRound').textContent = `Round ${G0.i + 1}/${G0.rounds}`;
+  $('#sScore').textContent = `${(G0.score || 0).toLocaleString()} pts`;
+  const n = NET.lobby.filter(p => !p.gone && (p.st === 'hunt' || p.st === 'check')).length;
+  const others = n ? `${n} still hunting.` : 'Everyone is done.';
+  const endB = host ? '<div class="acts"><button class="b" id="bEndRound">End round now</button></div>' : '';
+  let h = '';
+  if (st === 'hunt') {
+    const armed = Date.now() - (G0.giveArm || 0) < 3000;
+    h = tcard(o, c) + `<div class="acts">${hintBtn(c)}<button class="b" id="bGive">${armed ? 'Tap again' : 'Give up'}</button><button class="b go${curImg ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
+  } else if (st === 'check') {
+    h = `<div class="res">${photo('<span class="scan"></span>')}<div class="msg"><h2>Checking your photo…</h2><p>${NET.cfg.honor ? 'Logging your find.' : host ? `Your AI referee is looking for ${ESC(o.n)}.` : `The host's AI referee is looking for ${ESC(o.n)}.`}</p></div></div>`;
+  } else if (st === 'found') {
+    const L = G0.log[G0.log.length - 1];
+    h = `<div class="res">${photo(`<span class="stamp${L.v ? '' : ' mid'}">${L.v ? 'Verified' : 'Logged'}</span>`)}<div class="msg"><h2><span class="acc">+${L.pts.toLocaleString()}</span> pts${L.first ? ' <span class="badge v">First!</span>' : ''}</h2><p>${ESC(cap(o.n))} spotted in ${fmt(L.sec * 1000)}. ${L.v ? '' : 'Unverified, so half points. '}${others}</p></div></div>${endB}`;
+  } else if (st === 'reject') {
+    h = reject();
+  } else if (st === 'error') {
+    h = `<div class="res">${photo('')}<div class="msg"><h2>Couldn't check</h2><p>${ESC(G0.err)}</p></div></div><div class="acts">${G0.errKey && host ? '<button class="b" id="bAIset">Setup</button>' : ''}${G0.errUnv ? '<button class="b" id="bUnv">Log unverified</button>' : ''}<button class="b go" id="bRetry">Try again</button></div>`;
+  } else if (st === 'gaveup' || st === 'wait') {
+    h = `<div class="res">${spr(o)}<div class="msg"><h2>${st === 'gaveup' ? 'You gave up' : 'Hang on'}</h2><p>${st === 'gaveup' ? 'No points this round.' : ESC(G0.waitMsg || '')} ${others}</p></div></div>${endB}`;
+  } else if (st === 'between') {
+    const s = Math.ceil(Math.max(0, G0.nextAt - Date.now()) / 1000), lbl = {out: 'gave up', late: 'missed'};
+    h = `<div class="res">${spr(o)}<div class="msg"><h2>Round ${G0.i + 1} over</h2><p>The target was ${ESC(o.n)}. ${G0.last ? 'Final results' : 'Next round'} in <b id="nextIn">${s}</b>s.</p>`
+      + `<div class="rr">${(G0.res || []).map(r => `<span class="pc s-${r.st}${r.id === G0.me ? ' you' : ''}"><span class="pn">${ESC(r.name)}</span><b>${r.st === 'found' ? `+${r.pts.toLocaleString()}` : lbl[r.st] || 'missed'}</b></span>`).join('')}</div></div></div>`
+      + (host ? `<div class="acts"><button class="b go" id="bNextNow">${G0.last ? 'Show results' : 'Next round now'}</button></div>` : '');
+  }
+  $('#dock').innerHTML = `<div class="dw">${h}</div>`;
+  partyClock();
+}
+function partyClock() {
+  const t = $('#sTime'), left = Math.max(0, G0.endAt - Date.now()), brk = G0.state === 'between';
+  t.textContent = brk ? 'Break' : fmt(left + 999); t.classList.toggle('low', !brk && left < 30000);
+  const nx = $('#nextIn'); if (nx) nx.textContent = Math.ceil(Math.max(0, G0.nextAt - Date.now()) / 1000);
+}
+$('#dock').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !G0) return;
+  if (b.dataset.hs) { goHotspot(G0.cur.o.hs[+b.dataset.hs]); return; }
+  const fn = {
+    bHint: () => { const c = G0.cur; if (!c.hint) { c.hint = true; c.showHint = true; } else c.showHint = !c.showHint; render(); },
+    bSkip: skip, bFound: onFound, bUndo: undo, bAIset: () => openSetup('ai'),
+    bUnv: () => G0.party ? submitFind(true) : accept(false, ''),
+    bCancel: () => { if (G0.abort) G0.abort.abort(); G0.state = 'hunt'; tResume(); render(); },
+    bKeep: () => { G0.state = 'hunt'; if (!G0.party) tResume(); render(); },
+    bRetry: () => { G0.state = 'hunt'; onFound(); },
+    bNext: () => { G0.i++; nextRound(); },
+    bGive: () => {
+      if (Date.now() - (G0.giveArm || 0) < 3000) return partyGiveUp();
+      G0.giveArm = Date.now(); render(); toast('Tap again to give up this round.');
+      setTimeout(() => { if (G0 && G0.party && G0.state === 'hunt') render(); }, 3100);
+    },
+    bEndRound: () => { if (NET.role === 'host') hostEndRound(); },
+    bNextNow: () => { if (NET.role === 'host') hostNext(); }
+  }[b.id];
+  if (fn) fn();
+});
+setInterval(() => {
+  if (NET.role === 'host') hostTick();
+  if (NET.role === 'guest' && NET.me && performance.now() - NET.last > DEAD) hostGone();
+  if (!G0 || G0.state === 'over') return;
+  if (G0.party) partyClock();
+  else { const t = $('#sTime'); t.textContent = fmt(tNow()); t.classList.remove('low'); }
+}, 500);
+
+/* ---------- small UI helpers ---------- */
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600); }
+function pulse(sel) { const b = $(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+function show(sel) {
+  const el = $(sel), vis = b => !b.disabled && !b.closest('[hidden]');
+  el.hidden = false;
+  const f = [...el.querySelectorAll('[data-focus]')].find(vis) || [...el.querySelectorAll('button')].find(vis);
+  if (f) f.focus({preventScroll: true});
+}
+function hide(sel) { $(sel).hidden = true; }
+function startMsg(m) { $('#stMsg').textContent = m || ''; $('#stMsg').hidden = !m; }
+
+/* ---------- results, field guide, start screen ---------- */
+const pic = (src, o) => okImg(src) ? `<img class="pic" src="${src}" alt="">` : spr(o);
+const standings = () => [...(G0.stand || [])].filter(p => !p.gone || p.score > 0).sort((a, b) => b.score - a.score);
+function showResults() {
+  const L = G0.log, got = L.filter(x => x.status === 'found'), ver = got.filter(x => x.v).length, party = !!G0.party;
+  ['#rStand', '#rLogH', '#rWait', '#bRejoin', '#bRLeave'].forEach(hide); $('#bAgain').hidden = false;
+  if (party) {
+    const st = standings(), k = st.findIndex(p => p.id === G0.me), mine = st[k];
+    const host = NET.role === 'host' && NET.code === G0.code, guest = NET.role === 'guest' && NET.code === G0.code;
+    $('#rTitle').textContent = G0.early ? 'Party ended' : 'Party results';
+    $('#rScore').textContent = (mine ? mine.score : G0.score || 0).toLocaleString();
+    $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
+    $('#rStand').innerHTML = st.map(p => `<li${p.id === G0.me ? ' class="you"' : ''}><span>${ESC(p.name)}${p.id === G0.me ? ' (you)' : ''}</span><small>${p.finds} found</small><b>${p.score.toLocaleString()}</b></li>`).join('');
+    $('#rStand').hidden = !st.length; $('#rLogH').hidden = !L.length;
+    $('#bAgain').textContent = host ? 'Back to lobby' : 'Back to menu'; $('#bAgain').hidden = guest;
+    $('#bRLeave').hidden = !(host || guest); $('#bRLeave').textContent = host ? 'Close party' : 'Leave party';
+    $('#bRejoin').hidden = !(G0.rejoin && !NET.role);
+    if (guest) { $('#rWait').hidden = false; $('#rWait').textContent = `Stay on this screen and you'll join ${NET.host}'s next game automatically.`; }
+  } else {
+    $('#rTitle').textContent = G0.early ? 'Hunt ended' : 'Hunt complete';
+    $('#rScore').textContent = G0.score.toLocaleString();
+    $('#rSub').textContent = `${got.length} of ${G0.rounds} found · ${ver} verified by AI${G0.newBest && G0.score > 0 ? ' · New best!' : ''}`;
+    $('#bAgain').textContent = 'Hunt again';
+  }
+  $('#rLog').innerHTML = L.map(x => {
+    const found = x.status === 'found', ok = found && x.spot;
+    const meta = found ? `${x.sec ? `${fmt(x.sec * 1000)} · ` : ''}${x.pts.toLocaleString()} pts<span class="badge${x.v ? ' v' : ''}">${x.v ? '✓ AI' : 'unverified'}</span>${x.first ? '<span class="badge v">First</span>' : ''}` : x.status === 'missed' ? 'Time ran out · 0 pts' : 'Gave up · 0 pts';
+    const links = ok ? `<span class="links"><a href="${mlyURL(x.spot.iid)}" target="_blank" rel="noopener">Photo ↗</a><a href="${svURL(x.spot.la, x.spot.ln, x.spot.b)}" target="_blank" rel="noopener">Street View ↗</a></span>` : '<span></span>';
+    return `<li>${ok ? pic(x.snap, x.o) : spr(x.o)}<div><b>${ESC(cap(x.o.n))}</b><small>${meta}</small>${x.seen ? `<small>AI: “${ESC(x.seen)}”</small>` : ''}</div>${links}</li>`;
+  }).join('') || (party ? '' : '<li class="mute" style="display:block">Nothing logged this time.</li>');
+  $('#copyBox').hidden = true;
+  show('#ovResults');
+}
+function resultText() {
+  if (G0.party) return [`Street Spotter party, ${G0.rounds} rounds`, ...standings().map((p, k) => `${k + 1}. ${p.name}: ${p.score.toLocaleString()} pts (${p.finds} found)`),
+    ...G0.log.filter(x => x.status === 'found' && x.spot).map(x => `${x.v ? '✓' : '•'} I found ${x.o.n} in ${fmt(x.sec * 1000)}: ${mlyURL(x.spot.iid)}`)].join('\n');
+  const got = G0.log.filter(x => x.status === 'found').length;
+  return [`Street Spotter: ${G0.score.toLocaleString()} pts (${got}/${G0.rounds} found)`, ...G0.log.map(x => x.status === 'found' && x.spot
+    ? `${x.v ? '✓' : '•'} ${cap(x.o.n)} in ${fmt(x.sec * 1000)}: ${mlyURL(x.spot.iid)}`
+    : `✗ ${cap(x.o.n)}: gave up`)].join('\n');
+}
+$('#bCopy').onclick = () => {
+  const t = resultText(), box = $('#copyBox');
+  const manual = () => { box.value = t; box.hidden = false; box.select(); toast('Select the text below and copy it.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Results copied. Paste them to a friend.'), manual); else manual();
+};
+function showGuide() {
+  const n = O.filter(o => S.found[o.id]).length;
+  $('#gProg').textContent = `${n} of ${O.length} spotted. Tap a find to step back into that street.`;
+  $('#gBar').style.width = `${n / O.length * 100}%`;
+  $('#gGrid').innerHTML = O.map(o => {
+    const f = S.found[o.id];
+    return `<button class="gc${f ? ' got' : ''}" data-id="${o.id}"${f ? '' : ' aria-disabled="true"'}>${f ? pic(f[0].th, o) : spr(o)}<span class="gn">${ESC(cap(o.n))}</span><span class="tier t${o.t}">${TIERS[o.t][0]}</span><span class="gx">${f ? `Found ×${f.length}${f.some(x => x.v) ? ' · ✓ AI' : ''}` : 'Not found yet'}</span></button>`;
+  }).join('');
+  show('#ovGuide');
+}
+$('#gGrid').onclick = e => {
+  const b = e.target.closest('.gc.got'); if (!b) return;
+  const f = S.found[b.dataset.id][0]; if (!okId(f.iid)) return;
+  ['#ovGuide', '#ovStart', '#ovResults'].forEach(hide);
+  document.body.classList.add('explore'); $('#bMenu').hidden = false;
+  openImage(f.iid);
+};
+$('#bMenu').onclick = () => { $('#bMenu').hidden = true; document.body.classList.remove('explore'); renderStart(); show(G0 && G0.state === 'over' ? '#ovResults' : '#ovStart'); };
+$('#bGuide').onclick = showGuide; $('#bGuide2').onclick = showGuide; $('#bGClose').onclick = () => hide('#ovGuide');
+$('#bStart').onclick = newGame;
+$('#bAgain').onclick = () => {
+  if (!G0 || !G0.party) return newGame();
+  if (NET.role === 'host' && NET.code === G0.code) return hostToLobby();
+  hide('#ovResults'); renderStart(); show('#ovStart');
+};
+$('#bRejoin').onclick = () => { const r = G0 && G0.rejoin; if (!r) return; hide('#ovResults'); renderStart(); show('#ovStart'); openJoin('join', r.code); };
+$('#bRLeave').onclick = () => { leaveParty(); hide('#ovResults'); renderStart(); show('#ovStart'); };
+const segR = $('#segRounds');
+const setRounds = n => { S.rounds = n; save(); segR.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === n)); };
+segR.onclick = e => { const b = e.target.closest('button'); if (b) setRounds(+b.dataset.r); };
+function renderStart() {
+  const ms = $('#mlyStatus'), hasM = !!mlyToken();
+  ms.textContent = hasM ? 'Mapillary token saved' : 'Needs a free Mapillary token'; ms.className = 'aist' + (hasM ? ' ok' : '');
+  $('#bMlyStart').textContent = hasM ? 'Change' : 'Set up';
+  const ready = !!(S.ai.k[S.ai.p] || '').trim(), st = $('#aiStatus');
+  st.textContent = S.ai.honor ? 'Off: honor system' : ready ? `${S.ai.p === 'claude' ? 'Claude' : 'Gemini'} key saved` : 'Not set up yet';
+  st.className = 'aist' + (ready && !S.ai.honor ? ' ok' : '');
+  $('#bAIStart').textContent = ready || S.ai.honor ? 'Change' : 'Set up';
+  $('#bGuide').textContent = `Field guide · ${O.filter(o => S.found[o.id]).length}/${O.length}`;
+  $('#stBest').textContent = S.best ? `Best score: ${S.best.toLocaleString()} pts` : '';
+}
+
+/* ---------- setup: Mapillary token + AI referee ---------- */
+let draft = null, aiP = 'gemini', setFrom = '';
+function openSetup(focus, why) {
+  setFrom = focus || ''; draft = JSON.parse(JSON.stringify(S.ai)); aiP = draft.p || 'gemini';
+  $('#setWhy').hidden = !why; $('#setWhy').textContent = why || '';
+  $('#mlyKey').value = S.mly || ''; $('#mlyTest').textContent = '';
+  $('#aiHonor').checked = !!draft.honor; $('#aiTest').textContent = '';
+  fillAI(); show('#ovSetup');
+  const el = focus === 'ai' ? $('#aiKey') : focus === 'mly' ? $('#mlyKey') : null;
+  if (el) { el.focus({preventScroll: true}); (focus === 'ai' ? $('#hAI') : $('#hMly')).scrollIntoView({block: 'start'}); }
+}
+function fillAI() {
+  $('#segProv').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === aiP));
+  $('#aiKey').value = draft.k[aiP] || ''; $('#aiModel').value = draft.m[aiP] || ''; $('#aiModel').placeholder = DEF[aiP];
+  $('#provHelp').innerHTML = HELP[aiP];
+}
+const keepDraft = () => { draft.k[aiP] = $('#aiKey').value.trim(); draft.m[aiP] = $('#aiModel').value.trim(); };
+$('#segProv').onclick = e => { const b = e.target.closest('button'); if (!b) return; keepDraft(); aiP = b.dataset.p; $('#aiTest').textContent = ''; fillAI(); };
+const peek = (inp, btn) => () => { const i = $(inp), s = i.type === 'password'; i.type = s ? 'text' : 'password'; $(btn).textContent = s ? 'Hide' : 'Show'; };
+$('#bShowKey').onclick = peek('#aiKey', '#bShowKey'); $('#bShowMly').onclick = peek('#mlyKey', '#bShowMly');
+$('#bTestMly').onclick = async () => {
+  const tok = $('#mlyKey').value.trim(), out = $('#mlyTest');
+  if (!tok) { out.textContent = 'Paste a token first.'; out.className = 'st-bad'; return; }
+  out.textContent = 'Testing…'; out.className = 'mute';
+  try { await mlyGet('images', {lat: '51.5152', lng: '-0.1419', radius: 50, limit: 1, fields: 'id'}, tok); out.textContent = 'Token works. Street photos are ready.'; out.className = 'st-ok'; }
+  catch (e) { out.textContent = mlyMsg(e); out.className = 'st-bad'; }
+};
+$('#bTest').onclick = async () => {
+  const key = $('#aiKey').value.trim(), m = modelFor(aiP, $('#aiModel').value), out = $('#aiTest');
+  if (!key) { out.textContent = 'Paste a key first.'; out.className = 'st-bad'; return; }
+  out.textContent = 'Testing…'; out.className = 'mute';
+  try {
+    if (aiP === 'claude') await claude(key, m, [{type: 'text', text: 'Reply with the word OK.'}]);
+    else await gemini(key, m, [{text: 'Reply with the word OK.'}]);
+    out.textContent = 'Key works. The AI replied.'; out.className = 'st-ok';
+  } catch (e) { out.textContent = netMsg(e); out.className = 'st-bad'; }
+};
+$('#bSetSave').onclick = () => {
+  keepDraft(); draft.p = aiP; draft.honor = $('#aiHonor').checked; S.ai = draft;
+  const tok = $('#mlyKey').value.trim(), changed = tok !== (S.mly || '');
+  S.mly = tok; save(); hide('#ovSetup'); renderStart();
+  if (NET.role === 'host') { hostLobby(); if (!$('#ovLobby').hidden) renderLobby(); }
+  if (changed) { addCoverage(); if (viewer) viewer.setAccessToken(mlyToken() || undefined).catch(() => {}); }
+  if (setFrom === 'ai' && G0 && G0.state === 'hunt' && aiReady()) toast('AI referee ready. Tap Found it! again.');
+};
+$('#bSetClose').onclick = () => hide('#ovSetup');
+$('#bMlyStart').onclick = () => openSetup('mly'); $('#bAIStart').onclick = () => openSetup('ai'); $('#bSet').onclick = () => openSetup('');
+
+/* ---------- street photos (MapillaryJS) ---------- */
+const ICON_MAP = '<svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4zM9 4v13M15 6.5v13"/></svg>';
+const ICON_STREET = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><path d="M9.5 21v-6H8v-4.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2V15h-1.5v6z"/></svg>';
+function initViewer() {
+  if (viewer || !window.mapillary || !mlyToken()) return viewer;
+  viewer = new mapillary.Viewer({accessToken: mlyToken(), container: 'pano', component: {cover: false}});
+  viewer.on('image', ev => { curImg = ev.image; onImage(); });
+  viewer.on('pov', () => { viewer.getPointOfView().then(p => { bearing = p.bearing; updateMe(); }).catch(() => {}); });
+  return viewer;
+}
+async function openImage(id) {
+  if (!initViewer()) { toast(mlyToken() ? "The street photo viewer didn't load. Check your connection and reload." : 'Add your Mapillary token in Setup first.'); return; }
+  setMode('street');
+  try { await viewer.moveTo(String(id)); }
+  catch (e) { toast("Couldn't open that street photo. Try another spot nearby."); if (!curImg) setMode('map'); }
+}
+function onImage() {
+  stage.classList.add('has-img'); $('#empty').hidden = true;
+  if (/^Looking for street photos|^Flying to/.test($('#toast').textContent)) $('#toast').classList.remove('on');
+  updateMe();
+  if (G0 && G0.state === 'hunt') render();
+}
+function updateMe() {
+  if (!curImg) return;
+  const ll = curImg.lngLat;
+  $('#svLink').href = svURL(ll.lat, ll.lng, bearing);
+  if (!mapG || !window.maplibregl) return;
+  if (!meMarker) {
+    const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<i></i>';
+    meMarker = new maplibregl.Marker({element: el, rotationAlignment: 'map', pitchAlignment: 'map'}).setLngLat([ll.lng, ll.lat]).addTo(mapG);
+  }
+  meMarker.setLngLat([ll.lng, ll.lat]).setRotation(bearing);
+}
+const wide = () => matchMedia('(min-width: 900px)').matches;
+function setMode(m) {
+  stage.dataset.mode = m;
+  const b = $('#bMode'); b.innerHTML = m === 'map' ? ICON_STREET : ICON_MAP; b.setAttribute('aria-label', m === 'map' ? 'Back to the street photo' : 'Open the map');
+  requestAnimationFrame(() => { if (mapG) mapG.resize(); if (viewer) viewer.resize(); });
+}
+$('#bMode').onclick = () => {
+  if (stage.dataset.mode === 'street') return setMode('map');
+  if (!curImg) { toast('Tap a green line on the map first.'); return; }
+  setMode('street'); if (curImg && mapG) mapG.easeTo({center: [curImg.lngLat.lng, curImg.lngLat.lat], duration: 0});
+};
+$('#bEmptyMap').onclick = () => setMode('map');
+
+/* ---------- map with Mapillary coverage (MapLibre + OpenFreeMap) ---------- */
+function addCoverage() {
+  if (!mapG || !mapReady) return;
+  for (const id of ['mly-img', 'mly-seq', 'mly-ov']) if (mapG.getLayer(id)) mapG.removeLayer(id);
+  if (mapG.getSource('mly')) mapG.removeSource('mly');
+  if (!mlyToken()) return;
+  mapG.addSource('mly', {type: 'vector', tiles: [`https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y}?access_token=${encodeURIComponent(mlyToken())}`], minzoom: 0, maxzoom: 14, attribution: '© Mapillary'});
+  mapG.addLayer({id: 'mly-ov', type: 'circle', source: 'mly', 'source-layer': 'overview', maxzoom: 6, paint: {'circle-radius': 2, 'circle-color': '#05cb63', 'circle-opacity': .7}});
+  mapG.addLayer({id: 'mly-seq', type: 'line', source: 'mly', 'source-layer': 'sequence', minzoom: 6, layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#05cb63', 'line-opacity': .85, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 14, 3, 18, 5]}});
+  mapG.addLayer({id: 'mly-img', type: 'circle', source: 'mly', 'source-layer': 'image', minzoom: 16, paint: {'circle-radius': 4, 'circle-color': '#05cb63', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.2}});
+}
+async function onMapClick(e) {
+  if (stage.dataset.mode !== 'map') { if (wide()) setMode('map'); return; }
+  if (!mlyToken()) return openSetup('mly', 'Add your free Mapillary token so the game can load street photos.');
+  if (mapG.getZoom() < 12) { mapG.flyTo({center: e.lngLat, zoom: Math.min(mapG.getZoom() + 4, 15)}); toast('Zoom in, then tap a green line to step into the street.'); return; }
+  let id = '';
+  try { const f = mapG.queryRenderedFeatures([[e.point.x - 7, e.point.y - 7], [e.point.x + 7, e.point.y + 7]], {layers: ['mly-img']})[0]; id = f && f.properties ? okId(f.properties.id) : ''; } catch (err) {}
+  if (!id) {
+    toast('Looking for street photos here…');
+    try { id = await nearestImage(e.lngLat.lat, e.lngLat.lng); } catch (err) { toast(mlyMsg(err)); return; }
+  }
+  if (id) openImage(id); else toast('No street photos right there. Tap closer to a green line.');
+}
+async function goHotspot(h) {
+  if (!mapG) return;
+  setMode('map'); mapG.flyTo({center: [h[2], h[1]], zoom: h[3], duration: 2000}); toast(`Flying to ${h[0]}…`);
+  try {
+    const id = await nearestImage(h[1], h[2]);
+    await wait(2000);
+    if (id) openImage(id); else toast(`No street photos right at ${h[0]}. Tap a green line nearby.`);
+  } catch (e) { toast(mlyMsg(e)); }
+}
+if (window.maplibregl) {
+  mapG = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [40, 20], zoom: 1.3, attributionControl: {compact: true}, dragRotate: false, pitchWithRotate: false});
+  if (mapG.touchZoomRotate) mapG.touchZoomRotate.disableRotation();
+  mapG.on('load', () => { mapReady = true; addCoverage(); });
+  mapG.on('click', onMapClick);
+  $('#zIn').onclick = () => mapG.zoomIn(); $('#zOut').onclick = () => mapG.zoomOut();
+  $('#zWorld').onclick = () => mapG.flyTo({center: [40, 20], zoom: 1.3});
+} else {
+  $('#bStart').disabled = true;
+  $('#lede').textContent = "The map couldn't load. Check your internet connection, then reload this page.";
+}
+if (!window.mapillary) $('#empty').querySelector('p').textContent = "The street photo viewer couldn't load. Check your internet connection, then reload.";
+const ro = new ResizeObserver(() => { if (mapG) mapG.resize(); if (viewer) viewer.resize(); });
+ro.observe($('#map')); ro.observe($('#pano'));
+let endArm = 0;
+$('#bEnd').onclick = () => {
+  if (!G0 || G0.state === 'over') return;
+  const host = NET.role === 'host';
+  if (Date.now() - endArm < 3000) { endArm = 0; if (!G0.party) endGame(true); else if (host) hostOver(true); else quitGame(); return; }
+  endArm = Date.now();
+  toast(!G0.party ? 'Tap the flag again to end this hunt.' : host ? 'Tap the flag again to end the game for everyone.' : 'Tap the flag again to leave the party.');
+};
+
+/* ---------- place search (cities, towns, areas only) ---------- */
+let lastRes = [];
+async function geocode(q) {
+  try {
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&osm_tag=place`);
+    if (!r.ok) throw new Error('photon');
+    const j = await r.json();
+    return j.features.map(f => ({name: f.properties.name, sub: [f.properties.state, f.properties.country].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], ext: f.properties.extent}));
+  } catch (e) {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&featureType=settlement&q=${encodeURIComponent(q)}`);
+    const j = await r.json();
+    return j.map(x => ({name: x.name || x.display_name.split(',')[0], sub: x.display_name.split(',').slice(1, 3).join(',').trim(), lat: +x.lat, lng: +x.lon, bb: (x.boundingbox || []).map(Number)}));
+  }
+}
+$('#bSearch').onclick = () => { const p = $('#searchPanel'); p.hidden = !p.hidden; if (!p.hidden) $('#q').focus(); };
+$('#qf').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim(), ul = $('#qres'); if (!q) return;
+  ul.innerHTML = '<li class="mute">Searching…</li>';
+  try {
+    lastRes = await geocode(q);
+    ul.innerHTML = lastRes.length ? lastRes.map((r, i) => `<li><button data-i="${i}">${ESC(r.name)}<small>${ESC(r.sub)}</small></button></li>`).join('') : '<li class="mute">No places found. Try a city or town name.</li>';
+  } catch (err) { ul.innerHTML = '<li class="mute">Search is unavailable right now. Use the map instead.</li>'; }
+};
+$('#qres').onclick = e => {
+  const b = e.target.closest('button[data-i]'); if (!b || !mapG) return;
+  const r = lastRes[+b.dataset.i];
+  setMode('map');
+  if (r.ext && r.ext.length === 4) mapG.fitBounds([[r.ext[0], r.ext[3]], [r.ext[2], r.ext[1]]], {maxZoom: 15, duration: 1200});
+  else if (r.bb && r.bb.length === 4) mapG.fitBounds([[r.bb[2], r.bb[0]], [r.bb[3], r.bb[1]]], {maxZoom: 15, duration: 1200});
+  else mapG.flyTo({center: [r.lng, r.lat], zoom: 13});
+  $('#searchPanel').hidden = true; $('#qres').innerHTML = ''; $('#q').value = '';
+  toast('Tap a green line to step into the street.');
+};
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  for (const s of ['#ovSetup', '#ovGuide']) if (!$(s).hidden) { hide(s); return; }
+  if (!$('#ovJoin').hidden) { $('#bJClose').click(); return; }
+  $('#searchPanel').hidden = true;
+});
+
+/* ---------- party mode: play live with friends ----------
+   Peer-to-peer with PeerJS. The host's browser runs the party: it picks the targets, keeps the scores and runs the
+   AI referee for every find. Friends connect straight to it with a 5-letter code; PeerJS's free server only
+   introduces the browsers to each other. Liveness uses performance.now(); game clocks use Date.now(). */
+const ROOM = c => `streetspotter-v1-${c.toLowerCase()}`;
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ABC[b % 32]).join('');
+const okCode = s => { const c = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 5 ? c : ''; };
+const cleanName = s => Array.from(String(s || '').replace(/[\u0000-\u001f\u007f<>"]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 16).join('').trim();
+const byId = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(BY, id) ? BY[id] : null;
+const ord = n => n + ([11, 12, 13].includes(n % 100) ? 'th' : {1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th');
+const num = (v, max) => Math.max(0, Math.min(max, Math.round(+v || 0)));
+const MAXP = 12, BEAT = 4000, DEAD = 45000, ST = ['hunt', 'found', 'out', 'late', 'check'];
+const PEER_ERR = {
+  'browser-incompatible': "This browser can't do live parties. Try a recent Chrome, Edge, Firefox or Safari.",
+  'peer-unavailable': 'No party with that code. Check the code with your host.',
+  'unavailable-id': "Couldn't get a party code. Try again.",
+  network: "Couldn't reach the party server. Check your internet connection.",
+  'server-error': "The party server didn't answer. Try again in a minute.",
+  'socket-error': "Couldn't reach the party server. Check your internet connection.",
+  'socket-closed': 'Lost the connection to the party server. Try again.',
+  'ssl-unavailable': "Couldn't reach the party server securely.",
+  webrtc: "Couldn't open a direct connection. Some school or office Wi-Fi blocks this; try mobile data."
+};
+const peerMsg = e => (e && Object.prototype.hasOwnProperty.call(PEER_ERR, e.type) && PEER_ERR[e.type]) || "Couldn't connect. Check your internet connection and try again.";
+const newPeer = id => id ? new Peer(id, {debug: 0}) : new Peer({debug: 0});
+const cleanP = p => { p = p && typeof p === 'object' ? p : {}; return {id: String(p.id || '').slice(0, 12), name: cleanName(p.name) || 'Player', score: num(p.score, 1e7), finds: num(p.finds, 99), st: ST.includes(p.st) ? p.st : '', gone: !!p.gone, host: !!p.host}; };
+
+/* host: runs the party */
+function hostParty(name) {
+  closeNet();
+  const me = {id: 'h', name, conn: null, score: 0, finds: 0, st: '', rej: 0, rp: 0, rv: false, busy: false, err: -1, seen: performance.now()};
+  Object.assign(NET, {role: 'host', name, me: 'h', host: name, cfg: {...S.party, honor: !!S.ai.honor}, players: new Map([['h', me]]),
+    H: {state: 'lobby', i: 0, plan: [], used: new Set(), oid: '', start: 0, endAt: 0, nextAt: 0, doneAt: 0, first: false, endMsg: null}});
+  document.body.classList.add('party', 'is-host');
+  let tries = 0;
+  const open = () => {
+    const code = newCode(), p = newPeer(ROOM(code));
+    NET.peer = p;
+    p.on('open', () => { if (NET.peer === p && !NET.code) { NET.code = code; hostLobby(); } });
+    p.on('connection', c => { if (NET.peer === p && NET.role === 'host') hostConn(c); else try { c.close(); } catch (e) {} });
+    p.on('error', e => {
+      if (NET.peer !== p || NET.code) return;   // once the party is running, server hiccups are retried in hostTick
+      if (e.type === 'unavailable-id' && ++tries < 4) { try { p.destroy(); } catch (x) {} open(); return; }
+      closeNet(); joinErr(peerMsg(e));
+    });
+  };
+  open();
+}
+function hostConn(c) {
+  c.on('data', d => hostOnMsg(c, d));
+  c.on('close', () => hostLost(c));
+  c.on('error', () => hostLost(c));
+}
+const pOf = c => { for (const P of NET.players.values()) if (P.conn === c) return P; return null; };
+function hostOnMsg(c, d) {
+  if (NET.role !== 'host' || !d || typeof d !== 'object') return;
+  const P = pOf(c);
+  if (d.t === 'hello') { if (!P) hostHello(c, d); return; }
+  if (!P) return;
+  P.seen = performance.now();
+  if (d.t === 'find') hostJudge(P, d);
+  else if (d.t === 'giveup') hostGiveUp(P, d);
+  else if (d.t === 'bye') hostLost(c);
+}
+function hostHello(c, d) {
+  const name = cleanName(d.name) || 'Player', all = [...NET.players.values()], low = s => s.toLowerCase();
+  let P = all.find(p => p.gone && low(p.name) === low(name));   // a friend coming back keeps their score
+  if (!P) {
+    if (all.filter(p => !p.gone).length >= MAXP) { try { c.send({t: 'bye', why: 'full'}); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 800); return; }
+    let n = name, k = 2;
+    while (all.some(p => low(p.name) === low(n))) n = `${name.slice(0, 13)} ${k++}`;
+    P = {id: `p${++NET.seq}`, name: n, score: 0, finds: 0, st: '', rej: 0, rp: 0, rv: false, busy: false, err: -1};
+    NET.players.set(P.id, P);
+  }
+  Object.assign(P, {conn: c, gone: false, seen: performance.now()});
+  const H = NET.H, live = H.state === 'round' || H.state === 'between';
+  if (live && !P.st) P.st = H.state === 'round' ? 'hunt' : 'late';
+  tell(P, {t: 'welcome', you: P.id, name: P.name, host: NET.name, mly: mlyToken()});
+  hostLobby();
+  if (live) tell(P, roundMsg(P));
+  if (H.state === 'between' && H.endMsg) tell(P, {...H.endMsg, next: Math.max(0, H.nextAt - Date.now())});
+  toast(`${P.name} joined the party.`);
+}
+function tell(P, m) {
+  if (P.id === 'h') { setTimeout(() => onHostMsg(m), 0); return; }   // the host plays through the same messages
+  if (!P.gone && P.conn && P.conn.open) try { P.conn.send(m); } catch (e) {}
+}
+const tellAll = (m, except) => { for (const P of NET.players.values()) if (P.id !== except) tell(P, m); };
+const board = () => [...NET.players.values()].map(p => ({id: p.id, name: p.name, score: p.score, finds: p.finds, st: p.busy ? 'check' : p.st, gone: !!p.gone, host: p.id === 'h'}));
+function hostLobby() { if (NET.role === 'host' && NET.H) tellAll({t: 'lobby', players: board(), cfg: {rounds: NET.cfg.rounds, secs: NET.cfg.secs, honor: !!S.ai.honor}, phase: NET.H.state}); }
+const roundMsg = P => ({t: 'round', i: NET.H.i, rounds: NET.H.plan.length, oid: NET.H.oid, left: Math.max(0, NET.H.endAt - Date.now()), secs: NET.cfg.secs, st: P.st, rej: P.rej});
+function hostStart() {
+  const H = NET.H;
+  if (NET.role !== 'host' || !H || !(H.state === 'lobby' || H.state === 'over')) return;
+  if (!aiReady()) return openSetup('ai', "Set up the AI referee (or tick the honor system) first. It checks everyone's finds.");
+  H.plan = PLAN[NET.cfg.rounds].map(v => v === 9 ? (Math.random() < .35 ? 3 : 2) : v);
+  H.used = new Set(); H.i = 0;
+  for (const [id, P] of NET.players) if (P.gone) NET.players.delete(id); else Object.assign(P, {score: 0, finds: 0});
+  hostRound();
+}
+function hostRound() {
+  const H = NET.H, o = pick(H.plan[H.i], H.used), now = Date.now();
+  Object.assign(H, {state: 'round', oid: o.id, start: now, endAt: now + NET.cfg.secs * 1000, nextAt: 0, doneAt: 0, first: false, endMsg: null});
+  for (const P of NET.players.values()) Object.assign(P, {st: 'hunt', rej: 0, rp: 0, rv: false, err: -1, busy: false});
+  for (const P of NET.players.values()) tell(P, roundMsg(P));
+  hostLobby();
+}
+async function refereeT(o, url) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);
+  try { return await referee(o, url, c.signal); }
+  catch (e) { throw c.signal.aborted ? fail(0, 'The AI took too long to answer. Try again.') : e; }
+  finally { clearTimeout(t); }
+}
+async function hostJudge(P, d) {
+  const H = NET.H, i = H ? H.i : -1, o = H && byId(H.oid), req = d.req | 0;
+  if (NET.role !== 'host' || !o || H.state !== 'round' || (d.i | 0) !== i || P.st !== 'hunt') return;
+  if (P.busy) return tell(P, {t: 'verdict', i, req, err: 'Still checking your last photo. Wait a moment, then try again.'});
+  const shot = okImg(d.shot, 2e6), th = okImg(d.th, 1e5), sp = d.spot && typeof d.spot === 'object' ? d.spot : {};
+  if (!shot || !okId(sp.iid)) return tell(P, {t: 'verdict', i, req, err: "Your photo didn't arrive. Try again."});
+  if (d.unv && P.err !== i) return tell(P, {t: 'verdict', i, req, err: "Only finds the referee couldn't check can be logged unverified."});
+  const sec = (Date.now() - H.start) / 1000, live = () => NET.H === H && H.i === i && H.state === 'round';
+  P.busy = true; hostLobby();
+  let v = false, seen = '';
+  if (!d.unv && !S.ai.honor) {
+    let r;
+    try { r = await refereeT(o, shot); }
+    catch (e) {
+      P.busy = false;
+      if (live()) { P.err = i; tell(P, {t: 'verdict', i, req, err: P.id === 'h' ? netMsg(e) : `The host's AI referee couldn't check it. ${netMsg(e)}`, errKey: P.id === 'h' && !!e.key, unv: true}); hostLobby(); }
+      return;
+    }
+    if (!r.ok) {
+      P.busy = false;
+      if (live()) { P.rej++; tell(P, {t: 'verdict', i, req, ok: false, seen: r.seen}); hostLobby(); }
+      return;
+    }
+    v = true; seen = r.seen;
+  }
+  P.busy = false;
+  if (!live() || P.st !== 'hunt') return;
+  const first = !H.first; H.first = true;
+  const pts = Math.round(TIERS[o.t][1] * (d.hint ? .5 : 1) * Math.max(.4, .85 ** P.rej) * (1 + Math.max(0, 1 - sec / NET.cfg.secs)) * (v ? 1 : .5) * (first ? 1.25 : 1) / 10) * 10;
+  Object.assign(P, {st: 'found', rp: pts, rv: v, score: P.score + pts, finds: P.finds + 1});
+  tell(P, {t: 'verdict', i, req, ok: true, pts, v, seen, first, sec: Math.round(sec)});
+  tellAll({t: 'feed', i, name: P.name, oid: o.id, pts, v, first, th}, P.id);
+  hostLobby();
+}
+function hostGiveUp(P, d) {
+  const H = NET.H;
+  if (!H || H.state !== 'round' || (d.i | 0) !== H.i || P.st !== 'hunt' || P.busy) return;
+  P.st = 'out'; hostLobby();
+}
+function hostEndRound() {
+  const H = NET.H; if (NET.role !== 'host' || !H || H.state !== 'round') return;
+  for (const P of NET.players.values()) { if (P.st === 'hunt') P.st = 'late'; P.busy = false; }
+  const last = H.i + 1 >= H.plan.length, wait = last ? 6000 : 9000;
+  H.state = 'between'; H.nextAt = Date.now() + wait;
+  const res = [...NET.players.values()].filter(p => !p.gone || p.rp).sort((a, b) => b.rp - a.rp).map(p => ({id: p.id, name: p.name, pts: p.rp, st: p.st, v: p.rv}));
+  H.endMsg = {t: 'roundEnd', i: H.i, res, last};
+  tellAll({...H.endMsg, next: wait}); hostLobby();
+}
+function hostNext() {
+  const H = NET.H; if (NET.role !== 'host' || !H || H.state !== 'between') return;
+  if (H.i + 1 >= H.plan.length) return hostOver(false);
+  H.i++; hostRound();
+}
+function hostOver(early) {
+  const H = NET.H; if (NET.role !== 'host' || !H || !(H.state === 'round' || H.state === 'between')) return;
+  for (const P of NET.players.values()) P.busy = false;
+  H.state = 'over';
+  tellAll({t: 'over', board: board(), early: !!early, rounds: H.plan.length});
+  hostLobby();
+}
+function hostToLobby() {
+  const H = NET.H; if (NET.role !== 'host' || !H || H.state === 'round' || H.state === 'between') return;
+  H.state = 'lobby';
+  for (const [id, P] of NET.players) if (P.gone) NET.players.delete(id); else Object.assign(P, {st: '', rp: 0});
+  hostLobby();
+}
+function hostLost(c) {
+  if (NET.role !== 'host') return;
+  const P = pOf(c); if (!P || P.gone) return;
+  Object.assign(P, {conn: null, gone: true, busy: false});
+  try { c.close(); } catch (e) {}
+  if (NET.H.state === 'lobby') NET.players.delete(P.id);
+  toast(`${P.name} left the party.`);
+  hostLobby();
+}
+function hostTick() {
+  const H = NET.H; if (!H) return;
+  const now = Date.now(), pn = performance.now(), ps = [...NET.players.values()];
+  if (pn - NET.hb > BEAT) {
+    NET.hb = pn; tellAll({t: 'hb'}, 'h');
+    for (const P of ps) if (P.conn && !P.gone && pn - P.seen > DEAD) hostLost(P.conn);
+    const p = NET.peer;   // lost the party server: keep friends who are here, and try to get the code back for new ones
+    if (p && p.disconnected && !p.destroyed && pn - NET.rc > 5000) { NET.rc = pn; try { p.reconnect(); } catch (e) {} }
+  }
+  if (H.state === 'round') {
+    const busy = ps.some(p => p.busy), done = !busy && ps.every(p => p.gone || p.st !== 'hunt');
+    H.doneAt = done ? H.doneAt || now + 2500 : 0;
+    if ((H.doneAt && now >= H.doneAt) || (now >= H.endAt && (!busy || now >= H.endAt + 30000))) hostEndRound();
+  } else if (H.state === 'between' && now >= H.nextAt) hostNext();
+}
+
+/* guest: joins a host */
+function joinParty(code, name) {
+  closeNet();
+  Object.assign(NET, {role: 'guest', code, name});
+  const p = newPeer(); NET.peer = p;
+  const fail = m => { if (NET.peer !== p || NET.me) return; clearTimeout(to); closeNet(); joinErr(m); };
+  const to = setTimeout(() => fail("Couldn't reach that party. Check the code, and ask your host to keep the game open."), 20000);
+  p.on('open', () => {
+    if (NET.peer !== p || NET.conn) return;
+    const c = p.connect(ROOM(code), {reliable: true}); NET.conn = c;
+    c.on('open', () => { if (NET.conn === c) try { c.send({t: 'hello', name, v: 1}); } catch (e) {} });
+    c.on('data', d => { if (NET.conn !== c) return; if (d && d.t === 'welcome') clearTimeout(to); onHostMsg(d); });
+    c.on('close', () => { if (NET.conn !== c) return; if (NET.me) hostGone(); else fail("Couldn't join that party. Try again."); });
+    c.on('error', () => { if (NET.conn === c && !NET.me) fail("Couldn't join that party. Try again."); });
+  });
+  p.on('error', e => fail(peerMsg(e)));
+}
+function onHostMsg(d) {
+  if (!d || typeof d !== 'object' || !NET.role) return;
+  NET.last = performance.now();
+  switch (d.t) {
+    case 'hb': if (NET.role === 'guest' && NET.conn && NET.conn.open) try { NET.conn.send({t: 'hb'}); } catch (e) {} break;
+    case 'welcome': onWelcome(d); break;
+    case 'lobby': onLobby(d); break;
+    case 'round': onRound(d); break;
+    case 'verdict': onVerdict(d); break;
+    case 'feed': onFeed(d); break;
+    case 'roundEnd': onRoundEnd(d); break;
+    case 'over': onOver(d); break;
+    case 'bye': onBye(d); break;
+  }
+}
+function onWelcome(d) {
+  if (NET.role !== 'guest' || NET.me) return;
+  NET.me = String(d.you || '').slice(0, 12) || 'p0'; NET.name = cleanName(d.name) || NET.name; NET.host = cleanName(d.host) || 'the host';
+  const before = mlyToken(), t = typeof d.mly === 'string' ? d.mly.trim() : '';
+  NET.mly = /^[\w|.:-]{8,300}$/.test(t) ? t : '';
+  if (mlyToken() !== before) { addCoverage(); if (viewer) viewer.setAccessToken(mlyToken() || undefined).catch(() => {}); }
+  document.body.classList.add('party'); startMsg('');
+  hide('#ovJoin'); hide('#ovStart');
+}
+function onLobby(d) {
+  NET.lobby = (Array.isArray(d.players) ? d.players : []).slice(0, 40).map(cleanP);
+  const c = d.cfg && typeof d.cfg === 'object' ? d.cfg : {};
+  NET.cfg = {rounds: [3, 5, 10].includes(+c.rounds) ? +c.rounds : 5, secs: [180, 300, 480].includes(+c.secs) ? +c.secs : 300, honor: !!c.honor};
+  NET.phase = ['lobby', 'round', 'between', 'over'].includes(d.phase) ? d.phase : 'lobby';
+  const inGame = !!(G0 && G0.party), shown = !$('#ovLobby').hidden;
+  if (NET.phase === 'lobby' || (NET.phase === 'over' && !inGame)) { if (inGame || !shown) showLobby(); else renderLobby(); }
+  if (G0 && G0.party && G0.state !== 'over') { syncScore(); if (['found', 'gaveup', 'wait'].includes(G0.state)) render(); }
+  renderBoard();
+}
+function syncScore() { const me = NET.lobby.find(p => p.id === NET.me); if (me && G0 && G0.party) { G0.score = me.score; $('#sScore').textContent = `${me.score.toLocaleString()} pts`; } }
+function renderBoard() {
+  const el = $('#board');
+  if (!NET.role) { el.innerHTML = ''; return; }
+  const ps = NET.lobby.filter(p => !p.gone).sort((a, b) => b.score - a.score), me = ps.find(p => p.id === NET.me), ic = {found: '✓', out: '✗', late: '✗', check: '…'};
+  let vis = ps.slice(0, 6); if (me && !vis.includes(me)) vis = [...ps.slice(0, 5), me];
+  el.innerHTML = vis.map(p => `<span class="pc s-${p.st}${p.id === NET.me ? ' you' : ''}"><span class="pn">${ESC(p.name)}</span><b>${p.score.toLocaleString()}</b>${ic[p.st] ? `<i>${ic[p.st]}</i>` : ''}</span>`).join('')
+    + (ps.length > vis.length ? `<span class="pc cd">+${ps.length - vis.length} more</span>` : '') + (NET.code ? `<span class="pc cd">Code ${NET.code}</span>` : '');
+}
+function onRound(d) {
+  const o = byId(d.oid); if (!o || !NET.role) return;
+  const keep = G0 && G0.party && (G0.state !== 'over' || (G0.dropped && G0.code === NET.code));   // rejoining keeps your log
+  if (!keep) G0 = {party: true, log: [], score: 0};
+  if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
+  const st = d.st === 'found' || d.st === 'late' ? 'wait' : d.st === 'out' ? 'gaveup' : 'hunt';
+  Object.assign(G0, {me: NET.me, code: NET.code, i: num(d.i, 99), rounds: Math.max(1, num(d.rounds, 10)), secs: Math.max(60, num(d.secs, 900)), endAt: Date.now() + num(d.left, 9e5),
+    cur: fresh(o), state: st, snap: null, spot: null, th: '', seen: '', err: '', errKey: false, errUnv: false, req: 0, wt: 0, abort: null,
+    res: null, last: false, nextAt: 0, early: false, endMsg: '', rejoin: null, dropped: false, giveArm: 0, stand: null,
+    waitMsg: d.st === 'found' ? "You've already found it this round." : 'This round is nearly over.'});
+  G0.cur.rej = num(d.rej, 20);
+  ['#ovStart', '#ovResults', '#ovLobby', '#ovJoin', '#ovGuide'].forEach(hide);
+  document.body.classList.add('ingame', 'party'); document.body.classList.remove('explore'); $('#bMenu').hidden = true;
+  if (!curImg) setMode('map');
+  syncScore(); render(); renderBoard();
+  if (st === 'hunt') toast(`Round ${G0.i + 1} of ${G0.rounds}: find ${o.n}!`);
+}
+function onVerdict(d) {
+  if (!G0 || !G0.party || (d.i | 0) !== G0.i || !['hunt', 'check', 'reject', 'error'].includes(G0.state)) return;
+  if (d.ok) {   // the host has scored it, so it counts even if this screen gave up waiting
+    clearTimeout(G0.wt);
+    const o = G0.cur.o, f = G0.spot || spotNow(), v = !!d.v;
+    G0.log.push({i: G0.i, o, pts: num(d.pts, 1e5), sec: num(d.sec, 3600), v, seen: String(d.seen || '').slice(0, 100), spot: f, snap: G0.snap, status: 'found', first: !!d.first});
+    saveFind(o, f, v, G0.th);
+    G0.state = 'found'; render(); return;
+  }
+  if (G0.state !== 'check' || (d.req | 0) !== G0.req) return;
+  clearTimeout(G0.wt);
+  if (d.err) { G0.errUnv = !!d.unv; return oops(String(d.err).slice(0, 240), !!d.errKey); }
+  G0.cur.rej++; G0.seen = String(d.seen || '').slice(0, 100); G0.state = 'reject'; render();
+}
+let feedT;
+function onFeed(d) {
+  const o = byId(d.oid); if (!o || !G0 || !G0.party || (d.i | 0) !== G0.i) return;
+  const th = okImg(d.th, 1e5);
+  $('#feedImg').innerHTML = th ? `<img src="${th}" alt="">` : spr(o);
+  $('#feedTxt').innerHTML = `<b>${ESC(cleanName(d.name) || 'Someone')}</b> found it!${d.first ? ' <span class="badge v">First</span>' : ''}<small>+${num(d.pts, 1e5).toLocaleString()} pts${d.v ? '' : ' · unverified'}</small>`;
+  const f = $('#feed'); f.classList.add('on'); clearTimeout(feedT); feedT = setTimeout(() => f.classList.remove('on'), 5000);
+}
+function hideFeed() { clearTimeout(feedT); $('#feed').classList.remove('on'); }
+function onRoundEnd(d) {
+  if (!G0 || !G0.party || (d.i | 0) !== G0.i || G0.state === 'over') return;
+  if (G0.abort) { G0.abort.abort(); G0.abort = null; } clearTimeout(G0.wt);
+  const res = (Array.isArray(d.res) ? d.res : []).slice(0, 40).map(r => { r = r && typeof r === 'object' ? r : {}; return {id: String(r.id || '').slice(0, 12), name: cleanName(r.name) || 'Player', pts: num(r.pts, 1e5), st: ['found', 'out', 'late'].includes(r.st) ? r.st : 'late', v: !!r.v}; });
+  if (!G0.log.some(x => x.i === G0.i)) {
+    const mine = res.find(r => r.id === G0.me);
+    G0.log.push(mine && mine.st === 'found' ? {i: G0.i, o: G0.cur.o, pts: mine.pts, sec: 0, v: mine.v, status: 'found', spot: null} : {i: G0.i, o: G0.cur.o, pts: 0, sec: 0, status: G0.state === 'gaveup' ? 'gave up' : 'missed'});
+  }
+  Object.assign(G0, {res, last: !!d.last, nextAt: Date.now() + num(d.next, 30000), state: 'between'});
+  $('#searchPanel').hidden = true; render();
+}
+function onOver(d) {
+  if (!NET.role) return;
+  if (!G0 || !G0.party) G0 = {party: true, log: [], score: 0, i: 0};
+  if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
+  Object.assign(G0, {state: 'over', early: !!d.early, stand: (Array.isArray(d.board) ? d.board : []).slice(0, 40).map(cleanP), me: NET.me, code: NET.code,
+    rounds: Math.max(1, num(d.rounds, 10)), endMsg: d.early ? (NET.role === 'host' ? 'You ended the game early.' : `${NET.host} ended the game early.`) : '', rejoin: null, dropped: false});
+  document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on'); hideFeed();
+  showResults();
+}
+function onBye(d) { if (NET.role === 'guest') partyLost(d.why === 'full' ? 'That party is full (12 players).' : `${NET.host || 'The host'} closed the party.`, false); }
+function hostGone() { if (NET.role === 'guest') partyLost('Lost the connection to the party.', true); }
+const netWas = () => ({code: NET.code, name: NET.name, me: NET.me, lobby: NET.lobby});
+function endForMe(msg, was, rejoin) {   // the party ended for this player in the middle of a game: show what they got
+  if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
+  Object.assign(G0, {state: 'over', early: true, stand: G0.stand || was.lobby, me: was.me, code: was.code, endMsg: msg, rejoin: rejoin ? was : null, dropped: !!rejoin});
+  document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on'); hideFeed();
+  showResults();
+}
+function partyLost(msg, rejoin) {
+  const was = netWas(), joined = !!NET.me;
+  closeNet();
+  if (!joined) return joinErr(msg);
+  if (G0 && G0.party && G0.state !== 'over') return endForMe(msg, was, rejoin);
+  if (G0 && G0.party) { Object.assign(G0, {endMsg: msg, rejoin: rejoin ? was : null, dropped: !!rejoin}); if (!$('#ovResults').hidden) showResults(); return; }
+  ['#ovLobby', '#ovJoin'].forEach(hide); renderStart(); show('#ovStart');
+  if (rejoin) openJoin('join', was.code, msg); else startMsg(msg);
+}
+function quitGame() { const was = netWas(); leaveParty(); if (G0 && G0.party) endForMe('You left the party.', was, true); }
+
+/* both: sending finds, giving up, leaving */
+function submitFind(unv) {
+  if (!G0 || !G0.party || !G0.snap) return;
+  G0.req = (G0.req || 0) + 1; G0.state = 'check'; G0.errUnv = false; render();
+  const m = {t: 'find', i: G0.i, req: G0.req, shot: G0.snap, th: G0.th || '', spot: G0.spot, hint: !!G0.cur.hint, unv: !!unv};
+  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostJudge(P, m); }
+  else if (NET.conn && NET.conn.open) { try { NET.conn.send(m); } catch (e) { return oops("Couldn't send your photo. Try again.", false); } }
+  else return oops('Not connected to the party right now. Try again in a moment.', false);
+  const i = G0.i, req = G0.req; clearTimeout(G0.wt);
+  G0.wt = setTimeout(() => { if (G0 && G0.party && G0.i === i && G0.req === req && G0.state === 'check') oops("The referee didn't answer. Try again.", false); }, 70000);
+}
+function partyGiveUp() {
+  if (!G0 || !G0.party || G0.state !== 'hunt') return;
+  G0.state = 'gaveup'; G0.giveArm = 0; render();
+  const m = {t: 'giveup', i: G0.i};
+  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostGiveUp(P, m); }
+  else if (NET.conn && NET.conn.open) try { NET.conn.send(m); } catch (e) {}
+}
+function leaveParty() {
+  if (NET.role === 'host') tellAll({t: 'bye', why: 'closed'}, 'h');
+  else if (NET.conn && NET.conn.open) try { NET.conn.send({t: 'bye'}); } catch (e) {}
+  closeNet(600);   // a moment for the goodbye to go out
+}
+function closeNet(delay = 0) {
+  const p = NET.peer, cs = [NET.conn, ...[...NET.players.values()].map(P => P.conn)].filter(Boolean);
+  Object.assign(NET, {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0});
+  document.body.classList.remove('party', 'is-host'); renderBoard(); hideFeed();
+  const go = () => { for (const c of cs) try { c.close(); } catch (e) {} try { if (p && !p.destroyed) p.destroy(); } catch (e) {} };
+  if (delay) setTimeout(go, delay); else go();
+}
+
+/* lobby and join screens */
+function showLobby() {
+  ['#ovStart', '#ovResults', '#ovJoin', '#ovGuide'].forEach(hide);
+  document.body.classList.remove('ingame', 'explore'); $('#bMenu').hidden = true; hideFeed();
+  if (G0 && G0.party) { if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt); G0 = null; }
+  $('#dock').innerHTML = '';
+  renderLobby(); show('#ovLobby');
+}
+const canShare = () => !!navigator.share && matchMedia('(pointer: coarse)').matches;
+function renderLobby() {
+  const host = NET.role === 'host', web = /^https?:$/.test(location.protocol), ps = NET.lobby.filter(p => !p.gone);
+  $('#lbCode').textContent = NET.code;
+  $('#lbInvite').hidden = !web; $('#lbLink').value = web ? `${location.href.split('#')[0]}#join-${NET.code}` : '';
+  $('#bLbCopy').textContent = canShare() ? 'Share link' : 'Copy link';
+  $('#lbHow').innerHTML = host
+    ? (web ? 'Send your friends this link, or tell them the code. Keep this page open while they join.' : 'Tell your friends the code. They open Street Spotter on their own phone or computer, tap <b>Join a party</b> and type it in. Keep this page open while they join.')
+    : (web ? 'More friends can join with this link or the code.' : 'More friends can join with this code.');
+  $('#lbCount').textContent = `(${ps.length})`;
+  $('#lbList').innerHTML = ps.map(p => `<li${p.id === NET.me ? ' class="you"' : ''}>${ESC(p.name)}${p.host ? ' <small>host</small>' : ''}${p.id === NET.me ? ' <small>you</small>' : ''}</li>`).join('');
+  $('#lbHost').hidden = !host; $('#bLbStart').hidden = !host;
+  $('#segPR').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === NET.cfg.rounds));
+  $('#segPT').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === NET.cfg.secs));
+  $('#lbWait').textContent = host ? (ps.length < 2 ? 'Waiting for friends to join. You can also start on your own.' : `${ps.length} players ready.`) : `Waiting for ${NET.host} to start: ${NET.cfg.rounds} rounds, ${NET.cfg.secs / 60} minutes each.`;
+  $('#bLbLeave').textContent = host ? 'Close party' : 'Leave';
+  $('#lbFine').textContent = host
+    ? `${S.ai.honor ? 'Honor system: finds are not checked by AI and score half.' : `Your ${S.ai.p === 'claude' ? 'Claude' : 'Gemini'} key checks everyone's finds, so it uses your quota.`} Players borrow your Mapillary token for street photos while they're in your party.`
+    : NET.cfg.honor ? 'This party plays on the honor system: finds are not checked by AI and score half.' : "The host's game lends you the street photos and the AI referee, so there's nothing to set up.";
+}
+let JM = 'join';
+const JOIN_HELP = {
+  host: "You'll get a party code to share. Friends join from their own phone or computer, and everyone hunts the same thing at the same time. Your AI referee checks every find.",
+  join: "Ask your host for the 5-letter party code. You don't need a token or a key: the host's game lends you the street photos and the AI referee."
+};
+function joinBusy(t) { const b = $('#bJoin'); b.disabled = !!t || !window.Peer; b.textContent = t || (JM === 'host' ? 'Create party' : 'Join'); }
+function joinErr(m) {
+  if ($('#ovJoin').hidden) { renderStart(); show('#ovStart'); openJoin(JM, okCode($('#jCode').value)); }
+  $('#jErr').textContent = m || ''; $('#jErr').hidden = !m; joinBusy('');
+}
+function openJoin(mode, code = '', err = '') {
+  JM = mode === 'host' ? 'host' : 'join'; const host = JM === 'host';
+  $('#jTitle').textContent = host ? 'Host a party' : 'Join a party';
+  $('#jHelp').textContent = JOIN_HELP[JM];
+  $('#jCodeF').hidden = host; $('#jName').value = S.name || '';
+  if (!host) $('#jCode').value = okCode(code);
+  const m = window.Peer ? err : "Party mode couldn't load. Check your internet connection, then reload this page.";
+  $('#jErr').textContent = m; $('#jErr').hidden = !m; joinBusy('');
+  startMsg(''); show('#ovJoin');
+  const n = $('#jName'), c = $('#jCode');
+  (!n.value ? n : !host && !c.value ? c : $('#bJoin')).focus({preventScroll: true});
+}
+$('#jCode').addEventListener('input', e => { const i = e.target, v = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (v !== i.value) i.value = v; });
+$('#jForm').onsubmit = e => {
+  e.preventDefault();
+  if (!window.Peer || $('#bJoin').disabled) return;
+  const name = cleanName($('#jName').value);
+  if (!name) { joinErr('Type your name so your friends know who you are.'); $('#jName').focus(); return; }
+  S.name = name; save();
+  if (JM === 'host') { joinErr(''); joinBusy('Creating party…'); hostParty(name); return; }
+  const code = okCode($('#jCode').value);
+  if (!code) { joinErr('The party code has 5 letters or numbers.'); $('#jCode').focus(); return; }
+  joinErr(''); joinBusy('Connecting…'); joinParty(code, name);
+};
+$('#bJClose').onclick = () => { if (NET.role && !(NET.role === 'host' ? NET.code : NET.me)) closeNet(); hide('#ovJoin'); };
+$('#bHost').onclick = () => {
+  if (!mlyToken()) return openSetup('mly', 'Add your free Mapillary token first. Your friends borrow it during the party, so only you need one.');
+  if (!aiReady()) return openSetup('ai', "Set up the AI referee first (or tick the honor system). It checks everyone's finds.");
+  openJoin('host');
+};
+$('#bJoinStart').onclick = () => openJoin('join');
+const setCfg = (k, v) => { if (NET.role !== 'host') return; NET.cfg[k] = v; S.party = {rounds: NET.cfg.rounds, secs: NET.cfg.secs}; save(); hostLobby(); };
+$('#segPR').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('rounds', +b.dataset.r); };
+$('#segPT').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('secs', +b.dataset.s); };
+$('#bLbStart').onclick = hostStart;
+$('#bLbLeave').onclick = () => { leaveParty(); hide('#ovLobby'); renderStart(); show('#ovStart'); };
+$('#bLbCopy').onclick = async () => {
+  const url = $('#lbLink').value, b = $('#bLbCopy');
+  if (canShare()) { try { await navigator.share({title: 'Street Spotter', text: `Join my Street Spotter party! Code ${NET.code}`, url}); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); b.textContent = 'Copied!'; setTimeout(() => { b.textContent = 'Copy link'; }, 1600); }
+  catch (e) { $('#lbLink').select(); }
+};
+document.addEventListener('visibilitychange', () => {   // a phone that slept shouldn't drop everyone the moment it wakes
+  if (document.hidden) return;
+  const pn = performance.now();
+  if (NET.role === 'guest') NET.last = pn;
+  if (NET.role === 'host') for (const P of NET.players.values()) P.seen = pn;
+});
+addEventListener('pagehide', () => {
+  if (NET.role === 'host') tellAll({t: 'bye', why: 'closed'}, 'h');
+  else if (NET.conn && NET.conn.open) try { NET.conn.send({t: 'bye'}); } catch (e) {}
+});
+
+/* ---------- start ---------- */
+$('#stSprites').innerHTML = ['orangecar', 'rocket', 'ship', 'whale'].map(id => spr(BY[id])).join('');
+setMode('map');
+setRounds(S.rounds === 10 ? 10 : 5);
+renderStart();
+show('#ovStart');
+const hj = /^#join-([A-Za-z0-9]{5})$/.exec(location.hash);
+if (hj) openJoin('join', hj[1]);
+})();
+</script>
+</body>
+</html>
