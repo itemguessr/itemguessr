@@ -373,6 +373,12 @@ body.party.ingame .board{display:flex}
 'use strict';
 /* Optional: paste a Mapillary client token here when you host the game, so players skip that step. */
 const BUILT_IN_MAPILLARY_TOKEN = '';
+/* Optional relay (TURN) servers for party mode, for networks that block direct connections between devices.
+   Paste the entries your relay provider gives you, e.g. {urls: 'turns:relay.example.com:443?transport=tcp', username: '...', credential: '...'} */
+const RELAY_SERVERS = [
+  {urls: 'stun:stun.relay.metered.ca:80'},
+  {urls: ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443', 'turns:global.relay.metered.ca:443?transport=tcp'], username: 'bcf425f65a9072faf9168ed9', credential: '76jkgaPfiORE3PU1'}
+];
 
 const $ = s => document.querySelector(s);
 const ESC = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1159,7 +1165,10 @@ const PEER_ERR = {
   webrtc: "Couldn't open a direct connection. Some school or office Wi-Fi blocks this; try mobile data."
 };
 const peerMsg = e => (e && Object.prototype.hasOwnProperty.call(PEER_ERR, e.type) && PEER_ERR[e.type]) || "Couldn't connect. Check your internet connection and try again.";
-const newPeer = id => id ? new Peer(id, {debug: 0}) : new Peer({debug: 0});
+const PEER_OPTS = {debug: 0, config: {iceServers: [
+  {urls: 'stun:stun.l.google.com:19302'},
+  ...(RELAY_SERVERS.length ? RELAY_SERVERS : [{urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp'}])]}};
+const newPeer = id => id ? new Peer(id, PEER_OPTS) : new Peer(PEER_OPTS);
 const cleanP = p => { p = p && typeof p === 'object' ? p : {}; return {id: String(p.id || '').slice(0, 12), name: cleanName(p.name) || 'Player', score: num(p.score, 1e7), finds: num(p.finds, 99), st: ST.includes(p.st) ? p.st : '', gone: !!p.gone, host: !!p.host}; };
 
 /* host: runs the party */
