@@ -238,6 +238,11 @@ body.party.ingame .board{display:flex}
 .pdot{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .pdot i{width:14px;height:14px;border-radius:50%;background:#3b82f6;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pdot span{margin-top:2px;padding:1px 6px;border-radius:6px;background:rgba(20,23,26,.85);color:#fff;font:600 12px/1.3 Barlow,sans-serif;white-space:nowrap}
+.cdn{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;font:400 clamp(90px,26vw,200px)/1 'Saira Stencil One',Impact,sans-serif;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
+.cdn.on{animation:cdpop .9s ease-out forwards}.cdn.go{color:var(--acc)}.cdn.warn{color:#ff4d4d}
+@keyframes cdpop{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.cdn.on{animation:none;opacity:1}}
+#bSound .sx{display:none}#bSound[aria-pressed=false] .sx{display:inline}#bSound[aria-pressed=false] .sw{display:none}
 #jCode{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
 .stand{list-style:none;margin:14px 0 0;padding:0;counter-reset:r}
 .stand li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-weight:600}
@@ -256,6 +261,7 @@ body.party.ingame .board{display:flex}
   <b class="brand">Street <span>Spotter</span></b>
   <div class="stats"><span id="sRound">Round 1/5</span><span id="sScore">0 pts</span><span id="sTime" class="time">0:00</span></div>
   <div class="tools">
+    <button class="ib" id="bSound" aria-label="Sound on" title="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sw" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="sx" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="ib" id="bSearch" aria-label="Jump to a place" title="Jump to a place"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     <button class="ib" id="bSet" aria-label="Setup: street photos and AI referee" title="Setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
     <button class="ib" id="bEnd" aria-label="End this hunt" title="End hunt"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg></button>
@@ -280,6 +286,7 @@ body.party.ingame .board{display:flex}
   </div>
   <button class="pill" id="bMenu" hidden>← Menu</button>
   <div class="board" id="board" aria-label="Party scores"></div>
+  <div class="cdn" id="cd" aria-live="assertive"></div>
   <div class="watch" id="watchBar" role="status" hidden><span id="watchTxt"></span><button id="bWatchStop">Stop</button></div>
   <div class="feed" id="feed" role="status" aria-live="polite"><span id="feedImg"></span><span id="feedTxt"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -436,6 +443,59 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 /* live party connection (see "party mode" further down). A guest borrows the host's Mapillary token, in memory only. */
 const NET = {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', cfg: {rounds: 5, secs: 300, honor: false}, players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0};
 const mlyToken = () => (S.mly || BUILT_IN_MAPILLARY_TOKEN || NET.mly || '').trim();
+/* ---------- sound: interface clicks from Kenney's UI Audio pack (CC0, kenney.nl); beeps and jingles are made on the fly ---------- */
+const SFX_DATA = {"click1": "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tQwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAFAAAE5ABVVVVVVVVVVVVVVVVVVVVVVVVVf39/f39/f39/f39/f39/f39/f3+qqqqqqqqqqqqqqqqqqqqqqqqqqtXV1dXV1dXV1dXV1dXV1dXV1dXV//////////////////////////8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJASWAAAAAAAABOSk2gYJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7UMQAAAW8A0dUAYACByes/x6AAABwkJJKVlE4fUGLAQBCCDofBDlwff1g+D4OO+Jwf+D4Pn/wff/9Ag/g4GP/+D6iUuzLLKzORqNhlGt8f0+gSiAdc5iLZB02dxejuChzt7ucEsXgWHUUNBQYFYJFA6VgEDEjlizA0CgBQypzUxyFo57Ave3m/5ikpw8pzKPpkTi64vsPHRhQGhl3vPE9S9J/sYQMFEre6/rl2+dZSO/+2ihSsXDyFNalF4EP7JdpQ5A6RNlt2TYLSRTIaTb/+1LEBYALwM+HuMQAEXytKnOeUAAaEYIr4/Ou8g2DI/O0M/4uIyySQJgCIe0GECNSw3gpB42ho6YaPdRiC/D3W34QSbjzerT//y/2n+vdPr/4GsSlQb/qecGulBfF/3rDywt1hg0G6Q3vrEACArjBHpMhPFuOIuUclpukJXTmumJbkflFQiHaB4eQwwehncFYTUqQ6g9BUqsdj8WczopSmeiHKHaIa2Wj7/W1ky13shVJ//yWt2u3/Q0z1ay//lq/qOUcK+oC1TWpl5YSEAL/Gv/7UsQEgItZb03GGE1BaZKm7PMNqI9H0pLgFjqFpUHYKj5UNRuKFjfhp2JQTRkpfOuYrEpZizNZsy00M60DOjZUWjvIbqyPmo+0qFSr2zIchDD//4IrOUvqVv+Uv3K3/81H9VqNd6g7NYiAIEwbZgobIeo9CmQ841Yik6n0JnACiKJiS1Fom/C5ZRrWdubVXq5FI6QJo7rRIYVEPpMcOhSZERDb6xyBEwuOA6VESRGpkcoNNbil7OGqDzB+yjpXqteqFtk1ZCwgASjdxFOVR6bY//tSxAeAS0ydNYwwZwGKIqYRhgw4K24oH0utrh6JpbMBqdVIa8KNEYyJFbGiwsjcBVsKDOIWX9WzZvYSRc4tEitphrHFUpOuCxMy0NuFaS9R0Sw3k7xuRTNOay6M/WW9osbsiAIpOCBM7GpQOgIHhLKYfmxPHsnJEE5eXl+g3DDhirHXTQJqwI9uGWqH7Zw9oVrdL7ZVIHMKxECPI4htGYzpOhlSk5b3Tz9zSVZ4O+pimTwJutYsoaPGbgI2ty+fGubTACShAFgBmhgk5JyaKGj/+1LEBwPJmEsnZ7DEwAAANIAAAAQdJrtvqYmISgEiCkiVb+ajNEkqrzh2A0eET+Iip3OkRK60Sw6SKuEQNHhEoO/EM9BXWCrpYeCodJav/JFf+GlMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==", "switch2": "data:audio/mpeg;base64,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2fznNGo1MR0GzopGg2L/8eGxJ+ppx2PDZkGx41b/FQOj2rUwRi6TRUJXTUaiYSlVAAAJBF7lGUZRSTLD//tSxFSDykWDAAAFsAEosJ4ABJ5AQyUIxAtn////9F//9UVFRUVUX/9FRF6oqIoJSHIdm0VFRbOVFT///2MUyooNFRUVFCgog5+NMNVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LEZAPIgWyBICROiAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==", "rollover2": "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tQwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAEAAAEEwBmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmaZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzP////////////////////////////////8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJAZgAAAAAAAABBMItN52AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7UMQAAAdEPzZEjEaBdwspNp5gAAFq4nxGk6QUc8IObsANkacXkPDgZ8ECQWMhiJw+wEKggcZiCr8T32NpW9Rw/6Vh+IOsP/rOcl4f/8gg3W40Ai2m5W8OeCebIfF0NQSiSM7csHsjcNqAWbQQYsgmxZ7emecIJqg5GMcZOmjVIuDFogC8CCYPBgVHDFipSES+w+J3orlKkP4POJulHGOUPsQh5F5QmfwiB5EkiMRiMIhERhMRiIQDIZgY2wXWn9IioRr2vU6FoSRhDAdigBz/+1LEEYAOqWN1uPOAGXcgK4Mw0AAuRUEgWCOFQBRw+iC8mYw8IgliJe8mmoqJmONT/k3HCDR4oXNPGlf2Vz0Yfcichzf+rz8wzm9F/+ZdpiGGEFWYac1zVb//nk0YVnQGeFQwkBhlbKYcTW0mSTEgd/o9Ny3amyY0hpMrBBCRD4JcSKYLMPiRQNi8UjZEhEceZi5dddJ6z5JlIeKBuigyt3SrLDrJXU/tmKJo1tHqS/U6LOmcpLaivf1fzodAK8SgH/yrqGji1WEP22RqcPSikv/7UsQGAAugjVAZh4ABgqin8yTQAbZ6xhiYlWpQqzxXJun4pz2K5jS6YgoSsttokCS9twLbhwsZxEtGvjHm8LX3nU2vj1jucLmCJCB8sAEQGJZ9w1ZtJZCnyRM5PaanbOLE/2/irABWAAAAAAMAAIIIBbAAiMk8DOQECYLxQwXPeE2CdeCfDxGGUr1kwFqLVfxJRhBlE8YH/0TIexJM//4/D1OJomR9X/86SpkxeHcakkn//+tIyRWeYvLU////oF0yP0bBSK1MQU1FMy4xMDBV//tSxAUDwAABpBwAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU="};
+const CD_MS = typeof window.__ssCountdown === 'number' ? window.__ssCountdown : 3000;   // the 3-2-1 before each round
+const AU = {ctx: null, buf: {}, on: S.sound !== false};
+function auCtx() {
+  if (!AU.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    AU.ctx = new AC();
+    for (const [k, u] of Object.entries(SFX_DATA)) fetch(u).then(r => r.arrayBuffer()).then(a => AU.ctx.decodeAudioData(a)).then(b => { AU.buf[k] = b; }).catch(() => {});
+  }
+  if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {});
+  return AU.ctx;
+}
+function sfx(k, vol) { if (!AU.on) return; const c = auCtx(); if (!c || !AU.buf[k]) return; const s = c.createBufferSource(), g = c.createGain(); g.gain.value = vol; s.buffer = AU.buf[k]; s.connect(g); g.connect(c.destination); s.start(); }
+function tone(seq, type, vol) {   // seq: [frequency Hz, start s, length s]
+  if (!AU.on) return; const c = auCtx(); if (!c) return; const t0 = c.currentTime + .02;
+  for (const [f, at, d] of seq) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + .015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + d);
+    o.connect(g); g.connect(c.destination); o.start(t0 + at); o.stop(t0 + at + d + .03);
+  }
+}
+const SND = {
+  click: () => sfx('click1', .45), toggle: () => sfx('switch2', .5), pop: () => sfx('rollover2', .55),
+  tick: () => tone([[660, 0, .16]], 'sine', .25),
+  go: () => tone([[880, 0, .12], [1320, .1, .4]], 'triangle', .25),
+  warn: () => tone([[988, 0, .14]], 'square', .07),
+  timeup: () => tone([[523, 0, .18], [392, .17, .18], [262, .34, .45]], 'square', .07),
+  found: () => tone([[523, 0, .12], [659, .09, .12], [784, .18, .12], [1047, .27, .4]], 'triangle', .2),
+  nope: () => tone([[220, 0, .16], [165, .15, .3]], 'sawtooth', .07),
+  ding: () => tone([[784, 0, .14], [1175, .11, .35]], 'sine', .2),
+  roundEnd: () => tone([[392, 0, .6], [494, .02, .6], [587, .04, .6]], 'triangle', .09),
+  fanfare: () => tone([[523, 0, .14], [523, .15, .14], [523, .3, .14], [698, .46, .6], [880, .46, .6]], 'triangle', .15)
+};
+document.addEventListener('pointerdown', e => {   // every button clicks; first touch also unlocks audio on phones
+  auCtx();
+  const b = e.target.closest('button, summary, .lnk'); if (!b || b.disabled) return;
+  if (b.matches('#bMode, .seg button, #bSound')) SND.toggle(); else SND.click();
+}, true);
+let cdRun = 0;
+function bigNum(t, cls) { const el = $('#cd'); el.textContent = t; el.className = 'cdn'; void el.offsetWidth; el.className = `cdn on ${cls || ''}`; }
+function countdown(ms, done) {
+  const run = ++cdRun, end = performance.now() + ms; let last = 0;
+  const step = () => {
+    if (run !== cdRun) return;
+    const left = end - performance.now(), n = Math.ceil(left / 1000);
+    if (left <= 0) { bigNum('GO!', 'go'); SND.go(); return done && done(); }
+    if (n !== last) { last = n; bigNum(n); SND.tick(); }
+    setTimeout(step, 40);
+  };
+  step();
+}
+function stopCountdown() { cdRun++; $('#cd').className = 'cdn'; }
 
 /* ---------- side-on sprites, 64×64; ground line at y=48 ---------- */
 const R = (x, y, w, h, f, rx = 0, a = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${a}/>`;
@@ -536,6 +596,38 @@ const tank = () => SHD(27) + R(16, 40, 36, 3, '#9a938b') + P('M6 40l4-8h44l4 8-4
 const jet = () => R(30, 34, 4, 14, '#7a7f86') + R(22, 46, 20, 2.4, '#5a5f66', 1) + P('M4 30c0-2 2-3 5-3h34c6 0 14 2 18 4-4 2-12 4-18 4H9c-3 0-5-2-5-5z', '#8a96a2') + P('M24 29L10 14h6l18 15z', '#738090') + P('M26 33L16 44h5l13-11z', '#738090') + P('M6 28L3 18h4l6 9z', '#738090') + P('M44 28c3-3 7-3.6 10-3 2 1 3 3 4 5z', 'rgba(120,200,240,.9)') + C(14, 30, 1.6, '#ff9933') + C(14, 30, .8, '#138808');
 const steam = () => SHD(28) + R(0, 46.6, 64, 1.4, '#6d6052') + R(10, 22, 34, 16, '#1b1b1b', 7) + R(40, 12, 16, 26, '#1b1b1b', 2) + R(43, 15, 9, 8, '#ffd84d', 1) + R(14, 10, 6, 12, '#1b1b1b', 1) + R(12.4, 8, 9, 3, '#1b1b1b', 1) + C(26, 18, 4, '#1b1b1b') + P('M17 7c-4-6 4-8 2-12M14 6c-7-2-4-9-10-10', 'none', K('rgba(200,200,200,.8)', 3.4) + ' ' + RL) + R(4, 36, 56, 3, '#d7261e') + C(17, 42, 5.4, '#d7261e', K('#1b1b1b', 1.6)) + C(31, 42, 5.4, '#d7261e', K('#1b1b1b', 1.6)) + C(49, 43, 4, '#d7261e', K('#1b1b1b', 1.6)) + P('M17 42h14', 'none', K('#c5c9cf', 1.6)) + P('M4 38l6-6', 'none', K('#9aa1a9', 2));
 const pyramid = () => C(52, 10, 5, '#ffd34d') + P('M6 48L30 12l24 36z', '#d9a862') + P('M30 12l24 36H38z', '#bf8f4f') + rows(6, i => P(`M${30 - (i + 1) * 4} ${12 + (i + 1) * 6}h${(i + 1) * 4 + ((i + 1) * 6 * 24 / 36) - (i + 1) * 4 + (i + 1) * 4}`, 'none', K('rgba(120,80,40,.35)', .8)));
+const shop = (wall, sb, text, icon = '', tc = '#fff') => R(6, 15, 52, 33, wall) + R(4, 9, 56, 10, sb, 1.5) + T(32, 16.8, 6.6, text, tc) + R(10, 27, 15, 21, GL, 1) + R(29, 25, 25, 15, 'rgba(160,205,232,.9)', 1) + icon;
+const restaurant = () => shop('#efe3d0', '#c0392b', 'RESTAURANT', P('M33 28v9M35.6 28v9M33 31.6h2.6M34.3 31.6V38', 'none', K('#5a3a22', 1.2) + ' ' + RL) + E(42, 33, 4.4, 4, '#fff', K('#5a3a22', .8)) + P('M49 28c2 0 2 5 0 5v5', 'none', K('#5a3a22', 1.2) + ' ' + RL));
+const cafe = () => shop('#e7d6c3', '#6b4423', 'CAFÉ', P('M36 30h9v5c0 3-2 4-4.5 4S36 38 36 35z', '#fff') + P('M45 31.5c3 0 3 3.5 0 3.5', 'none', K('#fff', 1.2)) + P('M38.5 28c-1-1.4 1-2 0-3.4M42 28c-1-1.4 1-2 0-3.4', 'none', K('#fff', .9) + ' ' + RL));
+const hospital = () => R(6, 10, 52, 38, '#f4f6f8') + rows(3, r => rows(5, c => R(9 + c * 10, 22 + r * 7, 6, 4.4, '#9fc5e0', .6))) + R(4, 8, 56, 4, '#d9dee3') + R(24, 0, 16, 14, '#fff', 2, K('#d7261e', 1)) + R(30, 2, 4, 10, '#d7261e') + R(27, 5, 10, 4, '#d7261e') + R(26, 38, 12, 10, '#9fc5e0', 1) + T(13, 20, 7, 'H', '#2b6fd1');
+const pharmacy = () => shop('#eef1ec', '#2f9e44', 'PHARMACY', R(38, 27, 6, 13, '#2f9e44') + R(34.5, 30.5, 13, 6, '#2f9e44'));
+const school = () => R(8, 20, 48, 28, '#e9c98a') + P('M5 21l27-13 27 13z', '#a8432e') + C(32, 15, 3.4, '#fff', K('#555', .8)) + R(10, 26, 44, 5, '#2b6fd1', 1) + T(32, 30, 4.6, 'SCHOOL') + rows(2, i => R(12 + i * 32, 34, 8, 7, GL, 1)) + R(28, 35, 8, 13, '#6b3f1f', 1) + R(54, 4, 1.2, 17, '#888') + P('M55 4h6v4h-6z', '#e8453c');
+const bank = () => SHD(18) + R(10, 6, 30, 42, '#e9e5dc', 1) + P('M8 12l17-8 17 8z', '#bdb6a8') + rows(4, i => R(13 + i * 7, 15, 3, 25, '#d4cdbf')) + R(8, 40, 34, 3, '#bdb6a8') + T(25, 13, 5, 'BANK', '#555') + R(44, 18, 14, 30, '#2b6fd1', 1.5) + R(46, 21, 10, 7, '#9fd0f0', 1) + T(51, 34, 4.6, 'ATM') + R(46.5, 37, 9, 1.6, '#1b1b1b');
+const supermarket = () => shop('#f3efe6', '#e8453c', 'SUPERMARKET', P('M33 28h3l3 8h10l2-6H37', 'none', K('#333', 1.2) + ' ' + RL) + C(40, 38.4, 1.3, '#333') + C(47.4, 38.4, 1.3, '#333') + C(41.5, 30.5, 1.6, '#f2c230') + C(45, 30.5, 1.6, '#3fbf7f'));
+const hotel = () => R(14, 4, 36, 44, '#d9c7a8') + rows(5, r => rows(4, c => R(18 + c * 7.6, 12 + r * 6.4, 4.6, 4, '#7fa9c8', .6))) + R(10, 2, 3.4, 46, '#3a3d42') + R(6, 6, 9, 30, '#1b3f80', 1.5) + ['H', 'O', 'T', 'E', 'L'].map((l, i) => T(10.5, 12 + i * 5.6, 5, l, '#ffd84d')).join('') + R(26, 40, 12, 8, '#3a3d42', 1) + P('M22 40h20l-2-3H24z', '#a8432e');
+const bakery = () => shop('#f3e6d3', '#c8963e', 'BAKERY', E(37, 33, 5, 3, '#d9a056') + P('M34 32l1.4 2M37 31.4l1.4 2M40 32l1.4 2', 'none', K('#a8742e', .8) + ' ' + RL) + E(47, 34, 4, 4, '#c98a46'));
+const clothes = () => shop('#f1e8ef', '#8e44ad', 'FASHION', P('M35 28l4-2h6l4 2 2 4-3 1.4V39H37v-5.6L34 32z', '#ff8fc0') + P('M39 26c1 2 5 2 6 0', 'none', K('#c0607e', .8)));
+const phoneshop = () => shop('#e6eef6', '#2b6fd1', 'MOBILE', R(38, 26.6, 8, 13, '#1b1b1b', 1.6) + R(39, 28, 6, 9.4, '#7fd0f0', .6) + C(42, 38.6, .7, '#888') + R(48.5, 29, 4, 8, '#3a3d42', 1));
+const garage = () => R(6, 16, 52, 32, '#c5c9cf') + R(4, 11, 56, 7, '#f2c230', 1) + T(32, 16.4, 5, 'TYRES · REPAIR', '#1b1b1b') + R(10, 23, 30, 25, '#5a5f66', 1) + rows(5, i => R(10, 25 + i * 4.6, 30, 1, '#4a4f56')) + [44, 51].map(x => C(x, 41, 4.6, '#1d1f22') + C(x, 41, 1.8, '#9aa1a9')).join('') + C(47.5, 33, 4.6, '#1d1f22') + C(47.5, 33, 1.8, '#9aa1a9');
+const parking = () => R(30.6, 26, 2.8, 22, '#9aa1a9') + R(19, 4, 26, 26, '#2b6fd1', 3, K('#fff', 1.6)) + T(32, 25, 19, 'P');
+const playground = () => P('M8 48l10-30M18 18l6 30', 'none', K('#e8453c', 2.4) + ' ' + RL) + P('M18 18c8 2 12 12 22 28h5', 'none', K('#f2c230', 3) + ' ' + RL) + R(36, 14, 2, 34, '#2b6fd1') + R(56, 14, 2, 34, '#2b6fd1') + R(35, 12, 24, 2.4, '#2b6fd1', 1) + P('M44 14v18M50 14v18', 'none', K('#555', .8)) + R(42.6, 32, 9, 2, '#3fbf7f', 1);
+const gym = () => shop('#e9e9ec', '#1b1b1b', 'GYM', R(34, 31, 16, 2, '#555') + R(33, 28, 3, 8, '#e8453c', 1) + R(48, 28, 3, 8, '#e8453c', 1) + R(31, 29.4, 2, 5.2, '#e8453c', 1) + R(51, 29.4, 2, 5.2, '#e8453c', 1), '#f2c230');
+const policestation = () => R(6, 14, 52, 34, '#dfe3e8') + R(4, 9, 56, 9, '#1d3fae', 1.5) + T(32, 15.8, 6.4, 'POLICE') + R(26, 2, 12, 7, '#1d3fae', 1) + C(32, 5.5, 2.4, '#6fb6ff') + rows(2, i => R(10 + i * 34, 24, 10, 9, '#9fc5e0', 1)) + R(26, 28, 12, 20, '#3a3d42', 1);
+const cinema = () => R(8, 18, 48, 30, '#6b2a3a') + P('M4 18h56l-6 9H10z', '#f2f2f0') + T(32, 24.4, 6, 'CINEMA', '#c0392b') + rows(11, i => C(7 + i * 5, 17.6, 1, '#ffd84d')) + R(12, 31, 12, 15, '#1b1b1b', 1) + R(40, 31, 12, 15, '#1b1b1b', 1) + R(14, 33, 8, 11, '#f2c230', .5) + R(42, 33, 8, 11, '#2b6fd1', .5) + R(28, 34, 8, 14, '#f2d36b', 1);
+const mall = () => R(4, 14, 56, 34, '#cfd6dd') + rows(3, r => R(6, 18 + r * 9, 52, 6, 'rgba(120,180,220,.85)', .6)) + rows(7, i => R(6 + i * 8.2, 18, .8, 24, '#e9eef2')) + R(18, 6, 28, 9, '#e8453c', 1.5) + T(32, 13, 7, 'MALL') + R(24, 40, 16, 8, '#3a3d42', 1);
+const flagOn = d => R(18, 46, 12, 2.4, '#6b6b6b', 1) + R(22.6, 4, 2.4, 43, '#c5c9cf', 1) + C(23.8, 4, 1.8, '#f2c230') + G('translate(25 7)', d + R(0, 0, 30, 20, 'none', 0, K('rgba(0,0,0,.18)', .6)));
+const FLAGS = {
+  us: () => R(0, 0, 30, 20, '#fff') + rows(7, i => R(0, i * 2.86, 30, 1.43, '#b22234')) + R(0, 0, 13, 10.7, '#3c3b6e') + rows(3, r => rows(4, c => C(2 + c * 3, 2 + r * 3.3, .55, '#fff'))),
+  ca: () => R(0, 0, 30, 20, '#fff') + R(0, 0, 7.5, 20, '#d52b1e') + R(22.5, 0, 7.5, 20, '#d52b1e') + P('M15 4l1.2 2.4 1.8-.8-.6 3.4 2.4-2 .4 1.4 2.2-.4-.8 2.6 1 .6-4 3 .4 1.4-3.2-.4.2 3.4h-.8l.2-3.4-3.2.4.4-1.4-4-3 1-.6-.8-2.6 2.2.4.4-1.4 2.4 2-.6-3.4 1.8.8z', '#d52b1e'),
+  tr: () => R(0, 0, 30, 20, '#e30a17') + C(12, 10, 5, '#fff') + C(13.4, 10, 4, '#e30a17') + P('M17.4 10l3.6-1.2-2.2 3.1V8.1l2.2 3.1z', '#fff'),
+  uk: () => R(0, 0, 30, 20, '#012169') + P('M0 0l30 20M30 0L0 20', 'none', K('#fff', 4)) + P('M0 0l30 20M30 0L0 20', 'none', K('#c8102e', 1.3)) + R(12, 0, 6, 20, '#fff') + R(0, 7, 30, 6, '#fff') + R(13.2, 0, 3.6, 20, '#c8102e') + R(0, 8.2, 30, 3.6, '#c8102e'),
+  jp: () => R(0, 0, 30, 20, '#fff') + C(15, 10, 5.6, '#bc002d'),
+  br: () => R(0, 0, 30, 20, '#009c3b') + P('M15 2.4L27.6 10 15 17.6 2.4 10z', '#ffdf00') + C(15, 10, 4.6, '#002776') + P('M10.6 9.2c3-1 6-.8 8.8.8', 'none', K('#fff', .7)),
+  kr: () => R(0, 0, 30, 20, '#fff') + C(15, 10, 4.6, '#cd2e3a') + P('M10.4 10a4.6 4.6 0 0 0 9.2 0 2.3 2.3 0 0 0-4.6 0 2.3 2.3 0 0 1-4.6 0z', '#0047a0') + [[5, 4, 34], [25, 4, -34], [5, 16, -34], [25, 16, 34]].map(([x, y, a]) => G(`rotate(${a} ${x} ${y})`, rows(3, i => R(x - 3, y - 2 + i * 1.5, 6, .9, '#1b1b1b')))).join(''),
+  mx: () => R(0, 0, 10, 20, '#006847') + R(10, 0, 10, 20, '#fff') + R(20, 0, 10, 20, '#ce1126') + C(15, 10, 2.4, '#8a5a2b') + P('M12.6 11.6c1.6 1.4 3.2 1.4 4.8 0', 'none', K('#3f8a3a', .7))
+};
+const onion = (x, y, r, c) => E(x, y, r, r * 1.05, c) + P(`M${x - r * .62} ${y - r * .7}Q${x} ${y - r * 1.4} ${x} ${y - r * 2.1}Q${x} ${y - r * 1.4} ${x + r * .62} ${y - r * .7}z`, c) + R(x - .4, y - r * 2.1 - 4, .8, 4.4, '#c9a46b') + R(x - 1.6, y - r * 2.1 - 3, 3.2, .7, '#c9a46b');
+const oniondome = () => R(10, 28, 44, 20, '#f2ede2') + R(24, 18, 16, 12, '#f2ede2') + R(12, 22, 8, 8, '#f2ede2') + R(44, 22, 8, 8, '#f2ede2') + onion(32, 15, 6.4, '#2b6fd1') + onion(16, 20, 3.8, '#2f9e44') + onion(48, 20, 3.8, '#f2c230') + P('M28 48v-8c0-2.2 1.8-4 4-4s4 1.8 4 4v8z', '#6b3f1f') + rows(2, i => R(15 + i * 30, 34, 4, 7, GL, 2)) + rows(3, i => R(13 + i * 18, 27, 2, 1, '#d4c9b2'));
 const sub = () => P('M6 34c0-6 6-9 14-9h26c8 0 12 4 12 9s-4 9-12 9H20c-8 0-14-3-14-9z', '#2d3a44') + R(26, 15, 10, 11, '#2d3a44', 2.5) + R(32, 7, 1.6, 9, '#2d3a44') + R(32, 7, 4.4, 1.6, '#2d3a44') + P('M57 34l6-6v12z', '#2d3a44') + [16, 22, 40, 46].map(x => C(x, 34, 1.8, '#ffd84d')).join('') + R(8, 38, 48, 1.4, 'rgba(255,255,255,.12)') + E(32, 46, 28, 1.6, 'rgba(255,255,255,.35)');
 
 /* ---------- the things to find ----------
@@ -568,6 +660,21 @@ const O = [
   {id:'palm', n:'a palm tree', t:0, g:'sand', d:palm, look:'a palm tree', tip:'Tropical and seaside towns, like Miami Beach.', hs:[['Miami Beach', 25.7907, -80.13, 17]]},
   {id:'van', n:'a delivery van', t:0, g:'street', d:van, look:'a delivery or cargo van', tip:'Shopping streets and city centres in the morning.'},
   {id:'petrol', n:'a petrol pump', t:0, g:'street', d:petrol, look:'a fuel pump at a petrol station', tip:'Petrol stations along main roads and highways.'},
+  {id:'restaurant', n:'a restaurant', t:0, g:'street', d:restaurant, look:'a restaurant, with its sign or tables visible. Count it only if its sign or a clear symbol shows what it is.', tip:'Any town centre or food street.'},
+  {id:'cafe', n:'a café', t:0, g:'street', d:cafe, look:'a café or coffee shop. Count it only if its sign or a clear symbol shows what it is.', tip:'High streets, campuses and city centres.'},
+  {id:'hospital', n:'a hospital', t:0, g:'street', d:hospital, look:'a hospital or clinic building. Count it only if its sign or a clear symbol shows what it is.', tip:'Every city has a few. Look for red crosses and big H signs.'},
+  {id:'pharmacy', n:'a pharmacy', t:0, g:'street', d:pharmacy, look:'a pharmacy or chemist, often with a green cross. Count it only if its sign or a clear symbol shows what it is.', tip:'Near hospitals and on most shopping streets.'},
+  {id:'school', n:'a school', t:0, g:'street', d:school, look:'a school building or school gate. Count it only if its sign or a clear symbol shows what it is.', tip:'Residential neighbourhoods. School signs and gates give them away.'},
+  {id:'bank', n:'a bank or ATM', t:0, g:'street', d:bank, look:'a bank branch or a cash machine (ATM). Count it only if its sign or a clear symbol shows what it is.', tip:'Main roads and shopping streets.'},
+  {id:'supermarket', n:'a supermarket', t:0, g:'street', d:supermarket, look:'a supermarket or grocery store. Count it only if its sign or a clear symbol shows what it is.', tip:'Town centres and big roads with car parks.'},
+  {id:'hotel', n:'a hotel', t:0, g:'street', d:hotel, look:'a hotel, with a HOTEL sign or name. Count it only if its sign or a clear symbol shows what it is.', tip:'Near stations, airports and tourist spots.'},
+  {id:'bakery', n:'a bakery', t:0, g:'street', d:bakery, look:'a bakery or bread shop. Count it only if its sign or a clear symbol shows what it is.', tip:'French and European towns have one on every street.'},
+  {id:'clothes', n:'a clothes shop', t:0, g:'street', d:clothes, look:'a clothes or fashion shop. Count it only if its sign or a clear symbol shows what it is.', tip:'Shopping streets and malls.'},
+  {id:'phoneshop', n:'a mobile phone shop', t:0, g:'street', d:phoneshop, look:'a mobile phone shop. Count it only if its sign or a clear symbol shows what it is.', tip:'Busy market roads. Indian streets are full of them.'},
+  {id:'garage', n:'a car repair garage', t:0, g:'street', d:garage, look:'a car repair garage or tyre shop. Count it only if its sign or a clear symbol shows what it is.', tip:'Main roads and the edges of towns.'},
+  {id:'parking', n:'a parking sign', t:0, g:'street', d:parking, look:'a car park or a parking sign (usually a big P)', tip:'City centres, malls and stations.'},
+  {id:'playground', n:'a playground', t:0, g:'park', d:playground, look:'a playground with swings, slides or climbing frames', tip:'Parks and residential neighbourhoods.'},
+  {id:'gym', n:'a gym', t:0, g:'street', d:gym, look:'a gym or fitness centre. Count it only if its sign or a clear symbol shows what it is.', tip:'Shopping streets and city centres.'},
 
   {id:'orangecar', n:'an orange car', t:1, g:'street', d:() => car('#ff7a1a'), look:'an orange car', tip:'Rarer than red. Keep scanning busy roads and car parks.'},
   {id:'taxi', n:'a yellow taxi', t:1, g:'street', d:taxi, look:'a yellow taxi cab', tip:"New York's avenues are full of yellow cabs.", hs:[['Times Square, New York', 40.758, -73.9855, 17]]},
@@ -602,6 +709,12 @@ const O = [
   {id:'scaffold', n:'scaffolding', t:1, g:'street', d:scaffold, look:'a building covered in scaffolding', tip:'City centres where old buildings are being repaired.'},
   {id:'cyclerick', n:'a cycle-rickshaw', t:1, g:'street', d:cyclerick, look:'a pedal-powered cycle-rickshaw carrying passengers', tip:'Kolkata, Old Delhi and Dhaka.', hs:[['New Market, Kolkata', 22.56, 88.352, 17]]},
   {id:'snow', n:'snow on the road', t:1, g:'snow', d:snowroad, look:'snow on the road or piled beside it', tip:'Mountain towns and the far north: Norway, Finland, Canada and the Himalayas.'},
+  {id:'policestation', n:'a police station', t:1, g:'street', d:policestation, look:'a police station. Count it only if its sign or a clear symbol shows what it is.', tip:'City and town centres.'},
+  {id:'cinema', n:'a cinema', t:1, g:'street', d:cinema, look:'a cinema or movie theatre. Count it only if its sign or a clear symbol shows what it is.', tip:'Malls and city centres. Old cinemas have big lit-up signs.'},
+  {id:'mall', n:'a shopping mall', t:1, g:'street', d:mall, look:'a shopping mall. Count it only if its sign or a clear symbol shows what it is.', tip:'Big roads in large cities.'},
+  {id:'flagus', n:'an American flag', t:1, g:'plaza', d:() => flagOn(FLAGS.us()), look:'the flag of the United States (stars and stripes)', tip:'Flown everywhere in the USA: post offices, schools, houses.', hs:[['Washington Monument', 38.8895, -77.0353, 17]]},
+  {id:'flagca', n:'a Canadian flag', t:1, g:'plaza', d:() => flagOn(FLAGS.ca()), look:'the flag of Canada (red and white with a maple leaf)', tip:'Canadian towns, government buildings and shops.', hs:[['Parliament Hill, Ottawa', 45.4236, -75.7009, 17]]},
+  {id:'flagtr', n:'a Turkish flag', t:1, g:'plaza', d:() => flagOn(FLAGS.tr()), look:'the flag of Turkey (red with a white crescent and star)', tip:'Turkey flies its flag almost everywhere.', hs:[['Taksim Square, Istanbul', 41.037, 28.985, 17]]},
 
   {id:'rocket', n:'a rocket', t:2, g:'plaza', rep:1, d:rocket, look:'a rocket, real or a replica, usually standing upright', tip:"Space museums. Alabama's Space & Rocket Center has a Saturn V you can see from the road.", hs:[['US Space & Rocket Center', 34.7114, -86.6545, 16], ['Kennedy Space Center', 28.5244, -80.6815, 16]]},
   {id:'vintage', n:'a vintage car', t:2, g:'street', d:vintage, look:'an old-fashioned car, decades old', tip:"Havana's streets are full of classic cars.", hs:[['Capitolio, Havana', 23.1352, -82.3596, 17]]},
@@ -626,6 +739,12 @@ const O = [
   {id:'gondola', n:'a gondola', t:2, g:'sea', d:gondola, look:'a Venetian gondola boat', tip:'Only one city really has them.', hs:[['Rialto Bridge, Venice', 45.438, 12.3359, 17]]},
   {id:'jeepney', n:'a jeepney', t:2, g:'street', d:jeepney, look:'a colourful Filipino jeepney minibus', tip:'The streets of Manila.', hs:[['Quiapo, Manila', 14.599, 120.9838, 17]]},
   {id:'stadium', n:'a stadium', t:2, g:'park', d:stadium, look:'a sports stadium', tip:'Big cities have big stadiums. Try famous football grounds.', hs:[['Wembley Stadium, London', 51.556, -0.2796, 16]]},
+  {id:'flaguk', n:'a Union Jack', t:2, g:'plaza', d:() => flagOn(FLAGS.uk()), look:'the flag of the United Kingdom (Union Jack)', tip:'Government buildings and royal sights in Britain.', hs:[['Whitehall, London', 51.5045, -0.1265, 17]]},
+  {id:'flagjp', n:'a Japanese flag', t:2, g:'plaza', d:() => flagOn(FLAGS.jp()), look:'the flag of Japan (white with a red circle)', tip:'Government buildings in Japan. Less common on everyday streets.', hs:[['National Diet, Tokyo', 35.676, 139.745, 17]]},
+  {id:'flagbr', n:'a Brazilian flag', t:2, g:'plaza', d:() => flagOn(FLAGS.br()), look:'the flag of Brazil (green with a yellow diamond and blue circle)', tip:"Brasília flies a giant one.", hs:[['Praça dos Três Poderes, Brasília', -15.7998, -47.8608, 17]]},
+  {id:'flagkr', n:'a South Korean flag', t:2, g:'plaza', d:() => flagOn(FLAGS.kr()), look:'the flag of South Korea (white with a red and blue circle and black bars)', tip:'Seoul, especially around government buildings.', hs:[['Gwanghwamun, Seoul', 37.5725, 126.9769, 17]]},
+  {id:'flagmx', n:'a Mexican flag', t:2, g:'plaza', d:() => flagOn(FLAGS.mx()), look:'the flag of Mexico (green, white and red with an eagle)', tip:"Mexico City's main square has a huge one.", hs:[['Zócalo, Mexico City', 19.4326, -99.1332, 17]]},
+  {id:'oniondome', n:'an onion-domed church', t:2, g:'plaza', d:oniondome, look:'an Orthodox church with onion-shaped domes', tip:'Russia, Ukraine, Romania and Bulgaria. Orthodox churches abroad too.', hs:[['Church of the Savior on Spilled Blood, St Petersburg', 59.94, 30.3288, 17]]},
 
   {id:'whale', n:'a whale', t:3, g:'sea', rep:1, d:whale, look:'a whale: real, a statue or a mural', tip:'Seaside towns have whale statues and murals. Real ones show up in harbours too.'},
   {id:'giraffe', n:'a giraffe', t:3, g:'park', rep:1, d:giraffe, look:'a giraffe, real or a statue', tip:'Zoos, safari parks, or giraffe statues outside toy shops.'},
@@ -809,7 +928,8 @@ async function newGame() {
 function nextRound() {
   if (G0.i >= G0.rounds) return endGame(false);
   G0.cur = fresh(pick(G0.plan[G0.i], G0.used)); G0.snap = null; G0.spot = null; G0.th = ''; G0.state = 'hunt';
-  tStart(); render();
+  Tm.el = 0; Tm.since = 0; G0.lock = CD_MS > 0; render();
+  const g = G0; countdown(CD_MS, () => { if (G0 !== g) return; g.lock = false; tStart(); render(); });
   if (!curImg) toast(`Zoom into a place, then ${TAP()} to step into it.`);
 }
 function skip() {
@@ -817,7 +937,7 @@ function skip() {
   tPause(); G0.log.push({o: G0.cur.o, pts: 0, sec: tNow() / 1000, status: 'gave up'}); G0.state = 'gaveup'; render();
 }
 async function onFound() {
-  if (!G0 || G0.state !== 'hunt') return;
+  if (!G0 || G0.state !== 'hunt' || G0.lock) return;
   if (!curImg) { toast(`Step into a street first: open the map and ${TAP()}.`); pulse('#bMode'); return; }
   if (stage.dataset.mode !== 'street') { setMode('street'); toast('Line it up in the scope, then tap Found it!'); return; }
   const party = !!G0.party;
@@ -838,7 +958,7 @@ async function onFound() {
     const v = await referee(G0.cur.o, G0.snap, ctrl.signal);
     if (!G0 || G0.abort !== ctrl || G0.state !== 'check') return;
     if (v.ok) accept(true, v.seen);
-    else { G0.cur.rej++; G0.seen = v.seen; G0.state = 'reject'; render(); }
+    else { G0.cur.rej++; G0.seen = v.seen; G0.state = 'reject'; render(); SND.nope(); }
   } catch (e) {
     if (!G0 || G0.abort !== ctrl || G0.state !== 'check') return;
     if (ctrl.signal.aborted) return oops('The AI took too long to answer. Try again.', false);
@@ -858,7 +978,7 @@ function accept(v, seen) {
   G0.score += pts;
   G0.log.push({o, pts, sec, v, seen, spot: f, snap: G0.snap, status: 'found'});
   saveFind(o, f, v, G0.th);
-  G0.state = 'found'; render();
+  G0.state = 'found'; render(); SND.found();
 }
 function undo() {
   const L = G0.log.pop(); if (!L) return;
@@ -868,6 +988,7 @@ function undo() {
 }
 function endGame(early) {
   if (G0.party) return;
+  stopCountdown();
   tPause(); if (G0.abort) G0.abort.abort();
   G0.early = early; G0.state = 'over'; G0.newBest = G0.score > S.best;
   if (G0.newBest) S.best = G0.score;
@@ -888,7 +1009,7 @@ function render() {
   $('#sScore').textContent = `${G0.score.toLocaleString()} pts`;
   let h = '';
   if (st === 'hunt') {
-    h = tcard(o, c) + `<div class="acts">${hintBtn(c)}<button class="b" id="bSkip">${G0.skips ? `Skip (${G0.skips})` : 'Give up'}</button><button class="b go${curImg ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
+    h = tcard(o, c) + `<div class="acts">${hintBtn(c)}<button class="b" id="bSkip">${G0.skips ? `Skip (${G0.skips})` : 'Give up'}</button><button class="b go${curImg && !G0.lock ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
   } else if (st === 'check') {
     h = `<div class="res">${photo('<span class="scan"></span>')}<div class="msg"><h2>Checking your photo…</h2><p>${S.ai.honor ? 'Logging your find.' : `The AI referee is looking for ${ESC(o.n)}.`}</p></div></div><div class="acts"><button class="b" id="bCancel">Cancel</button></div>`;
   } else if (st === 'found') {
@@ -913,7 +1034,7 @@ function renderParty() {
   let h = '';
   if (st === 'hunt') {
     const armed = Date.now() - (G0.giveArm || 0) < 3000;
-    h = tcard(o, c) + `<div class="acts">${hintBtn(c)}<button class="b" id="bGive">${armed ? 'Tap again' : 'Give up'}</button><button class="b go${curImg ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
+    h = tcard(o, c) + `<div class="acts">${hintBtn(c)}<button class="b" id="bGive">${armed ? 'Tap again' : 'Give up'}</button><button class="b go${curImg && !G0.lock ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
   } else if (st === 'check') {
     h = `<div class="res">${photo('<span class="scan"></span>')}<div class="msg"><h2>Checking your photo…</h2><p>${NET.cfg.honor ? 'Logging your find.' : host ? `Your AI referee is looking for ${ESC(o.n)}.` : `The host's AI referee is looking for ${ESC(o.n)}.`}</p></div></div>`;
   } else if (st === 'found') {
@@ -939,6 +1060,11 @@ function renderParty() {
 function partyClock() {
   const t = $('#sTime'), left = Math.max(0, G0.endAt - Date.now()), brk = G0.state === 'between';
   t.textContent = brk ? 'Break' : fmt(left + 999); t.classList.toggle('low', !brk && left < 30000);
+  if (!brk && G0.state !== 'over' && !G0.lock) {
+    const n = Math.ceil(left / 1000);
+    if (left > 0 && n <= 3 && G0.warn !== n) { G0.warn = n; bigNum(n, 'warn'); SND.warn(); }
+    if (left <= 0 && !G0.timeUp && G0.endAt) { G0.timeUp = true; SND.timeup(); }
+  }
   const nx = $('#nextIn'); if (nx) nx.textContent = Math.ceil(Math.max(0, G0.nextAt - Date.now()) / 1000);
 }
 $('#dock').addEventListener('click', e => {
@@ -970,7 +1096,7 @@ setInterval(() => {
   if (!G0 || G0.state === 'over') return;
   if (G0.party) partyClock();
   else { const t = $('#sTime'); t.textContent = fmt(tNow()); t.classList.remove('low'); }
-}, 500);
+}, 200);
 
 /* ---------- small UI helpers ---------- */
 let toastT;
@@ -1019,6 +1145,7 @@ function showResults() {
     return `<li>${ok ? pic(x.snap, x.o) : spr(x.o)}<div><b>${ESC(cap(x.o.n))}</b><small>${meta}</small>${x.seen ? `<small>AI: “${ESC(x.seen)}”</small>` : ''}</div>${links}</li>`;
   }).join('') || (party ? '' : '<li class="mute" style="display:block">Nothing logged this time.</li>');
   $('#copyBox').hidden = true;
+  stopCountdown(); if ($('#ovResults').hidden) SND.fanfare();
   show('#ovResults');
 }
 function resultText() {
@@ -1317,6 +1444,9 @@ if (!window.mapillary) $('#empty').querySelector('p').textContent = "The street 
 const ro = new ResizeObserver(() => { if (mapG) mapG.resize(); if (viewer) viewer.resize(); });
 ro.observe($('#map')); ro.observe($('#pano'));
 let endArm = 0;
+function soundBtn() { const b = $('#bSound'); b.setAttribute('aria-pressed', AU.on); b.setAttribute('aria-label', AU.on ? 'Sound on' : 'Sound off'); }
+$('#bSound').onclick = () => { AU.on = !AU.on; S.sound = AU.on; save(); soundBtn(); if (AU.on) SND.click(); };
+soundBtn();
 $('#bEnd').onclick = () => {
   if (!G0 || G0.state === 'over') return;
   const host = NET.role === 'host';
@@ -1461,7 +1591,7 @@ function tell(P, m) {
 const tellAll = (m, except) => { for (const P of NET.players.values()) if (P.id !== except) tell(P, m); };
 const board = () => [...NET.players.values()].map(p => ({id: p.id, name: p.name, score: p.score, finds: p.finds, st: p.busy ? 'check' : p.st, gone: !!p.gone, host: p.id === 'h'}));
 function hostLobby() { if (NET.role === 'host' && NET.H) tellAll({t: 'lobby', players: board(), cfg: {rounds: NET.cfg.rounds, secs: NET.cfg.secs, honor: !!S.ai.honor}, phase: NET.H.state}); }
-const roundMsg = P => ({t: 'round', i: NET.H.i, rounds: NET.H.plan.length, oid: NET.H.oid, left: Math.max(0, NET.H.endAt - Date.now()), secs: NET.cfg.secs, st: P.st, rej: P.rej});
+const roundMsg = P => ({t: 'round', i: NET.H.i, rounds: NET.H.plan.length, oid: NET.H.oid, left: Math.max(0, NET.H.endAt - Date.now()), go: Math.max(0, NET.H.start - Date.now()), secs: NET.cfg.secs, st: P.st, rej: P.rej});
 function hostStart() {
   const H = NET.H;
   if (NET.role !== 'host' || !H || !(H.state === 'lobby' || H.state === 'over')) return;
@@ -1473,7 +1603,7 @@ function hostStart() {
 }
 function hostRound() {
   const H = NET.H, o = pick(H.plan[H.i], H.used), now = Date.now();
-  Object.assign(H, {state: 'round', oid: o.id, start: now, endAt: now + NET.cfg.secs * 1000, nextAt: 0, doneAt: 0, first: false, endMsg: null});
+  Object.assign(H, {state: 'round', oid: o.id, start: now + CD_MS, endAt: now + CD_MS + NET.cfg.secs * 1000, nextAt: 0, doneAt: 0, first: false, endMsg: null});
   for (const P of NET.players.values()) Object.assign(P, {st: 'hunt', rej: 0, rp: 0, rv: false, pic: '', pos: null, err: -1, busy: false});
   for (const P of NET.players.values()) tell(P, roundMsg(P));
   hostLobby();
@@ -1618,10 +1748,12 @@ function onWelcome(d) {
   hide('#ovJoin'); hide('#ovStart');
 }
 function onLobby(d) {
+  const before = NET.lobby.filter(p => !p.gone).length;
   NET.lobby = (Array.isArray(d.players) ? d.players : []).slice(0, 40).map(cleanP);
   const c = d.cfg && typeof d.cfg === 'object' ? d.cfg : {};
   NET.cfg = {rounds: [3, 5, 10].includes(+c.rounds) ? +c.rounds : 5, secs: [180, 300, 480].includes(+c.secs) ? +c.secs : 300, honor: !!c.honor};
   NET.phase = ['lobby', 'round', 'between', 'over'].includes(d.phase) ? d.phase : 'lobby';
+  if (before && NET.lobby.filter(p => !p.gone).length > before) SND.pop();
   const inGame = !!(G0 && G0.party), shown = !$('#ovLobby').hidden;
   if (NET.phase === 'lobby' || (NET.phase === 'over' && !inGame)) { if (inGame || !shown) showLobby(); else renderLobby(); }
   if (G0 && G0.party && G0.watch) { const w = NET.lobby.find(p => p.id === G0.watch); if (!w || w.gone || !(w.st === 'hunt' || w.st === 'check')) { const n = w ? w.name : 'They'; stopWatch(); toast(`${n} is done. Pick someone else to watch.`); } }
@@ -1652,6 +1784,9 @@ function onRound(d) {
   document.body.classList.add('ingame', 'party'); document.body.classList.remove('explore'); $('#bMenu').hidden = true;
   if (!curImg) setMode('map');
   syncScore(); render(); renderBoard();
+  G0.warn = 0; G0.timeUp = false; G0.lock = false;
+  const go = num(d.go, 5000);
+  if (st === 'hunt' && go > 250) { G0.lock = true; render(); const g = G0, ri = G0.i; countdown(go, () => { if (G0 === g && g.i === ri) { g.lock = false; render(); } }); }
   if (st === 'hunt') toast(`Round ${G0.i + 1} of ${G0.rounds}: find ${o.n}!`);
 }
 function onVerdict(d) {
@@ -1661,12 +1796,12 @@ function onVerdict(d) {
     const o = G0.cur.o, f = G0.spot || spotNow(), v = !!d.v;
     G0.log.push({i: G0.i, o, pts: num(d.pts, 1e5), sec: num(d.sec, 3600), v, seen: String(d.seen || '').slice(0, 100), spot: f, snap: G0.snap, status: 'found', first: !!d.first});
     saveFind(o, f, v, G0.th);
-    G0.state = 'found'; render(); return;
+    G0.state = 'found'; render(); SND.found(); return;
   }
   if (G0.state !== 'check' || (d.req | 0) !== G0.req) return;
   clearTimeout(G0.wt);
   if (d.err) { G0.errUnv = !!d.unv; return oops(String(d.err).slice(0, 240), !!d.errKey); }
-  G0.cur.rej++; G0.seen = String(d.seen || '').slice(0, 100); G0.state = 'reject'; render();
+  G0.cur.rej++; G0.seen = String(d.seen || '').slice(0, 100); G0.state = 'reject'; render(); SND.nope();
 }
 let feedT;
 function onFeed(d) {
@@ -1674,6 +1809,7 @@ function onFeed(d) {
   const th = okImg(d.th, 1e5);
   $('#feedImg').innerHTML = th ? `<img src="${th}" alt="">` : spr(o);
   $('#feedTxt').innerHTML = `<b>${ESC(cleanName(d.name) || 'Someone')}</b> found it!${d.first ? ' <span class="badge v">First</span>' : ''}<small>+${num(d.pts, 1e5).toLocaleString()} pts${d.v ? '' : ' · unverified'}</small>`;
+  SND.ding();
   const f = $('#feed'); f.classList.add('on'); clearTimeout(feedT); feedT = setTimeout(() => f.classList.remove('on'), 5000);
 }
 function hideFeed() { clearTimeout(feedT); $('#feed').classList.remove('on'); }
@@ -1687,7 +1823,7 @@ function onRoundEnd(d) {
     G0.log.push(mine && mine.st === 'found' ? {i: G0.i, o: G0.cur.o, pts: mine.pts, sec: 0, v: mine.v, status: 'found', spot: null} : {i: G0.i, o: G0.cur.o, pts: 0, sec: 0, status: G0.state === 'gaveup' ? 'gave up' : 'missed'});
   }
   Object.assign(G0, {res, last: !!d.last, nextAt: Date.now() + num(d.next, 30000), state: 'between', watch: ''}); $('#watchBar').hidden = true; clearDots();
-  $('#searchPanel').hidden = true; render();
+  $('#searchPanel').hidden = true; render(); stopCountdown(); SND.roundEnd();
 }
 function onOver(d) {
   if (!NET.role) return;
@@ -1801,7 +1937,7 @@ function leaveParty() {
 function closeNet(delay = 0) {
   const p = NET.peer, cs = [NET.conn, ...[...NET.players.values()].map(P => P.conn)].filter(Boolean);
   Object.assign(NET, {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0});
-  document.body.classList.remove('party', 'is-host'); renderBoard(); hideFeed(); clearDots(); $('#watchBar').hidden = true;
+  document.body.classList.remove('party', 'is-host'); renderBoard(); hideFeed(); clearDots(); stopCountdown(); $('#watchBar').hidden = true;
   const go = () => { for (const c of cs) try { c.close(); } catch (e) {} try { if (p && !p.destroyed) p.destroy(); } catch (e) {} };
   if (delay) setTimeout(go, delay); else go();
 }
@@ -1809,7 +1945,7 @@ function closeNet(delay = 0) {
 /* lobby and join screens */
 function showLobby() {
   ['#ovStart', '#ovResults', '#ovJoin', '#ovGuide'].forEach(hide);
-  document.body.classList.remove('ingame', 'explore'); $('#bMenu').hidden = true; hideFeed();
+  document.body.classList.remove('ingame', 'explore'); $('#bMenu').hidden = true; hideFeed(); stopCountdown();
   if (G0 && G0.party) { if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt); G0 = null; }
   $('#dock').innerHTML = '';
   renderLobby(); show('#ovLobby');
