@@ -105,7 +105,7 @@ body:not(.ingame) .top,body:not(.ingame) .dock{display:none}
 .tcard,.res{display:flex;gap:12px;align-items:center;flex:1 1 330px}
 .spr{position:relative;display:block;flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);background:linear-gradient(to bottom,#cfe7f6 0,#e6f2f9 74.9%,var(--gr,#6b6f75) 75%)}
 .spr svg{display:block;width:100%;height:100%}
-.g-street{--gr:#6b6f75}.g-park{--gr:#6a9a45}.g-sea{--gr:#2a7ea0}.g-sand{--gr:#d9c08a}.g-plaza{--gr:#c9c2b1}.g-sky{--gr:#e6f2f9}
+.g-street{--gr:#6b6f75}.g-park{--gr:#6a9a45}.g-sea{--gr:#2a7ea0}.g-sand{--gr:#d9c08a}.g-plaza{--gr:#c9c2b1}.g-sky{--gr:#e6f2f9}.g-snow{--gr:#eef4f8}
 .tl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font:600 15px/1.1 'Barlow Condensed',Barlow,sans-serif;color:var(--mute)}
 .tier{display:inline-block;padding:3px 8px 2px;border-radius:999px;background:var(--t0);color:#fff;font:700 13px/1.15 'Barlow Condensed',Barlow,sans-serif}
 .tier.t1{background:var(--t1)}.tier.t2{background:var(--t2)}.tier.t3{background:var(--t3);color:#1b1300}
@@ -206,7 +206,7 @@ body.party.ingame .board{display:flex}
 .feed.on{opacity:1;transform:translate(-50%,0)}
 .feed img,.feed .spr{flex:none;width:52px;height:52px;border-radius:10px;object-fit:cover}
 .feed small{display:block;color:#c9ced4;font-size:14px}
-.rr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .rr .pc{box-shadow:none;background:var(--soft);min-height:28px}
 .rr .pc.you{box-shadow:inset 0 0 0 2px var(--acc)}
 .pty .b{flex:1 1 150px}
@@ -219,6 +219,25 @@ body.party.ingame .board{display:flex}
 .plist li{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 14px;border-radius:999px;background:var(--soft);font-weight:600}
 .plist li.you{box-shadow:inset 0 0 0 2px var(--acc)}
 .plist small{color:var(--mute);font-weight:500;font-size:13px}
+.rp{display:inline-flex;flex-direction:column;width:104px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--soft);color:var(--ink);font:600 14px/1.2 'Barlow Condensed',Barlow,sans-serif;text-align:left;cursor:pointer}
+.rp img{display:block;width:104px;height:72px;object-fit:cover}
+.rp span{padding:4px 7px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp.you{box-shadow:inset 0 0 0 2px var(--acc)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.gal button{display:flex;flex-direction:column;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.gal span{padding:6px 9px 8px;font-size:14px;line-height:1.25}
+.gal small{display:block;color:var(--mute)}
+.pic img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#000;margin-top:8px}
+.pic .ghead p{margin:0;font-size:16px;line-height:1.35}.pic .ghead small{display:block;color:var(--mute)}
+.wl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.wl span{color:var(--mute);font-weight:600}
+.wl .chip{min-height:34px}.chip.on{background:var(--acc);color:#fff}
+.watch{position:absolute;left:50%;top:52px;z-index:5;display:flex;align-items:center;gap:10px;max-width:calc(100% - 20px);padding:5px 5px 5px 14px;border-radius:999px;background:#14171a;color:#fff;font-weight:600;transform:translateX(-50%);box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}
+.watch[hidden]{display:none}
+.watch button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:#353b42;color:#fff;font:inherit;cursor:pointer}
+.pdot{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pdot i{width:14px;height:14px;border-radius:50%;background:#3b82f6;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pdot span{margin-top:2px;padding:1px 6px;border-radius:6px;background:rgba(20,23,26,.85);color:#fff;font:600 12px/1.3 Barlow,sans-serif;white-space:nowrap}
 #jCode{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
 .stand{list-style:none;margin:14px 0 0;padding:0;counter-reset:r}
 .stand li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-weight:600}
@@ -261,6 +280,7 @@ body.party.ingame .board{display:flex}
   </div>
   <button class="pill" id="bMenu" hidden>← Menu</button>
   <div class="board" id="board" aria-label="Party scores"></div>
+  <div class="watch" id="watchBar" role="status" hidden><span id="watchTxt"></span><button id="bWatchStop">Stop</button></div>
   <div class="feed" id="feed" role="status" aria-live="polite"><span id="feedImg"></span><span id="feedTxt"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
@@ -296,6 +316,8 @@ body.party.ingame .board{display:flex}
     <p class="big-score"><span id="rScore">0</span> <small>pts</small></p>
     <p class="mute" id="rSub"></p>
     <ol class="stand" id="rStand" hidden></ol>
+    <h2 class="sh" id="rGalH" hidden>Everyone's finds</h2>
+    <div class="gal" id="rGal" hidden></div>
     <h2 class="sh" id="rLogH" hidden>Your rounds</h2>
     <ul class="log" id="rLog"></ul>
     <p class="why" id="rWait" hidden></p>
@@ -341,6 +363,13 @@ body.party.ingame .board{display:flex}
     <p class="mute" id="lbWait" role="status"></p>
     <div class="cta"><button class="b go big" id="bLbStart" data-focus>Start the hunt</button><button class="b big" id="bLbLeave">Leave</button></div>
     <p class="fine" id="lbFine"></p>
+  </div>
+</section>
+
+<section class="ov" id="ovPic" aria-label="Photo" hidden>
+  <div class="card pic">
+    <div class="ghead"><p id="picCap"></p><button class="x" id="bPicClose" aria-label="Close">×</button></div>
+    <img id="picImg" alt="A player's find">
   </div>
 </section>
 
@@ -470,7 +499,43 @@ const dino = () => SHD(22) + [18, 24, 36, 42].map(x => R(x, 34, 5, 14, '#4f9a43'
 const icecream = () => SHD(18) + R(31, 12, 1.6, 16, '#9aa1a9') + P('M14 13a18 8 0 0 1 35 0z', '#ff8fc0') + P('M14 13c3 2 6 2 9 0 3 2 6 2 9 0 3 2 6 2 8.7 0 3 2 6 2 8.3 0', 'none', K('#fff', 1.2)) + R(14, 26, 30, 17, '#f7f7f5', 2) + R(14, 26, 30, 4, '#ff8fc0', 2) + P('M26 33l3 8 3-8z', '#e0a24e') + C(29, 31.6, 3, '#ffd1e6') + R(44, 30, 8, 2, '#9aa1a9', 1) + wheel(20, 44, 4) + wheel(38, 44, 4);
 const letters = () => SHD(26) + R(9, 18, 9, 30, '#e8453c', 1.5) + R(6, 18, 15, 4, '#e8453c', 1) + R(6, 44, 15, 4, '#e8453c', 1) + P('M42 46C30 38 26 30 28 24c2-6 9-7 14-2 5-5 12-4 14 2 2 6-2 14-14 22z', '#ff5fa8');
 const hotair = () => P('M32 3c11 0 19 8 19 18 0 9-8 15-12 20H25c-4-5-12-11-12-20 0-10 8-18 19-18z', '#e8453c') + P('M32 3c-5 4-7 11-7 18 0 8 2 14 3 20h8c1-6 3-12 3-20 0-7-2-14-7-18z', '#f2c230') + P('M32 3c-1.5 5-2 11-2 18s.5 14 1 20h2c.5-6 1-13 1-20s-.5-13-2-18z', '#2b7bd1') + P('M25 41l3 6M39 41l-3 6', 'none', K('#6b4a2a', 1)) + R(28, 46, 8, 6, '#8a5a3a', 1);
-const ufo = () => P('M23 33l-9 15h36l-9-15z', 'rgba(255,240,170,.45)') + E(32, 28, 22, 6.5, '#9aa1a9') + E(32, 26.6, 22, 4, '#c5c9cf') + P('M21 26a11 10 0 0 1 22 0z', 'rgba(150,225,255,.9)') + [14, 23, 32, 41, 50].map(x => C(x, 29.5, 1.6, '#ffd84d')).join('');
+const streetlight = () => R(30, 12, 3, 36, '#4a4f56', 1) + R(26, 46, 11, 2.4, '#3a3d42', 1) + P('M31.5 13c0-4 3-6 8-6h7', 'none', K('#4a4f56', 2.6) + ' ' + RL) + P('M42 6h10l-2 4h-6z', '#3a3d42') + E(47, 10.6, 4, 1.4, '#ffe58a') + P('M43 11l-6 14h20l-6-14z', 'rgba(255,229,138,.35)');
+const hydrant = () => SHD(12) + R(24, 44, 16, 4, '#b51d17', 1) + R(26, 22, 12, 23, '#d7261e', 2) + P('M26 22c0-5 2.6-8 6-8s6 3 6 8z', '#d7261e') + R(30.6, 10.4, 2.8, 4, '#b51d17', 1) + R(20, 28, 7, 6, '#b51d17', 1.5) + R(37, 28, 7, 6, '#b51d17', 1.5) + C(32, 31, 3, '#b51d17') + R(26, 22, 12, 2, '#f2d36b');
+const bin = () => SHD(14) + P('M20 18h24l-2 28H22z', '#2f7d4a') + R(18, 14, 28, 5, '#256b3d', 2) + R(29, 11, 6, 4, '#256b3d', 1.5) + rows(3, i => R(25 + i * 6, 22, 2, 20, '#286f41', 1)) + wheel(22, 46, 2.6) + wheel(42, 46, 2.6);
+const shopsign = () => R(6, 20, 52, 28, '#e9dfcf') + R(4, 10, 56, 11, '#2b6fd1', 1.5) + T(32, 18.5, 7, 'SHOP') + P('M6 21h52l-4 6H10z', '#e8453c') + rows(4, i => P(`M${10 + i * 11} 21l2.2 6h6.6l-2.2-6z`, '#fff')) + R(10, 30, 18, 18, GL, 1) + R(32, 30, 22, 12, 'rgba(150,200,230,.8)', 1);
+const speed = () => R(30.6, 30, 2.8, 18, '#9aa1a9') + C(32, 19, 13, '#fff', K('#d7261e', 3.4)) + T(32, 23.4, 11, '50', '#1b1b1b');
+const walker = () => SHD(10) + C(32, 10, 4.6, '#c8956b') + P('M28 16h8l2 15h-12z', '#2b6fd1') + P('M29 31l-5 16M35 31l4 16', 'none', K('#33363b', 3.6) + ' ' + RL) + P('M28 18l-5 10M36 18l5 10', 'none', K('#2b6fd1', 3) + ' ' + RL) + R(22, 28, 4, 2, '#c8956b', 1);
+const palm = () => P('M31 48c1-12 2-24 0-33h4c2 9 1 21 0 33z', '#8a6a42') + rows(6, i => R(31, 20 + i * 4.6, 4, .9, '#6e5232')) + [[-62, '#3f9a4a'], [-28, '#4fae57'], [10, '#3f9a4a'], [40, '#4fae57'], [75, '#3f9a4a'], [-95, '#4fae57']].map(([a, c]) => G(`rotate(${a} 33 15)`, P('M33 15c6-2 13-1 18 4-6-1-12 0-18-4z', c))).join('') + C(33, 16, 2.4, '#7a5a2a');
+const van = () => SHD(26) + P('M4 44V18c0-1.7 1.3-3 3-3h36c2 0 3 .6 4 2l9 12c1 1.4 2 3 2 5v10z', '#f4f4f1') + P('M45 18h-1v11h11l-7-9.6c-.7-.9-1.8-1.4-3-1.4z', GL) + R(8, 22, 30, 10, '#ff7a1a', 1.5) + T(23, 30, 7, 'FAST', '#fff') + R(4, 38, 54, 1.4, '#cfd4da') + wheel(14) + wheel(47);
+const petrol = () => SHD(20) + R(6, 6, 52, 6, '#e8453c', 1.5) + R(8, 12, 3, 36, '#c5c9cf') + R(53, 12, 3, 36, '#c5c9cf') + R(22, 22, 20, 26, '#f4f4f1', 2, K('#2b6fd1', 1.4)) + R(25, 26, 14, 8, GL, 1) + T(32, 32.4, 5.5, '88.5', '#7fe3a0') + R(25, 37, 14, 2, '#2b6fd1') + P('M42 30c5 0 6 3 6 7v6', 'none', K('#333', 1.6) + ' ' + RL) + R(46.6, 42, 3, 5, '#333', 1);
+const tractor = () => SHD(26) + R(14, 26, 26, 12, '#2f9e44', 2) + P('M28 26V12h14l4 14z', '#2f9e44') + P('M31 15h9l2.6 9H31z', GL) + R(10, 28, 6, 3, '#555') + R(16, 18, 2.2, 9, '#555') + C(41, 38, 10, '#1d1f22') + C(41, 38, 4.6, '#f2c230') + C(15, 41, 6.4, '#1d1f22') + C(15, 41, 2.8, '#f2c230');
+const postbox = () => SHD(12) + R(23, 18, 18, 30, '#d7261e', 2) + P('M22 19c0-7 4.5-11 10-11s10 4 10 11z', '#d7261e') + R(21, 17, 22, 3, '#b51d17', 1.4) + R(26.5, 24, 11, 2.2, '#1b1b1b', 1) + R(27, 30, 10, 6, '#f2d36b', 1) + R(22, 44, 20, 4, '#1b1b1b', 1);
+const vending = () => SHD(14) + R(18, 6, 28, 42, '#2b6fd1', 2.5) + R(21, 10, 22, 22, '#eaf3fb', 1.5) + rows(3, r => rows(4, c => R(23 + c * 5, 12 + r * 7, 3.4, 5, ['#e8453c', '#f2c230', '#3fbf7f', '#ff8fc0'][(r + c) % 4], 1))) + R(21, 35, 15, 3, '#fff', 1) + R(38, 35, 5, 9, '#1b1b1b', 1) + R(21, 40, 15, 4, '#1b3f80', 1);
+const fruitcart = () => SHD(22) + R(10, 30, 44, 6, '#9a6a45', 1) + P('M12 30c0-4 4-6 8-6s8 2 8 6M28 30c0-4 4-6 8-6s8 2 8 6M40 30c0-4 3-5 6-5s6 1 6 5', '#d84b3c') + [14, 19, 24, 32, 37, 46, 50].map((x, i) => C(x, 27 - (i % 2) * 2, 2.6, ['#f2c230', '#3fbf7f', '#ff7a1a'][i % 3])).join('') + C(20, 42, 6, 'none', K('#5a3a22', 2.2)) + C(44, 42, 6, 'none', K('#5a3a22', 2.2)) + P('M54 33l6-6', 'none', K('#5a3a22', 2) + ' ' + RL);
+const foodstall = () => SHD(26) + R(8, 14, 2.4, 34, '#5a5f66') + R(54, 14, 2.4, 34, '#5a5f66') + P('M4 14h56l-4 8H8z', '#e8453c') + rows(5, i => P(`M${8 + i * 10} 14l1.6 8h5l-1.6-8z`, '#fff')) + R(10, 32, 44, 16, '#c08a4f', 1) + R(14, 26, 12, 6, '#3a3d42', 1) + E(20, 26, 6, 1.6, '#555') + P('M18 22c-1-2 1-3 0-5M22 22c-1-2 1-3 0-5', 'none', K('rgba(255,255,255,.7)', 1) + ' ' + RL) + C(36, 29, 3, '#f2c230') + C(43, 29, 3, '#e8453c');
+const church = () => R(10, 26, 30, 22, '#ece5d8') + P('M8 27l17-11 17 11z', '#8a4b2a') + R(38, 14, 14, 34, '#e2d9c8') + P('M37 15l8-12 8 12z', '#8a4b2a') + R(44.2, 0, 1.6, 6, '#6b6b6b') + R(42.2, 1.6, 5.6, 1.4, '#6b6b6b') + C(45, 21, 3, '#3a3d42') + R(21, 36, 8, 12, '#6b3f1f', 4) + rows(2, i => R(13 + i * 18, 31, 4, 7, GL, 2)) + R(42, 30, 6, 8, GL, 3);
+const temple = () => R(8, 40, 48, 8, '#c9a46b') + rows(5, i => R(16 + i * 2.6, 40 - (i + 1) * 6.2, 32 - i * 5.2, 6.2, ['#e2b866', '#e8c27a', '#efcd8c', '#e2b866', '#e8c27a'][i])) + rows(5, i => rows(3, k => C(22 + i * 2.6 + k * (10 - i * 1.7), 37 - (i + 1) * 6.2, .9, '#a87b3a'))) + P('M26 9l6-7 6 7z', '#d89a3a') + C(32, 2.5, 1.6, '#f2c230') + R(28, 40, 8, 8, '#6b3f1f', 4);
+const mosque = () => R(10, 30, 40, 18, '#f1ede4') + P('M14 30a16 15 0 0 1 32 0z', '#3fae8a') + R(29.4, 10, 1.2, 6, '#c9a46b') + C(30, 9.4, 1.6, '#c9a46b') + R(52, 10, 5, 38, '#f1ede4') + P('M51.5 11l3-6 3 6z', '#3fae8a') + R(51, 22, 7, 2, '#ddd5c4') + R(25, 36, 10, 12, '#3a556a', 5) + rows(2, i => R(15 + i * 23, 36, 5, 8, '#3a556a', 2.5));
+const bridge = () => R(0, 44, 64, 4, '#2a7ea0') + R(10, 8, 5, 36, '#b54a3a') + R(49, 8, 5, 36, '#b54a3a') + R(0, 30, 64, 4, '#7a7f86') + P('M0 18C6 26 10 26 12.5 9 18 26 34 30 51.5 9 54 26 58 26 64 18', 'none', K('#b54a3a', 1.4)) + rows(9, i => R(16 + i * 3.6, 18 + Math.round(Math.abs(i - 4) * -2.6 + 10), .7, 30 - (18 + Math.round(Math.abs(i - 4) * -2.6 + 10)), '#b54a3a'));
+const flag = () => R(18, 46, 12, 2.4, '#6b6b6b', 1) + R(22.6, 4, 2.4, 43, '#c5c9cf', 1) + C(23.8, 4, 1.8, '#f2c230') + P('M25 7c8-3 14 3 24 0v16c-10 3-16-3-24 0z', '#ff9933') + P('M25 12.4c8-3 14 3 24 0v5.3c-10 3-16-3-24 0z', '#fff') + P('M25 17.7c8-3 14 3 24 0V23c-10 3-16-3-24 0z', '#138808') + C(37, 15, 2, 'none', K('#000080', .8));
+const scaffold = () => R(8, 8, 48, 40, '#c9bfae') + rows(4, r => rows(4, c => R(12 + c * 11, 11 + r * 9, 6, 6, GL, .6))) + rows(6, i => R(6 + i * 10, 6, 1.6, 42, '#9aa1a9')) + rows(5, i => R(6, 10 + i * 9, 52, 1.4, '#9aa1a9')) + P('M6 10l10 9M16 19l10 9M36 28l10 9', 'none', K('#9aa1a9', 1.2)) + R(4, 6, 56, 3, '#3a7bd5', .5);
+const cyclerick = () => SHD(24) + P('M8 34V18c0-2 1.6-4 4-4h12l3 20z', '#2f9e44') + R(9, 22, 14, 8, '#f2c230', 1) + R(8, 32, 22, 3, '#7a4b2a', 1) + C(14, 41, 6.4, 'none', K('#222', 2)) + C(30, 41, 6.4, 'none', K('#222', 2)) + C(51, 41, 6.4, 'none', K('#222', 2)) + P('M30 41l9-11h8l4 11M39 30l-2-5h5M47 30l2-7h4', 'none', K('#555', 2) + ' ' + RL) + C(41, 15, 3, '#c8956b') + P('M39 19h5l1 9h-6z', '#e8453c');
+const snowroad = () => R(0, 40, 64, 8, '#d9e6ef') + P('M0 40l10-3 12 2 10-3 14 3 18-2v3H0z', '#fff') + P('M18 48l6-8h16l6 8z', '#8a9099') + R(30.6, 41, 2.8, 2, '#fff') + R(30.6, 45, 2.8, 2.6, '#fff') + P('M48 38l6-14 6 14z', '#2f6b4f') + P('M49 30l5-12 5 12z', '#3b7d5a') + R(53, 38, 2, 4, '#5a3a22') + P('M50 26l4-8 4 8c-3-1-5-1-8 0zM49 34l5-10 5 10c-3-1-7-1-10 0z', '#fff') + rows(9, i => C(4 + i * 7, 8 + (i * 13) % 22, 1.2, '#fff'));
+const monkey = () => SHD(14) + P('M42 40c8 0 12-6 10-14', 'none', K('#8a6a42', 2.4) + ' ' + RL) + E(32, 36, 10, 9, '#8a6a42') + E(32, 37, 6, 6.4, '#d9b48a') + C(32, 21, 8, '#8a6a42') + C(24, 21, 3, '#d9b48a') + C(40, 21, 3, '#d9b48a') + E(32, 23, 5.4, 4.6, '#d9b48a') + C(30, 21.4, 1, '#222') + C(34, 21.4, 1, '#222') + P('M30 25.6c1 .8 3 .8 4 0', 'none', K('#5a3a22', .8)) + R(24, 42, 6, 6, '#8a6a42', 3) + R(34, 42, 6, 6, '#8a6a42', 3);
+const donkey = () => SHD(18) + [18, 23, 36, 41].map(x => R(x, 34, 3, 14, '#8d8a86', 1.4)).join('') + E(29, 31, 14, 7, '#8d8a86') + P('M38 29l5-11 5 2-4 12z', '#8d8a86') + E(48, 21, 6, 4, '#8d8a86') + E(52, 22.6, 3, 2.4, '#d9d6d1') + P('M44 16l-1-9 3 1 1 8zM47 16l1-9 3 2-2 8z', '#8d8a86') + C(48, 19.5, 1, '#222') + P('M15 29c-3 2-4 6-3 10', 'none', K('#8d8a86', 2) + ' ' + RL) + R(30, 23.6, 8, 2, '#5a5f66', 1);
+const goat = () => SHD(16) + [20, 24, 35, 39].map(x => R(x, 34, 2.6, 13, '#efece6', 1.2)).join('') + E(30, 31, 12, 6.4, '#efece6') + E(43, 25, 5, 4.2, '#efece6') + P('M41 21c-1-5 2-8 6-8-3 2-4 5-3 8z', '#9a8f7e') + E(47, 27, 2.6, 2, '#efece6') + P('M45 30c0 3-1 5-2 6', 'none', K('#d9d3c6', 1.6) + ' ' + RL) + C(44.4, 24, 1, '#222') + P('M18 28l-3-3', 'none', K('#efece6', 2) + ' ' + RL) + E(28, 31, 4, 3, '#a68e6e');
+const carriage = () => SHD(28) + [44, 48, 55, 59].map(x => R(x, 34, 2.2, 13, '#6b4423', 1)).join('') + E(52, 31, 8, 5, '#6b4423') + P('M56 29l3-8 4 1-2 9z', '#6b4423') + R(6, 22, 26, 14, '#1b1b1b', 3) + P('M8 22c0-6 4-10 11-10h1c6 0 10 4 10 10z', '#1b1b1b') + R(10, 24, 8, 7, '#d9b46a', 1) + R(32, 30, 12, 1.6, '#3a3d42') + C(12, 40, 7, 'none', K('#b51d17', 2)) + C(28, 41, 5.6, 'none', K('#b51d17', 2)) + C(12, 40, 1.6, '#b51d17') + C(28, 41, 1.4, '#b51d17');
+const sportscar = () => SHD(26) + P('M4 44v-5c0-2 1-3 3-3.4l12-2.6 8-6c1.5-1 3-1.4 5-1.4h8c2 0 3.6.6 5 1.8l6 5.2 7 1.6c2 .5 3 2 3 4v5.8z', '#e8231e') + P('M26 32l5-4h8l2 4z', GL) + P('M43 32l-2-4c1.6 0 3 .6 4 1.6l3 2.4z', GL) + R(6, 38, 53, 1, 'rgba(255,255,255,.3)') + R(4, 33, 6, 1.6, '#1b1b1b', .8) + wheel(15, 44, 5) + wheel(49, 44, 5);
+const torii = () => R(15, 18, 5, 30, '#d8392b') + R(44, 18, 5, 30, '#d8392b') + P('M4 10c10 2 46 2 56 0l-2 6H6z', '#1b1b1b') + R(7, 15, 50, 3.6, '#d8392b') + R(10, 22, 44, 3, '#d8392b') + R(29.6, 15, 4.8, 8, '#d8392b') + R(13, 44, 9, 4, '#1b1b1b') + R(42, 44, 9, 4, '#1b1b1b');
+const pagoda = () => R(22, 40, 20, 8, '#8a4b2a') + rows(4, i => R(25 + i * 1.6, 33 - i * 8, 14 - i * 3.2, 7, '#c8963e') + P(`M${14 + i * 3} ${34 - i * 8}c6-1 30-1 36 0l-4-4H${18 + i * 3}z`, '#3a3d42')) + R(31.4, 2, 1.2, 8, '#c8963e') + C(32, 2.4, 1.4, '#f2c230');
+const castle = () => R(14, 22, 36, 26, '#a9a29a') + rows(7, i => R(14 + i * 5.4, 18, 3, 4, '#a9a29a')) + R(4, 14, 12, 34, '#9a938b') + R(48, 14, 12, 34, '#9a938b') + rows(3, i => R(4 + i * 4.4, 10, 3, 4, '#9a938b') + R(48 + i * 4.4, 10, 3, 4, '#9a938b')) + P('M26 48V36c0-3.4 2.6-6 6-6s6 2.6 6 6v12z', '#3a2a1a') + R(8.6, 22, 3, 6, GL, 1.5) + R(52.6, 22, 3, 6, GL, 1.5) + P('M53 10V2l6 2.6-6 2.4', '#e8453c');
+const gondola = () => R(0, 40, 64, 8, '#2a7ea0') + P('M4 36c10 6 46 6 56 0l-1 4c-6 4-48 4-54 0z', '#1b1b1b') + P('M2 34l4 3M59 30l3-3v4z', 'none', K('#1b1b1b', 2) + ' ' + RL) + C(46, 15, 3, '#c8956b') + R(43.4, 11.4, 5.2, 1.8, '#1b1b1b', .8) + P('M43 19h6l1 10h-8z', '#fff') + rows(3, i => R(43, 20.4 + i * 3, 7, 1.2, '#d7261e')) + P('M44 29l-1 9M48 29l1 9', 'none', K('#1b1b1b', 2.2) + ' ' + RL) + P('M38 10l-6 34', 'none', K('#8a6a42', 1.6) + ' ' + RL);
+const jeepney = () => SHD(27) + P('M4 44V22c0-2 1.4-3.4 3.4-3.4h38l2 7h8c2 0 3.6 1.6 3.6 3.6V44z', '#e8eef3') + R(4, 17, 44, 3, '#ff7a1a', 1.4) + rows(5, i => R(7 + i * 7.4, 23, 5.4, 6, GL, 1)) + P('M48 26h6v5h-8z', GL) + R(4, 32, 56, 2.4, '#2b6fd1') + R(4, 35, 56, 1.6, '#e8453c') + R(54, 14, 2, 8, '#c5c9cf') + C(55, 13, 2.4, '#f2c230') + wheel(14) + wheel(48);
+const stadium = () => E(32, 42, 30, 6, '#3f9a4a') + P('M2 42c0-10 13-16 30-16s30 6 30 16c-5-5-16-8-30-8S7 37 2 42z', '#c5c9cf') + rows(5, i => P(`M${6 + i * 1.6} ${40 - i * 2.4}c6-4 15-6 26-6s20 2 26 6`, 'none', K(['#e8453c', '#2b6fd1', '#f2c230', '#e8453c', '#2b6fd1'][i], 1.2))) + [10, 54].map(x => R(x, 6, 1.6, 26, '#9aa1a9') + R(x - 4, 4, 9.6, 5, '#fff7c2', 1, K('#9aa1a9', .8))).join('');
+const tank = () => SHD(27) + R(16, 40, 36, 3, '#9a938b') + P('M6 40l4-8h44l4 8-4 8H10z', '#4b5d3a') + rows(6, i => C(14 + i * 7.4, 42, 3, '#2f3a26')) + P('M20 32l3-8h18l4 8z', '#5a6e45') + R(44, 26, 18, 2.6, '#4b5d3a', 1) + R(28, 21, 6, 3, '#3a4a2c', 1) + R(10, 46, 46, 2, '#9a938b');
+const jet = () => R(30, 34, 4, 14, '#7a7f86') + R(22, 46, 20, 2.4, '#5a5f66', 1) + P('M4 30c0-2 2-3 5-3h34c6 0 14 2 18 4-4 2-12 4-18 4H9c-3 0-5-2-5-5z', '#8a96a2') + P('M24 29L10 14h6l18 15z', '#738090') + P('M26 33L16 44h5l13-11z', '#738090') + P('M6 28L3 18h4l6 9z', '#738090') + P('M44 28c3-3 7-3.6 10-3 2 1 3 3 4 5z', 'rgba(120,200,240,.9)') + C(14, 30, 1.6, '#ff9933') + C(14, 30, .8, '#138808');
+const steam = () => SHD(28) + R(0, 46.6, 64, 1.4, '#6d6052') + R(10, 22, 34, 16, '#1b1b1b', 7) + R(40, 12, 16, 26, '#1b1b1b', 2) + R(43, 15, 9, 8, '#ffd84d', 1) + R(14, 10, 6, 12, '#1b1b1b', 1) + R(12.4, 8, 9, 3, '#1b1b1b', 1) + C(26, 18, 4, '#1b1b1b') + P('M17 7c-4-6 4-8 2-12M14 6c-7-2-4-9-10-10', 'none', K('rgba(200,200,200,.8)', 3.4) + ' ' + RL) + R(4, 36, 56, 3, '#d7261e') + C(17, 42, 5.4, '#d7261e', K('#1b1b1b', 1.6)) + C(31, 42, 5.4, '#d7261e', K('#1b1b1b', 1.6)) + C(49, 43, 4, '#d7261e', K('#1b1b1b', 1.6)) + P('M17 42h14', 'none', K('#c5c9cf', 1.6)) + P('M4 38l6-6', 'none', K('#9aa1a9', 2));
+const pyramid = () => C(52, 10, 5, '#ffd34d') + P('M6 48L30 12l24 36z', '#d9a862') + P('M30 12l24 36H38z', '#bf8f4f') + rows(6, i => P(`M${30 - (i + 1) * 4} ${12 + (i + 1) * 6}h${(i + 1) * 4 + ((i + 1) * 6 * 24 / 36) - (i + 1) * 4 + (i + 1) * 4}`, 'none', K('rgba(120,80,40,.35)', .8)));
 const sub = () => P('M6 34c0-6 6-9 14-9h26c8 0 12 4 12 9s-4 9-12 9H20c-8 0-14-3-14-9z', '#2d3a44') + R(26, 15, 10, 11, '#2d3a44', 2.5) + R(32, 7, 1.6, 9, '#2d3a44') + R(32, 7, 4.4, 1.6, '#2d3a44') + P('M57 34l6-6v12z', '#2d3a44') + [16, 22, 40, 46].map(x => C(x, 34, 1.8, '#ffd84d')).join('') + R(8, 38, 48, 1.4, 'rgba(255,255,255,.12)') + E(32, 46, 28, 1.6, 'rgba(255,255,255,.35)');
 
 /* ---------- the things to find ----------
@@ -492,6 +557,17 @@ const O = [
   {id:'cone', n:'a traffic cone', t:0, g:'street', d:cone, look:'an orange-and-white traffic cone', tip:'Roadworks and building sites.'},
   {id:'billboard', n:'a billboard', t:0, g:'street', d:billboard, look:'a big advertising board', tip:'Highways and busy junctions.'},
   {id:'dog', n:'a dog', t:0, g:'street', d:dog, look:'a dog on the street or pavement', tip:'Residential streets. Indian streets have plenty of friendly strays.'},
+  {id:'whitecar', n:'a white car', t:0, g:'street', d:() => car('#f2f2ef'), look:'a white car', tip:'White is the most common car colour in the world. Any busy road.'},
+  {id:'blackcar', n:'a black car', t:0, g:'street', d:() => car('#26282b'), look:'a black car', tip:'Any busy road or car park.'},
+  {id:'streetlight', n:'a streetlight', t:0, g:'street', d:streetlight, look:'a street lamp on a pole', tip:'Lining almost every main road.'},
+  {id:'hydrant', n:'a fire hydrant', t:0, g:'street', d:hydrant, look:'a fire hydrant on the pavement', tip:'Every few blocks in American cities.', hs:[['Times Square, New York', 40.758, -73.9855, 17]]},
+  {id:'bin', n:'a rubbish bin', t:0, g:'street', d:bin, look:'a rubbish bin, dustbin or wheelie bin', tip:'Pavements, parks and outside houses on bin day.'},
+  {id:'shopsign', n:'a shop sign', t:0, g:'street', d:shopsign, look:'a shop with a name sign above it', tip:'Any high street or market road.'},
+  {id:'speed', n:'a speed limit sign', t:0, g:'street', d:speed, look:'a round speed limit road sign with a number', tip:'Highways and main roads, often just outside towns.'},
+  {id:'walker', n:'a pedestrian', t:0, g:'street', d:walker, look:'a person walking on the street', tip:'City centres and markets are full of people.'},
+  {id:'palm', n:'a palm tree', t:0, g:'sand', d:palm, look:'a palm tree', tip:'Tropical and seaside towns, like Miami Beach.', hs:[['Miami Beach', 25.7907, -80.13, 17]]},
+  {id:'van', n:'a delivery van', t:0, g:'street', d:van, look:'a delivery or cargo van', tip:'Shopping streets and city centres in the morning.'},
+  {id:'petrol', n:'a petrol pump', t:0, g:'street', d:petrol, look:'a fuel pump at a petrol station', tip:'Petrol stations along main roads and highways.'},
 
   {id:'orangecar', n:'an orange car', t:1, g:'street', d:() => car('#ff7a1a'), look:'an orange car', tip:'Rarer than red. Keep scanning busy roads and car parks.'},
   {id:'taxi', n:'a yellow taxi', t:1, g:'street', d:taxi, look:'a yellow taxi cab', tip:"New York's avenues are full of yellow cabs.", hs:[['Times Square, New York', 40.758, -73.9855, 17]]},
@@ -513,9 +589,21 @@ const O = [
   {id:'phonebox', n:'a red phone box', t:1, g:'street', d:phonebox, look:'a red telephone box', tip:'British towns still have them.', hs:[['Oxford Street, London', 51.5152, -0.1419, 17]]},
   {id:'umbrella', n:'someone with an umbrella', t:1, g:'street', d:umbrella, look:'a person holding an open umbrella', tip:'Rainy cities, or sunny markets where vendors shade themselves.'},
   {id:'crane', n:'a construction crane', t:1, g:'street', d:crane, look:'a tall construction crane', tip:'Building sites in fast-growing cities.'},
+  {id:'tractor', n:'a tractor', t:1, g:'park', d:tractor, look:'a farm tractor', tip:'Country roads through farmland, especially around harvest.'},
+  {id:'postbox', n:'a postbox', t:1, g:'street', d:postbox, look:'a postbox or letter box for posting mail', tip:'Outside post offices. British towns have red pillar boxes.', hs:[['Oxford Street, London', 51.5152, -0.1419, 17]]},
+  {id:'vending', n:'a vending machine', t:1, g:'street', d:vending, look:'a drinks or snack vending machine', tip:'Japan has one on nearly every street corner.', hs:[['Akihabara, Tokyo', 35.6984, 139.7731, 17]]},
+  {id:'fruitcart', n:'a fruit cart', t:1, g:'street', d:fruitcart, look:'a cart or stall selling fruit or vegetables', tip:'Indian markets and busy streets.', hs:[['Crawford Market, Mumbai', 18.9475, 72.834, 17]]},
+  {id:'foodstall', n:'a street food stall', t:1, g:'street', d:foodstall, look:'a street food stall or food cart', tip:"Night markets and Bangkok's Chinatown.", hs:[['Yaowarat, Bangkok', 13.74, 100.51, 17]]},
+  {id:'church', n:'a church', t:1, g:'plaza', d:church, look:'a church building, often with a spire or cross', tip:'Town centres in Europe and the Americas; Goa and Kerala in India.'},
+  {id:'temple', n:'a Hindu temple', t:1, g:'plaza', d:temple, look:'a Hindu temple, often with a tall carved tower (gopuram)', tip:'South Indian temple towns.', hs:[['Meenakshi Temple, Madurai', 9.9195, 78.1193, 17]]},
+  {id:'mosque', n:'a mosque', t:1, g:'plaza', d:mosque, look:'a mosque with a dome or minaret', tip:'Old Delhi, Istanbul, Cairo and across the Middle East.', hs:[['Jama Masjid, Delhi', 28.6507, 77.2334, 17]]},
+  {id:'bridge', n:'a big bridge', t:1, g:'sea', d:bridge, look:'a large bridge over a river or harbour', tip:"Rivers and harbours, like Kolkata's Howrah Bridge.", hs:[['Howrah Bridge, Kolkata', 22.5851, 88.3468, 17]]},
+  {id:'flag', n:'a flag on a pole', t:1, g:'plaza', d:flag, look:'a national or other flag flying on a flagpole', tip:'Government buildings, embassies, schools and war memorials.'},
+  {id:'scaffold', n:'scaffolding', t:1, g:'street', d:scaffold, look:'a building covered in scaffolding', tip:'City centres where old buildings are being repaired.'},
+  {id:'cyclerick', n:'a cycle-rickshaw', t:1, g:'street', d:cyclerick, look:'a pedal-powered cycle-rickshaw carrying passengers', tip:'Kolkata, Old Delhi and Dhaka.', hs:[['New Market, Kolkata', 22.56, 88.352, 17]]},
+  {id:'snow', n:'snow on the road', t:1, g:'snow', d:snowroad, look:'snow on the road or piled beside it', tip:'Mountain towns and the far north: Norway, Finland, Canada and the Himalayas.'},
 
   {id:'rocket', n:'a rocket', t:2, g:'plaza', rep:1, d:rocket, look:'a rocket, real or a replica, usually standing upright', tip:"Space museums. Alabama's Space & Rocket Center has a Saturn V you can see from the road.", hs:[['US Space & Rocket Center', 34.7114, -86.6545, 16], ['Kennedy Space Center', 28.5244, -80.6815, 16]]},
-  {id:'pinkcar', n:'a pink car', t:2, g:'street', d:() => car('#ff5fa8'), look:'a pink car', tip:'Very rare. Keep your eyes peeled on busy streets.'},
   {id:'vintage', n:'a vintage car', t:2, g:'street', d:vintage, look:'an old-fashioned car, decades old', tip:"Havana's streets are full of classic cars.", hs:[['Capitolio, Havana', 23.1352, -82.3596, 17]]},
   {id:'camel', n:'a camel', t:2, g:'sand', d:camel, look:'a camel', tip:'Desert towns in Rajasthan, the UAE or Egypt.'},
   {id:'elephant', n:'an elephant', t:2, g:'park', rep:1, d:elephant, look:'an elephant, real or a statue', tip:'Temple towns in Kerala and Tamil Nadu, zoos and safari parks.'},
@@ -527,12 +615,26 @@ const O = [
   {id:'dino', n:'a dinosaur', t:2, g:'park', rep:1, d:dino, look:'a dinosaur statue or model', tip:'Theme parks, museums and roadside attractions.'},
   {id:'icecream', n:'an ice-cream cart', t:2, g:'plaza', d:icecream, look:'an ice-cream cart, van or kiosk', tip:'Beaches, parks and seafronts.'},
   {id:'letters', n:'giant letters', t:2, g:'plaza', d:letters, look:'a sign made of giant standalone letters, like an "I ♥ (city)" sign', tip:'Tourist spots love giant city-name signs.'},
+  {id:'monkey', n:'a monkey', t:2, g:'park', d:monkey, look:'a monkey', tip:"Temples in Jaipur, Bali's forests and the Rock of Gibraltar.", hs:[['Galta Ji, Jaipur', 26.917, 75.8597, 17]]},
+  {id:'donkey', n:'a donkey', t:2, g:'sand', d:donkey, look:'a donkey or mule', tip:'Greek islands, Moroccan medinas and rural villages.'},
+  {id:'goat', n:'a goat', t:2, g:'park', d:goat, look:'a goat', tip:'Village roads in rural India, Africa and the Mediterranean.'},
+  {id:'carriage', n:'a horse carriage', t:2, g:'street', d:carriage, look:'a horse-drawn carriage', tip:"Central Park in New York and Vienna's old town.", hs:[['Central Park South, New York', 40.7647, -73.973, 17]]},
+  {id:'sportscar', n:'a sports car', t:2, g:'street', d:sportscar, look:'a sports or supercar, like a Ferrari or Lamborghini', tip:'Monaco, Dubai and fancy shopping streets.', hs:[['Casino de Monte-Carlo', 43.7396, 7.4276, 17]]},
+  {id:'torii', n:'a torii gate', t:2, g:'plaza', d:torii, look:'a Japanese torii shrine gate', tip:'Shinto shrines all over Japan.', hs:[['Fushimi Inari, Kyoto', 34.9671, 135.7727, 17]]},
+  {id:'pagoda', n:'a pagoda', t:2, g:'plaza', d:pagoda, look:'a multi-tiered pagoda tower', tip:'Temples in Japan, China and Myanmar.', hs:[['Senso-ji, Tokyo', 35.7148, 139.7967, 17]]},
+  {id:'castle', n:'a castle', t:2, g:'park', d:castle, look:'a castle or fort with towers and walls', tip:'Europe has thousands. Rajasthan has huge forts.', hs:[['Edinburgh Castle', 55.9488, -3.1983, 17]]},
+  {id:'gondola', n:'a gondola', t:2, g:'sea', d:gondola, look:'a Venetian gondola boat', tip:'Only one city really has them.', hs:[['Rialto Bridge, Venice', 45.438, 12.3359, 17]]},
+  {id:'jeepney', n:'a jeepney', t:2, g:'street', d:jeepney, look:'a colourful Filipino jeepney minibus', tip:'The streets of Manila.', hs:[['Quiapo, Manila', 14.599, 120.9838, 17]]},
+  {id:'stadium', n:'a stadium', t:2, g:'park', d:stadium, look:'a sports stadium', tip:'Big cities have big stadiums. Try famous football grounds.', hs:[['Wembley Stadium, London', 51.556, -0.2796, 16]]},
 
   {id:'whale', n:'a whale', t:3, g:'sea', rep:1, d:whale, look:'a whale: real, a statue or a mural', tip:'Seaside towns have whale statues and murals. Real ones show up in harbours too.'},
   {id:'giraffe', n:'a giraffe', t:3, g:'park', rep:1, d:giraffe, look:'a giraffe, real or a statue', tip:'Zoos, safari parks, or giraffe statues outside toy shops.'},
   {id:'hotair', n:'a hot-air balloon', t:3, g:'sky', d:hotair, look:'a hot-air balloon in the sky or on the ground', tip:'Balloon country like Cappadocia, Turkey.', hs:[['Göreme, Cappadocia', 38.6431, 34.8289, 16]]},
-  {id:'ufo', n:'a UFO', t:3, g:'park', rep:1, d:ufo, look:'a flying-saucer sculpture, sign or UFO-shaped building', tip:'Roswell, New Mexico loves UFOs.', hs:[['Roswell, New Mexico', 33.3943, -104.523, 16]]},
   {id:'sub', n:'a submarine', t:3, g:'sea', rep:1, d:sub, look:'a submarine, often a museum ship', tip:'Naval museums by the sea, like INS Kursura in Visakhapatnam.'},
+  {id:'tank', n:'a tank', t:3, g:'park', rep:1, d:tank, look:'a military tank, usually on display', tip:'War memorials, army bases and tank museums.', hs:[['The Tank Museum, Bovington', 50.6966, -2.235, 17]]},
+  {id:'jet', n:'a fighter jet', t:3, g:'plaza', rep:1, d:jet, look:'a fighter jet, usually on display', tip:'Air force museums and memorials.', hs:[['Pima Air & Space Museum', 32.1393, -110.8664, 17]]},
+  {id:'steam', n:'a steam locomotive', t:3, g:'park', rep:1, d:steam, look:'an old steam locomotive', tip:'Railway museums and heritage stations.', hs:[['National Rail Museum, Delhi', 28.5855, 77.1806, 17]]},
+  {id:'pyramid', n:'a pyramid', t:3, g:'sand', d:pyramid, look:'a pyramid', tip:'The most famous ones are near Cairo.', hs:[['Pyramids of Giza', 29.9773, 31.1325, 16]]},
 ];
 const BY = Object.fromEntries(O.map(o => [o.id, o]));
 const spr = o => `<span class="spr g-${o.g}"><svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#sh)">${o.d()}</g></svg></span>`;
@@ -573,6 +675,12 @@ async function nearestImage(lat, lng) {
 
 /* ---------- the photo the AI sees: the scope area, cut from the current street photo ---------- */
 const loadImg = u => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('photo')); i.src = u; });
+function midOf(cv) {   // what friends see in the party (about 40 KB)
+  const k = Math.min(1, 480 / Math.max(cv.width, cv.height)), t = document.createElement('canvas');
+  t.width = Math.round(cv.width * k); t.height = Math.round(cv.height * k);
+  t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+  return t.toDataURL('image/jpeg', .78);
+}
 function thumbOf(cv) {
   const t = document.createElement('canvas'), s = Math.min(cv.width, cv.height); t.width = t.height = 160;
   t.getContext('2d').drawImage(cv, (cv.width - s) / 2, (cv.height - s) / 2, s, s, 0, 0, 160, 160);
@@ -600,7 +708,7 @@ async function snapStreet() {
   ctx.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
   if (pano && x1 > 1) ctx.drawImage(im, sx - IW, sy, sw, sh, 0, 0, cw, ch);   // the part past the 360° seam
   if (pano && x0 < 0) ctx.drawImage(im, sx + IW, sy, sw, sh, 0, 0, cw, ch);
-  return {url: cv.toDataURL('image/jpeg', .86), th: thumbOf(cv)};
+  return {url: cv.toDataURL('image/jpeg', .86), th: thumbOf(cv), mid: midOf(cv)};
 }
 
 /* ---------- AI referee (Gemini or Claude, called straight from this page) ---------- */
@@ -720,7 +828,7 @@ async function onFound() {
   let shot = null, why = '';
   try { shot = await snapStreet(); } catch (e) { why = e.user ? e.message : ''; }
   if (!G0 || G0.abort !== ctrl || G0.state !== 'check') return;
-  if (shot) { G0.snap = shot.url; G0.th = shot.th; }
+  if (shot) { G0.snap = shot.url; G0.th = shot.th; G0.mid = shot.mid; }
   if (party) { G0.abort = null; return shot ? submitFind(false) : oops(why || "Couldn't grab the photo from Mapillary. Try again.", false); }
   if (S.ai.honor) return accept(false, '');
   if (!shot) return oops(why || "Couldn't grab the photo from Mapillary. Try again, or log it unverified.", false);
@@ -767,7 +875,7 @@ function endGame(early) {
 
 const photo = extra => `<div class="photo">${G0.snap ? `<img src="${G0.snap}" alt="Your photo">` : spr(G0.cur.o)}${extra}</div>`;
 const tcard = (o, c) => `<div class="tcard">${spr(o)}<div><div class="tl"><span class="tier t${o.t}">${TIERS[o.t][0]}</span><span>${potential()} pts</span></div><h2 class="tn"><small>Find</small>${ESC(o.n)}</h2><p class="tk">${ESC(cap(o.look))}</p></div></div>`
-  + (c.showHint ? `<div class="hint"><p>${ESC(o.tip)}</p>${(o.hs || []).map((x, i) => `<button class="chip" data-hs="${i}">Take me to ${ESC(x[0])}</button>`).join('')}</div>` : '');
+  + (c.showHint ? `<div class="hint"><p>${ESC(o.tip)}</p>${G0.party ? '' : (o.hs || []).map((x, i) => `<button class="chip" data-hs="${i}">Take me to ${ESC(x[0])}</button>`).join('')}</div>` : '');
 const hintBtn = c => `<button class="b" id="bHint" aria-expanded="${!!c.showHint}">${c.hint ? (c.showHint ? 'Hide hint' : 'Show hint') : 'Hint −50%'}</button>`;
 const reject = () => `<div class="res">${photo('<span class="stamp no">Nope</span>')}<div class="msg"><h2>Not quite</h2><p>AI sees: “${ESC(G0.seen || 'something else')}”. This one is now worth ${potential()} pts.</p></div></div><div class="acts"><button class="b go" id="bKeep">Keep looking</button></div>`;
 function render() {
@@ -808,17 +916,19 @@ function renderParty() {
     h = `<div class="res">${photo('<span class="scan"></span>')}<div class="msg"><h2>Checking your photo…</h2><p>${NET.cfg.honor ? 'Logging your find.' : host ? `Your AI referee is looking for ${ESC(o.n)}.` : `The host's AI referee is looking for ${ESC(o.n)}.`}</p></div></div>`;
   } else if (st === 'found') {
     const L = G0.log[G0.log.length - 1];
-    h = `<div class="res">${photo(`<span class="stamp${L.v ? '' : ' mid'}">${L.v ? 'Verified' : 'Logged'}</span>`)}<div class="msg"><h2><span class="acc">+${L.pts.toLocaleString()}</span> pts${L.first ? ' <span class="badge v">First!</span>' : ''}</h2><p>${ESC(cap(o.n))} spotted in ${fmt(L.sec * 1000)}. ${L.v ? '' : 'Unverified, so half points. '}${others}</p></div></div>${endB}`;
+    h = `<div class="res">${photo(`<span class="stamp${L.v ? '' : ' mid'}">${L.v ? 'Verified' : 'Logged'}</span>`)}<div class="msg"><h2><span class="acc">+${L.pts.toLocaleString()}</span> pts${L.first ? ' <span class="badge v">First!</span>' : ''}</h2><p>${ESC(cap(o.n))} spotted in ${fmt(L.sec * 1000)}. ${L.v ? '' : 'Unverified, so half points. '}${others}</p>${watchList()}</div></div>${endB}`;
   } else if (st === 'reject') {
     h = reject();
   } else if (st === 'error') {
     h = `<div class="res">${photo('')}<div class="msg"><h2>Couldn't check</h2><p>${ESC(G0.err)}</p></div></div><div class="acts">${G0.errKey && host ? '<button class="b" id="bAIset">Setup</button>' : ''}${G0.errUnv ? '<button class="b" id="bUnv">Log unverified</button>' : ''}<button class="b go" id="bRetry">Try again</button></div>`;
   } else if (st === 'gaveup' || st === 'wait') {
-    h = `<div class="res">${spr(o)}<div class="msg"><h2>${st === 'gaveup' ? 'You gave up' : 'Hang on'}</h2><p>${st === 'gaveup' ? 'No points this round.' : ESC(G0.waitMsg || '')} ${others}</p></div></div>${endB}`;
+    h = `<div class="res">${spr(o)}<div class="msg"><h2>${st === 'gaveup' ? 'You gave up' : 'Hang on'}</h2><p>${st === 'gaveup' ? 'No points this round.' : ESC(G0.waitMsg || '')} ${others}</p>${watchList()}</div></div>${endB}`;
   } else if (st === 'between') {
     const s = Math.ceil(Math.max(0, G0.nextAt - Date.now()) / 1000), lbl = {out: 'gave up', late: 'missed'};
     h = `<div class="res">${spr(o)}<div class="msg"><h2>Round ${G0.i + 1} over</h2><p>The target was ${ESC(o.n)}. ${G0.last ? 'Final results' : 'Next round'} in <b id="nextIn">${s}</b>s.</p>`
-      + `<div class="rr">${(G0.res || []).map(r => `<span class="pc s-${r.st}${r.id === G0.me ? ' you' : ''}"><span class="pn">${ESC(r.name)}</span><b>${r.st === 'found' ? `+${r.pts.toLocaleString()}` : lbl[r.st] || 'missed'}</b></span>`).join('')}</div></div></div>`
+      + `<div class="rr">${(G0.res || []).map(r => { const k = (G0.gallery || []).findIndex(g => g.i === G0.i && g.id === r.id);
+          return k >= 0 ? `<button class="rp${r.id === G0.me ? ' you' : ''}" data-gp="${k}" aria-label="See ${ESC(r.name)}'s photo"><img src="${G0.gallery[k].pic}" alt=""><span><b>${ESC(r.name)}</b> +${r.pts.toLocaleString()}</span></button>`
+            : `<span class="pc s-${r.st}${r.id === G0.me ? ' you' : ''}"><span class="pn">${ESC(r.name)}</span><b>${r.st === 'found' ? `+${r.pts.toLocaleString()}` : lbl[r.st] || 'missed'}</b></span>`; }).join('')}</div></div></div>`
       + (host ? `<div class="acts"><button class="b go" id="bNextNow">${G0.last ? 'Show results' : 'Next round now'}</button></div>` : '');
   }
   $('#dock').innerHTML = `<div class="dw">${h}</div>`;
@@ -831,7 +941,9 @@ function partyClock() {
 }
 $('#dock').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !G0) return;
-  if (b.dataset.hs) { goHotspot(G0.cur.o.hs[+b.dataset.hs]); return; }
+  if (b.dataset.hs) { if (!G0.party) goHotspot(G0.cur.o.hs[+b.dataset.hs]); return; }
+  if (b.dataset.gp) { openPic(+b.dataset.gp); return; }
+  if (b.dataset.watch) { G0.watch === b.dataset.watch ? stopWatch() : watch(b.dataset.watch); return; }
   const fn = {
     bHint: () => { const c = G0.cur; if (!c.hint) { c.hint = true; c.showHint = true; } else c.showHint = !c.showHint; render(); },
     bSkip: skip, bFound: onFound, bUndo: undo, bAIset: () => openSetup('ai'),
@@ -876,7 +988,7 @@ const pic = (src, o) => okImg(src) ? `<img class="pic" src="${src}" alt="">` : s
 const standings = () => [...(G0.stand || [])].filter(p => !p.gone || p.score > 0).sort((a, b) => b.score - a.score);
 function showResults() {
   const L = G0.log, got = L.filter(x => x.status === 'found'), ver = got.filter(x => x.v).length, party = !!G0.party;
-  ['#rStand', '#rLogH', '#rWait', '#bRejoin', '#bRLeave'].forEach(hide); $('#bAgain').hidden = false;
+  ['#rStand', '#rLogH', '#rWait', '#bRejoin', '#bRLeave', '#rGalH', '#rGal'].forEach(hide); $('#bAgain').hidden = false;
   if (party) {
     const st = standings(), k = st.findIndex(p => p.id === G0.me), mine = st[k];
     const host = NET.role === 'host' && NET.code === G0.code, guest = NET.role === 'guest' && NET.code === G0.code;
@@ -885,6 +997,9 @@ function showResults() {
     $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
     $('#rStand').innerHTML = st.map(p => `<li${p.id === G0.me ? ' class="you"' : ''}><span>${ESC(p.name)}${p.id === G0.me ? ' (you)' : ''}</span><small>${p.finds} found</small><b>${p.score.toLocaleString()}</b></li>`).join('');
     $('#rStand').hidden = !st.length; $('#rLogH').hidden = !L.length;
+    const gal = G0.gallery || [];
+    $('#rGal').innerHTML = gal.map((g, k) => `<button data-gp="${k}" aria-label="See ${ESC(g.name)}'s photo"><img src="${g.pic}" alt=""><span><b>${ESC(g.name)}${g.id === G0.me ? ' (you)' : ''}</b><small>Round ${g.i + 1} · ${ESC(g.o.n)} · +${g.pts.toLocaleString()}</small></span></button>`).join('');
+    $('#rGal').hidden = $('#rGalH').hidden = !gal.length;
     $('#bAgain').textContent = host ? 'Back to lobby' : 'Back to menu'; $('#bAgain').hidden = guest;
     $('#bRLeave').hidden = !(host || guest); $('#bRLeave').textContent = host ? 'Close party' : 'Leave party';
     $('#bRejoin').hidden = !(G0.rejoin && !NET.role);
@@ -942,6 +1057,15 @@ $('#bAgain').onclick = () => {
   if (NET.role === 'host' && NET.code === G0.code) return hostToLobby();
   hide('#ovResults'); renderStart(); show('#ovStart');
 };
+$('#rGal').onclick = e => { const b = e.target.closest('button[data-gp]'); if (b) openPic(+b.dataset.gp); };
+function openPic(k) {
+  const g = G0 && (G0.gallery || [])[k]; if (!g) return;
+  $('#picImg').src = g.pic;
+  $('#picCap').innerHTML = `<b>${ESC(g.name)}${g.id === G0.me ? ' (you)' : ''}</b> found ${ESC(g.o.n)} in round ${g.i + 1}<small>+${g.pts.toLocaleString()} pts${g.v ? ' · ✓ checked by AI' : ' · unverified'}</small>`;
+  show('#ovPic');
+}
+$('#bPicClose').onclick = () => hide('#ovPic');
+$('#ovPic').onclick = e => { if (e.target === e.currentTarget) hide('#ovPic'); };
 $('#bRejoin').onclick = () => { const r = G0 && G0.rejoin; if (!r) return; hide('#ovResults'); renderStart(); show('#ovStart'); openJoin('join', r.code); };
 $('#bRLeave').onclick = () => { leaveParty(); hide('#ovResults'); renderStart(); show('#ovStart'); };
 const segR = $('#segRounds');
@@ -1081,7 +1205,7 @@ async function snapGoogle() {
   const bmp = await createImageBitmap(await r.blob());
   const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
   cv.getContext('2d').drawImage(bmp, 0, 0);
-  return {url: cv.toDataURL('image/jpeg', .86), th: thumbOf(cv)};
+  return {url: cv.toDataURL('image/jpeg', .86), th: thumbOf(cv), mid: midOf(cv)};
 }
 
 /* ---------- street photos (MapillaryJS) ---------- */
@@ -1116,6 +1240,7 @@ function updateMe() {
     meMarker = new maplibregl.Marker({element: el, rotationAlignment: 'map', pitchAlignment: 'map'}).setLngLat([ll.lng, ll.lat]).addTo(mapG);
   }
   meMarker.setLngLat([ll.lng, ll.lat]).setRotation(bearing);
+  sendPos();
 }
 const wide = () => matchMedia('(min-width: 900px)').matches;
 function setMode(m) {
@@ -1229,7 +1354,7 @@ $('#qres').onclick = e => {
 };
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  for (const s of ['#ovSetup', '#ovGuide']) if (!$(s).hidden) { hide(s); return; }
+  for (const s of ['#ovPic', '#ovSetup', '#ovGuide']) if (!$(s).hidden) { hide(s); return; }
   if (!$('#ovJoin').hidden) { $('#bJClose').click(); return; }
   $('#searchPanel').hidden = true;
 });
@@ -1300,6 +1425,7 @@ function hostOnMsg(c, d) {
   P.seen = performance.now();
   if (d.t === 'find') hostJudge(P, d);
   else if (d.t === 'giveup') hostGiveUp(P, d);
+  else if (d.t === 'pos') hostPos(P, d);
   else if (d.t === 'bye') hostLost(c);
 }
 function hostHello(c, d) {
@@ -1341,7 +1467,7 @@ function hostStart() {
 function hostRound() {
   const H = NET.H, o = pick(H.plan[H.i], H.used), now = Date.now();
   Object.assign(H, {state: 'round', oid: o.id, start: now, endAt: now + NET.cfg.secs * 1000, nextAt: 0, doneAt: 0, first: false, endMsg: null});
-  for (const P of NET.players.values()) Object.assign(P, {st: 'hunt', rej: 0, rp: 0, rv: false, err: -1, busy: false});
+  for (const P of NET.players.values()) Object.assign(P, {st: 'hunt', rej: 0, rp: 0, rv: false, pic: '', pos: null, err: -1, busy: false});
   for (const P of NET.players.values()) tell(P, roundMsg(P));
   hostLobby();
 }
@@ -1355,7 +1481,7 @@ async function hostJudge(P, d) {
   const H = NET.H, i = H ? H.i : -1, o = H && byId(H.oid), req = d.req | 0;
   if (NET.role !== 'host' || !o || H.state !== 'round' || (d.i | 0) !== i || P.st !== 'hunt') return;
   if (P.busy) return tell(P, {t: 'verdict', i, req, err: 'Still checking your last photo. Wait a moment, then try again.'});
-  const shot = okImg(d.shot, 2e6), th = okImg(d.th, 1e5), sp = d.spot && typeof d.spot === 'object' ? d.spot : {};
+  const shot = okImg(d.shot, 2e6), th = okImg(d.th, 1e5), mid = okImg(d.mid, 4e5), sp = d.spot && typeof d.spot === 'object' ? d.spot : {};
   if (!shot || !(sp.g ? okPano(sp.iid) : okId(sp.iid))) return tell(P, {t: 'verdict', i, req, err: "Your photo didn't arrive. Try again."});
   if (d.unv && P.err !== i) return tell(P, {t: 'verdict', i, req, err: "Only finds the referee couldn't check can be logged unverified."});
   const sec = (Date.now() - H.start) / 1000, live = () => NET.H === H && H.i === i && H.state === 'round';
@@ -1380,22 +1506,22 @@ async function hostJudge(P, d) {
   if (!live() || P.st !== 'hunt') return;
   const first = !H.first; H.first = true;
   const pts = Math.round(TIERS[o.t][1] * (d.hint ? .5 : 1) * Math.max(.4, .85 ** P.rej) * (1 + Math.max(0, 1 - sec / NET.cfg.secs)) * (v ? 1 : .5) * (first ? 1.25 : 1) / 10) * 10;
-  Object.assign(P, {st: 'found', rp: pts, rv: v, score: P.score + pts, finds: P.finds + 1});
+  Object.assign(P, {st: 'found', rp: pts, rv: v, pic: mid || th, score: P.score + pts, finds: P.finds + 1});
   tell(P, {t: 'verdict', i, req, ok: true, pts, v, seen, first, sec: Math.round(sec)});
   tellAll({t: 'feed', i, name: P.name, oid: o.id, pts, v, first, th}, P.id);
-  hostLobby();
+  hostLobby(); hostSendPos(P);
 }
 function hostGiveUp(P, d) {
   const H = NET.H;
   if (!H || H.state !== 'round' || (d.i | 0) !== H.i || P.st !== 'hunt' || P.busy) return;
-  P.st = 'out'; hostLobby();
+  P.st = 'out'; hostLobby(); hostSendPos(P);
 }
 function hostEndRound() {
   const H = NET.H; if (NET.role !== 'host' || !H || H.state !== 'round') return;
   for (const P of NET.players.values()) { if (P.st === 'hunt') P.st = 'late'; P.busy = false; }
   const last = H.i + 1 >= H.plan.length, wait = last ? 6000 : 9000;
   H.state = 'between'; H.nextAt = Date.now() + wait;
-  const res = [...NET.players.values()].filter(p => !p.gone || p.rp).sort((a, b) => b.rp - a.rp).map(p => ({id: p.id, name: p.name, pts: p.rp, st: p.st, v: p.rv}));
+  const res = [...NET.players.values()].filter(p => !p.gone || p.rp).sort((a, b) => b.rp - a.rp).map(p => ({id: p.id, name: p.name, pts: p.rp, st: p.st, v: p.rv, pic: p.st === 'found' && p.pic || ''}));
   H.endMsg = {t: 'roundEnd', i: H.i, res, last};
   tellAll({...H.endMsg, next: wait}); hostLobby();
 }
@@ -1472,6 +1598,7 @@ function onHostMsg(d) {
     case 'roundEnd': onRoundEnd(d); break;
     case 'over': onOver(d); break;
     case 'bye': onBye(d); break;
+    case 'pos': onPos(d); break;
   }
 }
 function onWelcome(d) {
@@ -1490,6 +1617,7 @@ function onLobby(d) {
   NET.phase = ['lobby', 'round', 'between', 'over'].includes(d.phase) ? d.phase : 'lobby';
   const inGame = !!(G0 && G0.party), shown = !$('#ovLobby').hidden;
   if (NET.phase === 'lobby' || (NET.phase === 'over' && !inGame)) { if (inGame || !shown) showLobby(); else renderLobby(); }
+  if (G0 && G0.party && G0.watch) { const w = NET.lobby.find(p => p.id === G0.watch); if (!w || w.gone || !(w.st === 'hunt' || w.st === 'check')) { const n = w ? w.name : 'They'; stopWatch(); toast(`${n} is done. Pick someone else to watch.`); } }
   if (G0 && G0.party && G0.state !== 'over') { syncScore(); if (['found', 'gaveup', 'wait'].includes(G0.state)) render(); }
   renderBoard();
 }
@@ -1512,7 +1640,7 @@ function onRound(d) {
     cur: fresh(o), state: st, snap: null, spot: null, th: '', seen: '', err: '', errKey: false, errUnv: false, req: 0, wt: 0, abort: null,
     res: null, last: false, nextAt: 0, early: false, endMsg: '', rejoin: null, dropped: false, giveArm: 0, stand: null,
     waitMsg: d.st === 'found' ? "You've already found it this round." : 'This round is nearly over.'});
-  G0.cur.rej = num(d.rej, 20);
+  G0.cur.rej = num(d.rej, 20); G0.others = {}; G0.watch = ''; $('#watchBar').hidden = true; clearDots(); posLast = ''; clearTimeout(posT); posT = 0; setTimeout(() => sendPos(0), 0);
   ['#ovStart', '#ovResults', '#ovLobby', '#ovJoin', '#ovGuide'].forEach(hide);
   document.body.classList.add('ingame', 'party'); document.body.classList.remove('explore'); $('#bMenu').hidden = true;
   if (!curImg) setMode('map');
@@ -1545,12 +1673,13 @@ function hideFeed() { clearTimeout(feedT); $('#feed').classList.remove('on'); }
 function onRoundEnd(d) {
   if (!G0 || !G0.party || (d.i | 0) !== G0.i || G0.state === 'over') return;
   if (G0.abort) { G0.abort.abort(); G0.abort = null; } clearTimeout(G0.wt);
-  const res = (Array.isArray(d.res) ? d.res : []).slice(0, 40).map(r => { r = r && typeof r === 'object' ? r : {}; return {id: String(r.id || '').slice(0, 12), name: cleanName(r.name) || 'Player', pts: num(r.pts, 1e5), st: ['found', 'out', 'late'].includes(r.st) ? r.st : 'late', v: !!r.v}; });
+  const res = (Array.isArray(d.res) ? d.res : []).slice(0, 40).map(r => { r = r && typeof r === 'object' ? r : {}; return {id: String(r.id || '').slice(0, 12), name: cleanName(r.name) || 'Player', pts: num(r.pts, 1e5), st: ['found', 'out', 'late'].includes(r.st) ? r.st : 'late', v: !!r.v, pic: okImg(r.pic, 4e5)}; });
+  G0.gallery = (G0.gallery || []).filter(g => g.i !== G0.i).concat(res.filter(r => r.st === 'found' && r.pic).map(r => ({i: G0.i, o: G0.cur.o, id: r.id, name: r.name, pts: r.pts, v: r.v, pic: r.pic})));
   if (!G0.log.some(x => x.i === G0.i)) {
     const mine = res.find(r => r.id === G0.me);
     G0.log.push(mine && mine.st === 'found' ? {i: G0.i, o: G0.cur.o, pts: mine.pts, sec: 0, v: mine.v, status: 'found', spot: null} : {i: G0.i, o: G0.cur.o, pts: 0, sec: 0, status: G0.state === 'gaveup' ? 'gave up' : 'missed'});
   }
-  Object.assign(G0, {res, last: !!d.last, nextAt: Date.now() + num(d.next, 30000), state: 'between'});
+  Object.assign(G0, {res, last: !!d.last, nextAt: Date.now() + num(d.next, 30000), state: 'between', watch: ''}); $('#watchBar').hidden = true; clearDots();
   $('#searchPanel').hidden = true; render();
 }
 function onOver(d) {
@@ -1559,7 +1688,7 @@ function onOver(d) {
   if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
   Object.assign(G0, {state: 'over', early: !!d.early, stand: (Array.isArray(d.board) ? d.board : []).slice(0, 40).map(cleanP), me: NET.me, code: NET.code,
     rounds: Math.max(1, num(d.rounds, 10)), endMsg: d.early ? (NET.role === 'host' ? 'You ended the game early.' : `${NET.host} ended the game early.`) : '', rejoin: null, dropped: false});
-  document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on'); hideFeed();
+  document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on'); hideFeed(); clearDots(); $('#watchBar').hidden = true;
   showResults();
 }
 function onBye(d) { if (NET.role === 'guest') partyLost(d.why === 'full' ? 'That party is full (12 players).' : `${NET.host || 'The host'} closed the party.`, false); }
@@ -1582,11 +1711,68 @@ function partyLost(msg, rejoin) {
 }
 function quitGame() { const was = netWas(); leaveParty(); if (G0 && G0.party) endForMe('You left the party.', was, true); }
 
+/* spectating: players who are done can watch the ones still hunting */
+const HUNTING = ['hunt', 'check', 'reject', 'error'], DONE = ['found', 'gaveup', 'wait'];
+const fnum = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
+let posT = 0, posLast = '';
+function sendPos(delay = 700) {
+  if (posT || !G0 || !G0.party || !curImg || !HUNTING.includes(G0.state)) return;
+  posT = setTimeout(() => {
+    posT = 0;
+    if (!G0 || !G0.party || !curImg || !HUNTING.includes(G0.state)) return;
+    const gp = curImg.g && GS.pano, pov = gp ? GS.pano.getPov() : {heading: bearing, pitch: 0};
+    const m = {t: 'pos', i: G0.i, g: curImg.g ? 1 : 0, id: String(curImg.id), la: +curImg.lngLat.lat.toFixed(6), ln: +curImg.lngLat.lng.toFixed(6), h: Math.round(pov.heading || 0), p: Math.round(pov.pitch || 0), z: gp ? Math.round((GS.pano.getZoom() || 1) * 10) / 10 : 1};
+    const key = JSON.stringify(m); if (key === posLast) return; posLast = key;
+    if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostPos(P, m); }
+    else if (NET.conn && NET.conn.open) try { NET.conn.send(m); } catch (e) {}
+  }, delay);
+}
+function hostPos(P, d) {
+  const H = NET.H; if (!H || H.state !== 'round' || (d.i | 0) !== H.i || P.st !== 'hunt') return;
+  const g = d.g ? 1 : 0, id = g ? okPano(d.id) : okId(d.id); if (!id) return;
+  P.pos = {t: 'pos', i: H.i, pid: P.id, name: P.name, g, id, la: fnum(d.la, -90, 90), ln: fnum(d.ln, -180, 180), h: fnum(d.h, -720, 720), p: fnum(d.p, -90, 90), z: fnum(d.z, 0, 5)};
+  for (const W of NET.players.values()) if (W.id !== P.id && !W.gone && W.st !== 'hunt' && W.st) tell(W, P.pos);   // never to someone still hunting
+}
+function hostSendPos(W) { const H = NET.H; for (const P of NET.players.values()) if (P.id !== W.id && !P.gone && P.st === 'hunt' && P.pos && P.pos.i === H.i) tell(W, P.pos); }
+const dots = {};
+function clearDots() { for (const k of Object.keys(dots)) { try { dots[k].remove(); } catch (e) {} delete dots[k]; } }
+function onPos(d) {
+  if (!G0 || !G0.party || (d.i | 0) !== G0.i || !DONE.includes(G0.state)) return;
+  const g = d.g ? 1 : 0, id = g ? okPano(d.id) : okId(d.id), pid = String(d.pid || '').slice(0, 12);
+  if (!id || !pid || pid === G0.me) return;
+  const o = {pid, name: cleanName(d.name) || 'Player', g, id, la: fnum(d.la, -90, 90), ln: fnum(d.ln, -180, 180), h: fnum(d.h, -720, 720), p: fnum(d.p, -90, 90), z: fnum(d.z, 0, 5)};
+  const fresh = !(G0.others = G0.others || {})[pid]; G0.others[pid] = o;
+  if (mapG && window.maplibregl) {
+    if (!dots[pid]) { const el = document.createElement('div'); el.className = 'pdot'; el.innerHTML = `<i></i><span>${ESC(o.name)}</span>`; el.onclick = ev => { ev.stopPropagation(); watch(pid); }; dots[pid] = new maplibregl.Marker({element: el}).setLngLat([o.ln, o.la]).addTo(mapG); }
+    dots[pid].setLngLat([o.ln, o.la]);
+  }
+  if (G0.watch === pid) follow(o);
+  if (fresh) render();
+}
+function follow(o) {
+  if (!!o.g !== useG()) { toast(`${o.name} is on ${o.g ? 'Google Street View' : 'Mapillary photos'}, which this screen isn't using. You can still see them on the map.`); return stopWatch(); }
+  setMode('street');
+  if (o.g) { const p = gPano(); if (!curImg || curImg.id !== o.id) { p.setPano(o.id); p.setVisible(true); } p.setPov({heading: o.h, pitch: o.p}); p.setZoom(o.z || 1); }
+  else if (initViewer() && (!curImg || String(curImg.id) !== o.id)) viewer.moveTo(o.id).catch(() => {});
+}
+function watch(pid) {
+  if (!G0 || !G0.party || !DONE.includes(G0.state)) return;
+  const o = G0.others && G0.others[pid]; if (!o) return;
+  G0.watch = pid; $('#watchTxt').textContent = `Watching ${o.name}`; $('#watchBar').hidden = false;
+  follow(o); render();
+}
+function stopWatch() { if (G0) G0.watch = ''; $('#watchBar').hidden = true; if (G0 && G0.party && DONE.includes(G0.state)) render(); }
+$('#bWatchStop').onclick = stopWatch;
+const watchList = () => {
+  const hs = NET.lobby.filter(p => !p.gone && p.id !== G0.me && (p.st === 'hunt' || p.st === 'check') && G0.others && G0.others[p.id]);
+  return hs.length ? `<div class="wl"><span>Watch:</span>${hs.map(p => `<button class="chip${G0.watch === p.id ? ' on' : ''}" data-watch="${ESC(p.id)}" aria-pressed="${G0.watch === p.id}">${ESC(p.name)}</button>`).join('')}</div>` : '';
+};
+
 /* both: sending finds, giving up, leaving */
 function submitFind(unv) {
   if (!G0 || !G0.party || !G0.snap) return;
   G0.req = (G0.req || 0) + 1; G0.state = 'check'; G0.errUnv = false; render();
-  const m = {t: 'find', i: G0.i, req: G0.req, shot: G0.snap, th: G0.th || '', spot: G0.spot, hint: !!G0.cur.hint, unv: !!unv};
+  const m = {t: 'find', i: G0.i, req: G0.req, shot: G0.snap, th: G0.th || '', mid: G0.mid || '', spot: G0.spot, hint: !!G0.cur.hint, unv: !!unv};
   if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostJudge(P, m); }
   else if (NET.conn && NET.conn.open) { try { NET.conn.send(m); } catch (e) { return oops("Couldn't send your photo. Try again.", false); } }
   else return oops('Not connected to the party right now. Try again in a moment.', false);
@@ -1608,7 +1794,7 @@ function leaveParty() {
 function closeNet(delay = 0) {
   const p = NET.peer, cs = [NET.conn, ...[...NET.players.values()].map(P => P.conn)].filter(Boolean);
   Object.assign(NET, {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0});
-  document.body.classList.remove('party', 'is-host'); renderBoard(); hideFeed();
+  document.body.classList.remove('party', 'is-host'); renderBoard(); hideFeed(); clearDots(); $('#watchBar').hidden = true;
   const go = () => { for (const c of cs) try { c.close(); } catch (e) {} try { if (p && !p.destroyed) p.destroy(); } catch (e) {} };
   if (delay) setTimeout(go, delay); else go();
 }
