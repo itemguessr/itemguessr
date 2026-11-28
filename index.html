@@ -712,7 +712,7 @@ async function snapStreet() {
 }
 
 /* ---------- AI referee (Gemini or Claude, called straight from this page) ---------- */
-const DEF = {gemini: 'gemini-flash-latest', claude: 'claude-haiku-5-5'};
+const DEF = {gemini: 'gemini-flash-lite-latest', claude: 'claude-haiku-5-5'};   // Flash-Lite answers fast: a yes/no photo check doesn't need long thinking
 const HELP = {
   gemini: 'Free: open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, sign in with Google and create an API key. No card needed; free keys have daily limits.',
   claude: 'Use a Claude API key from <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>. It is pay-as-you-go; a check with Claude Haiku costs well under a cent.'
@@ -746,7 +746,7 @@ async function gemini(key, m, parts, signal) {
     return t;
   };
   try { return await go(m); }
-  catch (e) { if ((e.status === 404 || e.status === 429) && m === DEF.gemini) return go('gemini-flash-lite-latest'); throw e; }
+  catch (e) { if ((e.status === 404 || e.status === 429) && m === DEF.gemini) return go('gemini-flash-latest'); throw e; }
 }
 async function claude(key, m, content, signal) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', signal, headers: {'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'}, body: JSON.stringify({model: m, max_tokens: 1024, messages: [{role: 'user', content}]})});
@@ -833,15 +833,17 @@ async function onFound() {
   if (S.ai.honor) return accept(false, '');
   if (!shot) return oops(why || "Couldn't grab the photo from Mapillary. Try again, or log it unverified.", false);
   render();
+  const lim = setTimeout(() => ctrl.abort(), 45000);
   try {
     const v = await referee(G0.cur.o, G0.snap, ctrl.signal);
     if (!G0 || G0.abort !== ctrl || G0.state !== 'check') return;
     if (v.ok) accept(true, v.seen);
     else { G0.cur.rej++; G0.seen = v.seen; G0.state = 'reject'; render(); }
   } catch (e) {
-    if (ctrl.signal.aborted || !G0 || G0.abort !== ctrl || G0.state !== 'check') return;
+    if (!G0 || G0.abort !== ctrl || G0.state !== 'check') return;
+    if (ctrl.signal.aborted) return oops('The AI took too long to answer. Try again.', false);
     oops(netMsg(e), !!e.key);
-  }
+  } finally { clearTimeout(lim); }
 }
 function oops(msg, key) { G0.err = msg; G0.errKey = key; G0.state = 'error'; render(); }
 function saveFind(o, f, v, th) {
@@ -1116,11 +1118,16 @@ $('#bTest').onclick = async () => {
   const key = $('#aiKey').value.trim(), m = modelFor(aiP, $('#aiModel').value), out = $('#aiTest');
   if (!key) { out.textContent = 'Paste a key first.'; out.className = 'st-bad'; return; }
   out.textContent = 'Testing…'; out.className = 'mute';
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 30000), b = $('#bTest'); b.disabled = true;
+  const tick = setInterval(() => { out.textContent = `Testing… ${Math.round((Date.now() - t0) / 1000)}s`; }, 1000), t0 = Date.now();
   try {
-    if (aiP === 'claude') await claude(key, m, [{type: 'text', text: 'Reply with the word OK.'}]);
-    else await gemini(key, m, [{text: 'Reply with the word OK.'}]);
+    if (aiP === 'claude') await claude(key, m, [{type: 'text', text: 'Reply with the word OK.'}], c.signal);
+    else await gemini(key, m, [{text: 'Reply with the word OK.'}], c.signal);
     out.textContent = 'Key works. The AI replied.'; out.className = 'st-ok';
-  } catch (e) { out.textContent = netMsg(e); out.className = 'st-bad'; }
+  } catch (e) {
+    out.textContent = c.signal.aborted ? `No answer from ${aiP === 'claude' ? 'Claude' : 'Gemini'} after 30 seconds. ${aiP === 'claude' ? 'Check it is a Claude API key (starts with sk-ant-).' : 'Check it is a Gemini key from aistudio.google.com (not your Maps key), and leave the Model box empty.'}` : netMsg(e);
+    out.className = 'st-bad';
+  } finally { clearTimeout(t); clearInterval(tick); b.disabled = false; }
 };
 $('#bSetSave').onclick = () => {
   keepDraft(); draft.p = aiP; draft.honor = $('#aiHonor').checked; S.ai = draft;
