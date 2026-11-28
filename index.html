@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  Street Spotter (itemguessr.github.io/itemguessr)
+  Copyright (c) 2026 ItemGuessr. All rights reserved.
+  This code, its design and its content may not be copied, modified, re-hosted or redistributed without written permission.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -238,11 +243,56 @@ body.party.ingame .board{display:flex}
 .pdot{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .pdot i{width:14px;height:14px;border-radius:50%;background:#3b82f6;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pdot span{margin-top:2px;padding:1px 6px;border-radius:6px;background:rgba(20,23,26,.85);color:#fff;font:600 12px/1.3 Barlow,sans-serif;white-space:nowrap}
+.ghost{display:flex;align-items:flex-start;pointer-events:none}
+.ghost svg{width:22px;height:22px;fill:#f97316;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.ghost span{margin:16px 0 0 -4px;padding:1px 6px;border-radius:6px;background:#f97316;color:#fff;font:600 12px/1.3 Barlow,sans-serif;white-space:nowrap}
+.chatFab{position:fixed;left:max(10px,env(safe-area-inset-left));top:58%;z-index:1100;display:none;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#14171a;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+body.party .chatFab{display:grid}
+body.chatting .chatFab{display:none}
+.chatFab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chatFab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font:700 12px/20px Barlow,sans-serif;text-align:center}
+.chatFab b[hidden]{display:none}
+.chat{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:1101;display:flex;flex-direction:column;width:min(340px,calc(100% - 20px));height:min(400px,55vh);border-radius:16px;background:#14171a;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden}
+.chat[hidden]{display:none}
+.chat header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 14px;border-bottom:1px solid #2a3037}
+.chat header button{width:36px;height:36px;border:0;border-radius:50%;background:#2a3037;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.chat ul{flex:1;margin:0;padding:10px 12px;list-style:none;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.chat li{max-width:85%;align-self:flex-start;padding:6px 10px;border-radius:12px 12px 12px 4px;background:#2a3037;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.chat li b{display:block;font-size:12px;color:#fdba74}
+.chat li.mine{align-self:flex-end;border-radius:12px 12px 4px 12px;background:#1d4ed8}
+.chat li.mine b{display:none}
+.chat li.mute{align-self:center;background:none;color:#9aa4ad;font-size:13px}
+.chat form{display:flex;gap:6px;padding:8px;border-top:1px solid #2a3037}
+.chat input{flex:1;min-width:0;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:#2a3037;color:#fff;font:inherit;font-size:16px}
+.chat form .b{min-height:40px}
+.chatPeek{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + 54px);top:58%;z-index:1100;max-width:min(260px,calc(100% - 80px));padding:7px 12px;border-radius:12px;background:#14171a;color:#fff;font-size:14px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;overflow-wrap:anywhere;animation:peek 4s ease-out forwards}
+.chatPeek[hidden]{display:none}
+.chatPeek b{color:#fdba74}
+@keyframes peek{0%{opacity:0;transform:translateX(-6px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
 .cdn{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;font:400 clamp(90px,26vw,200px)/1 'Saira Stencil One',Impact,sans-serif;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
 .cdn.on{animation:cdpop .9s ease-out forwards}.cdn.go{color:var(--acc)}.cdn.warn{color:#ff4d4d}
 @keyframes cdpop{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.92)}}
 @media (prefers-reduced-motion:reduce){.cdn.on{animation:none;opacity:1}}
 #bSound .sx{display:none}#bSound[aria-pressed=false] .sx{display:inline}#bSound[aria-pressed=false] .sw{display:none}
+.dvref{flex:none;width:150px;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in}
+.dvref img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+@media(max-width:520px){.dvref{width:116px}}
+.vref{display:flex;gap:12px;align-items:center;margin:8px 0 4px}.vref img{width:46%;max-width:260px;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:#000}
+.vref p{margin:0}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.vgrid button{position:relative;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
+.vgrid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.vgrid button.on{border-color:var(--acc)}
+.vgrid b{position:absolute;left:6px;top:6px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font:400 18px/1 'Saira Stencil One',Impact,sans-serif}
+.vgrid button.big{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:15px}
+.rv{list-style:none;margin:12px 0 0;padding:0}
+.rv li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rv li button{padding:0;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in;background:#000}
+.rv img{display:block;width:96px;height:60px;object-fit:cover}
+.rv small{display:block;color:var(--mute)}.rv .you{color:var(--acc)}
+.rv b.pts{font:400 24px/1 'Saira Stencil One',Impact,sans-serif}
+.congrats{position:absolute;left:50%;top:40%;z-index:8;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 26px;border-radius:18px;background:#14171a;color:#fff;transform:translate(-50%,-50%);box-shadow:0 10px 40px rgba(0,0,0,.45);text-align:center;animation:cdpop 4s ease-out forwards}
+.congrats[hidden]{display:none}.congrats b{font:400 34px/1.1 'Saira Stencil One',Impact,sans-serif;color:var(--acc)}
 #jCode{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
 .stand{list-style:none;margin:14px 0 0;padding:0;counter-reset:r}
 .stand li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-weight:600}
@@ -287,12 +337,20 @@ body.party.ingame .board{display:flex}
   <button class="pill" id="bMenu" hidden>← Menu</button>
   <div class="board" id="board" aria-label="Party scores"></div>
   <div class="cdn" id="cd" aria-live="assertive"></div>
+  <div class="congrats" id="congrats" role="status" hidden><b>🎯 Spot on!</b><span>You found the exact place.</span></div>
   <div class="watch" id="watchBar" role="status" hidden><span id="watchTxt"></span><button id="bWatchStop">Stop</button></div>
   <div class="feed" id="feed" role="status" aria-live="polite"><span id="feedImg"></span><span id="feedTxt"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 
 <footer class="dock" id="dock"></footer>
+<button class="chatFab" id="bChat" aria-label="Party chat" title="Chat"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/></svg><b id="chatN" hidden></b></button>
+<div class="chatPeek" id="chatPeek" hidden></div>
+<aside class="chat" id="chat" aria-label="Party chat" hidden>
+  <header><b>Party chat</b><button id="bChatX" aria-label="Close chat">×</button></header>
+  <ul id="chatLog" aria-live="polite"></ul>
+  <form id="chatF"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Say something…" enterkeyhint="send" aria-label="Chat message"><button class="b go" type="submit">Send</button></form>
+</aside>
 
 <section class="ov" id="ovStart" aria-labelledby="stTitle">
   <div class="card">
@@ -314,6 +372,7 @@ body.party.ingame .board{display:flex}
     <div class="cta pty"><button class="b big" id="bHost">Host a party</button><button class="b big" id="bJoinStart">Join a party</button></div>
     <p class="fine">Street photos: Mapillary (crowd-sourced, so coverage varies by place). Map: OpenFreeMap, © OpenStreetMap contributors.</p>
     <p class="fine" id="stBest"></p>
+    <p class="fine">© 2026 ItemGuessr. All rights reserved.</p>
   </div>
 </section>
 
@@ -364,12 +423,34 @@ body.party.ingame .board{display:flex}
     <h2 class="sh">Players <span class="mute" id="lbCount"></span></h2>
     <ul class="plist" id="lbList"></ul>
     <div id="lbHost">
+      <div class="row"><span class="lbl">Game</span><div class="seg" id="segPM"><button data-m="hunt">Scavenger hunt</button><button data-m="dv">Déjà View</button></div></div>
+      <p class="help" id="lbModeHelp"></p>
       <div class="row"><span class="lbl">Rounds</span><div class="seg" id="segPR"><button data-r="3">3</button><button data-r="5">5</button><button data-r="10">10</button></div></div>
-      <div class="row"><span class="lbl">Time per round</span><div class="seg" id="segPT"><button data-s="180">3 min</button><button data-s="300">5 min</button><button data-s="480">8 min</button></div></div>
+      <div class="row" id="lbVote"><span class="lbl">Voting time</span><div class="seg" id="segPV"><button data-v="45">45 s</button><button data-v="60">1 min</button><button data-v="90">90 s</button></div></div>
+      <div class="row"><span class="lbl" id="lbTimeLbl">Time per round</span><div class="seg" id="segPT"><button data-s="180">3 min</button><button data-s="300">5 min</button><button data-s="480">8 min</button></div></div>
     </div>
     <p class="mute" id="lbWait" role="status"></p>
     <div class="cta"><button class="b go big" id="bLbStart" data-focus>Start the hunt</button><button class="b big" id="bLbLeave">Leave</button></div>
     <p class="fine" id="lbFine"></p>
+  </div>
+</section>
+
+<section class="ov" id="ovVote" aria-labelledby="vTitle" hidden>
+  <div class="card">
+    <div class="ghead"><h1 id="vTitle">Rank the lookalikes</h1><span class="time" id="voteLeft"></span></div>
+    <div class="vref"><img id="vRef" alt="The picture to match"><p class="help">Tap the photos in order: <b>best match first</b>. Tap a numbered photo to take it back.</p></div>
+    <div class="vgrid" id="vGrid"></div>
+    <div class="cta"><button class="b big" id="bVClear">Clear</button><button class="b go big" id="bVLock" disabled>Lock in my vote</button></div>
+  </div>
+</section>
+
+<section class="ov" id="ovReveal" aria-labelledby="rvTitle" hidden>
+  <div class="card">
+    <div class="ghead"><h1 id="rvTitle">Round results</h1><button class="x" id="bRvClose" aria-label="Close">×</button></div>
+    <div class="vref"><img id="rvRef" alt="The original picture"><p id="rvWhere"></p></div>
+    <ol class="rv" id="rvList"></ol>
+    <p class="why" id="rvNext"></p>
+    <div class="cta"><button class="b go big" id="bDvNext" hidden>Next round now</button></div>
   </div>
 </section>
 
@@ -426,7 +507,7 @@ const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const okImg = (s, max = 3e6) => typeof s === 'string' && s.length < max && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
 const okId = s => /^\d{1,24}$/.test(String(s)) ? String(s) : '';
-const okPano = s => /^[A-Za-z0-9_-]{10,120}$/.test(String(s)) ? String(s) : '';
+const okPano = s => /^[A-Za-z0-9_.-]{10,120}$/.test(String(s)) ? String(s) : '';
 const okSpot = f => f && (f.g ? okPano(f.iid) : okId(f.iid));
 
 /* ---------- saved progress (this browser only) ---------- */
@@ -438,7 +519,7 @@ try {
 } catch (e) {}
 S.found = S.found || {}; S.recent = Array.isArray(S.recent) ? S.recent : []; S.ai.k = S.ai.k || {}; S.ai.m = S.ai.m || {};
 S.name = typeof S.name === 'string' ? S.name.slice(0, 16) : '';
-S.party = S.party && [3, 5, 10].includes(+S.party.rounds) && [180, 300, 480].includes(+S.party.secs) ? {rounds: +S.party.rounds, secs: +S.party.secs} : {rounds: 5, secs: 300};
+S.party = S.party && [3, 5, 8, 10].includes(+S.party.rounds) && [120, 180, 300, 480].includes(+S.party.secs) ? {rounds: +S.party.rounds, secs: +S.party.secs, mode: S.party.mode === 'dv' ? 'dv' : 'hunt', vsecs: [45, 60, 90].includes(+S.party.vsecs) ? +S.party.vsecs : 60} : {rounds: 5, secs: 300, mode: 'hunt', vsecs: 60};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Your browser is out of space for saved finds.'); } };
 /* live party connection (see "party mode" further down). A guest borrows the host's Mapillary token, in memory only. */
 const NET = {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', cfg: {rounds: 5, secs: 300, honor: false}, players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0};
@@ -473,6 +554,7 @@ const SND = {
   timeup: () => tone([[523, 0, .18], [392, .17, .18], [262, .34, .45]], 'square', .07),
   found: () => tone([[523, 0, .12], [659, .09, .12], [784, .18, .12], [1047, .27, .4]], 'triangle', .2),
   nope: () => tone([[220, 0, .16], [165, .15, .3]], 'sawtooth', .07),
+  chat: () => tone([[1046, 0, .07], [1397, .06, .12]], 'sine', .12),
   ding: () => tone([[784, 0, .14], [1175, .11, .35]], 'sine', .2),
   roundEnd: () => tone([[392, 0, .6], [494, .02, .6], [587, .04, .6]], 'triangle', .09),
   fanfare: () => tone([[523, 0, .14], [523, .15, .14], [523, .3, .14], [698, .46, .6], [880, .46, .6]], 'triangle', .15)
@@ -805,11 +887,12 @@ function thumbOf(cv) {
   t.getContext('2d').drawImage(cv, (cv.width - s) / 2, (cv.height - s) / 2, s, s, 0, 0, 160, 160);
   return t.toDataURL('image/jpeg', .72);
 }
-async function snapStreet() {
-  if (curImg && curImg.g) return snapGoogle();
+async function snapStreet(full) {
+  if (curImg && curImg.g) return snapGoogle(full);
   const img = curImg, box = $('#pano').getBoundingClientRect(), sc = $('#scope').getBoundingClientRect();
-  const cx = sc.left - box.left + sc.width / 2, cy = sc.top - box.top + sc.height / 2, h = sc.width * .75;
-  const [c, a, b] = await Promise.all([[cx, cy], [cx - h, cy - h], [cx + h, cy + h]].map(p => viewer.unprojectToBasic(p).catch(() => null)));
+  const cx = full ? box.width / 2 : sc.left - box.left + sc.width / 2, cy = full ? box.height / 2 : sc.top - box.top + sc.height / 2;
+  const hx = full ? box.width * .48 : sc.width * .75, hy = full ? box.height * .48 : sc.width * .75;
+  const [c, a, b] = await Promise.all([[cx, cy], [cx - hx, cy - hy], [cx + hx, cy + hy]].map(p => viewer.unprojectToBasic(p).catch(() => null)));
   if (!c) throw Object.assign(new Error('Point the scope at the photo itself, not the empty edge.'), {user: true});
   const meta = await mlyGet(String(img.id), {fields: 'thumb_2048_url,thumb_original_url,is_pano'});
   const pano = !!meta.is_pano;
@@ -1002,6 +1085,7 @@ const tcard = (o, c) => `<div class="tcard">${spr(o)}<div><div class="tl"><span 
 const hintBtn = c => `<button class="b" id="bHint" aria-expanded="${!!c.showHint}">${c.hint ? (c.showHint ? 'Hide hint' : 'Show hint') : 'Hint −50%'}</button>`;
 const reject = () => `<div class="res">${photo('<span class="stamp no">Nope</span>')}<div class="msg"><h2>Not quite</h2><p>AI sees: “${ESC(G0.seen || 'something else')}”. This one is now worth ${potential()} pts.</p></div></div><div class="acts"><button class="b go" id="bKeep">Keep looking</button></div>`;
 function render() {
+  if (G0 && G0.mode === 'dv') return renderDv();
   if (!G0 || !G0.cur) return;
   if (G0.party) return renderParty();
   const c = G0.cur, o = c.o, st = G0.state, last = G0.i + 1 >= G0.rounds, nextLbl = last ? 'See results' : 'Next target';
@@ -1066,6 +1150,8 @@ function partyClock() {
     if (left <= 0 && !G0.timeUp && G0.endAt) { G0.timeUp = true; SND.timeup(); }
   }
   const nx = $('#nextIn'); if (nx) nx.textContent = Math.ceil(Math.max(0, G0.nextAt - Date.now()) / 1000);
+  const vl = $('#voteLeft'); if (vl) vl.textContent = fmt(left + 999);
+  const rn = $('#revNext'); if (rn) rn.textContent = Math.ceil(Math.max(0, G0.nextAt - Date.now()) / 1000);
 }
 $('#dock').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !G0) return;
@@ -1118,12 +1204,12 @@ function showResults() {
   const L = G0.log, got = L.filter(x => x.status === 'found'), ver = got.filter(x => x.v).length, party = !!G0.party;
   ['#rStand', '#rLogH', '#rWait', '#bRejoin', '#bRLeave', '#rGalH', '#rGal'].forEach(hide); $('#bAgain').hidden = false;
   if (party) {
-    const st = standings(), k = st.findIndex(p => p.id === G0.me), mine = st[k];
+    const st = standings(), k0 = st.findIndex(p => p.id === G0.me), mine = st[k0], k = mine ? st.filter(p => p.score > mine.score).length : k0, dvm = G0.mode === 'dv';
     const host = NET.role === 'host' && NET.code === G0.code, guest = NET.role === 'guest' && NET.code === G0.code;
     $('#rTitle').textContent = G0.early ? 'Party ended' : 'Party results';
     $('#rScore').textContent = (mine ? mine.score : G0.score || 0).toLocaleString();
-    $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
-    $('#rStand').innerHTML = st.map(p => `<li${p.id === G0.me ? ' class="you"' : ''}><span>${ESC(p.name)}${p.id === G0.me ? ' (you)' : ''}</span><small>${p.finds} found</small><b>${p.score.toLocaleString()}</b></li>`).join('');
+    $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', dvm ? `${mine ? mine.finds : 0} first-place votes` : `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
+    $('#rStand').innerHTML = st.map(p => `<li${p.id === G0.me ? ' class="you"' : ''}><span>${ESC(p.name)}${p.id === G0.me ? ' (you)' : ''}</span><small>${dvm ? `${p.finds} ★` : `${p.finds} found`}</small><b>${p.score.toLocaleString()}</b></li>`).join('');
     $('#rStand').hidden = !st.length; $('#rLogH').hidden = !L.length;
     const gal = G0.gallery || [];
     $('#rGal').innerHTML = gal.map((g, k) => `<button data-gp="${k}" aria-label="See ${ESC(g.name)}'s photo"><img src="${g.pic}" alt=""><span><b>${ESC(g.name)}${g.id === G0.me ? ' (you)' : ''}</b><small>Round ${g.i + 1} · ${ESC(g.o.n)} · +${g.pts.toLocaleString()}</small></span></button>`).join('');
@@ -1190,7 +1276,8 @@ $('#rGal').onclick = e => { const b = e.target.closest('button[data-gp]'); if (b
 function openPic(k) {
   const g = G0 && (G0.gallery || [])[k]; if (!g) return;
   $('#picImg').src = g.pic;
-  $('#picCap').innerHTML = `<b>${ESC(g.name)}${g.id === G0.me ? ' (you)' : ''}</b> found ${ESC(g.o.n)} in round ${g.i + 1}<small>+${g.pts.toLocaleString()} pts${g.v ? ' · ✓ checked by AI' : ' · unverified'}</small>`;
+  $('#picCap').innerHTML = g.dv ? `<b>${ESC(g.name)}${g.id === G0.me ? ' (you)' : ''}</b>'s lookalike of ${ESC(g.o.n)}, round ${g.i + 1}<small>${g.pts} voting points${g.exact ? ' · 🎯 the exact spot' : ''}</small>`
+    : `<b>${ESC(g.name)}${g.id === G0.me ? ' (you)' : ''}</b> found ${ESC(g.o.n)} in round ${g.i + 1}<small>+${g.pts.toLocaleString()} pts${g.v ? ' · ✓ checked by AI' : ' · unverified'}</small>`;
   show('#ovPic');
 }
 $('#bPicClose').onclick = () => hide('#ovPic');
@@ -1306,9 +1393,10 @@ function gPano() {
 }
 async function nearestPano(lat, lng, far = 300) {
   if (!GS.svc) GS.svc = new google.maps.StreetViewService();
-  for (const radius of [50, far]) {
+  const SRC = google.maps.StreetViewSource, srcs = SRC.GOOGLE ? [SRC.GOOGLE, SRC.OUTDOOR] : [SRC.OUTDOOR];   // Google's own outdoor imagery first, then user photospheres (some wild places only have those)
+  for (const radius of [50, far]) for (const src of srcs) {
     try {
-      const r = await GS.svc.getPanorama({location: {lat, lng}, radius, preference: google.maps.StreetViewPreference.NEAREST, sources: [google.maps.StreetViewSource.OUTDOOR]});
+      const r = await GS.svc.getPanorama({location: {lat, lng}, radius, preference: google.maps.StreetViewPreference.NEAREST, sources: [src]});
       const id = r && r.data && r.data.location && okPano(r.data.location.pano); if (id) return id;
     } catch (e) { if (!/ZERO_RESULTS/.test(String(e && (e.code || e.message)))) throw e; }
   }
@@ -1325,12 +1413,12 @@ function openSpot(f) {
   toast("Google Street View isn't available right now.");
 }
 /* the AI's photo: the scope area, re-shot by the Street View Static API at the same heading and pitch */
-async function snapGoogle() {
+async function snapGoogle(full) {
   const p = GS.pano, pov = p.getPov(), z = p.getZoom() || 1;
   const box = $('#pano').getBoundingClientRect(), sc = $('#scope').getBoundingClientRect();
-  const fov = Math.round(Math.max(10, Math.min(120, 180 / 2 ** z * (sc.width * 1.5) / Math.max(1, box.width))));
+  const fov = Math.round(Math.max(10, Math.min(120, 180 / 2 ** z * (full ? 1 : (sc.width * 1.5) / Math.max(1, box.width)))));
   const u = new URL('https://maps.googleapis.com/maps/api/streetview');
-  Object.entries({size: '640x640', pano: curImg.id, heading: ((pov.heading % 360) + 360) % 360, pitch: Math.max(-89, Math.min(89, pov.pitch || 0)), fov, return_error_code: 'true', key: GOOGLE_KEY}).forEach(([k, v]) => u.searchParams.set(k, v));
+  Object.entries({size: full ? '640x400' : '640x640', pano: curImg.id, heading: ((pov.heading % 360) + 360) % 360, pitch: Math.max(-89, Math.min(89, pov.pitch || 0)), fov, return_error_code: 'true', key: GOOGLE_KEY}).forEach(([k, v]) => u.searchParams.set(k, v));
   const r = await fetch(u);
   if (!r.ok) {
     const t = await r.text().catch(() => '');
@@ -1360,9 +1448,9 @@ async function openImage(id) {
 }
 function onImage() {
   stage.classList.add('has-img'); $('#empty').hidden = true;
-  if (/^Looking for street photos|^Flying to/.test($('#toast').textContent)) $('#toast').classList.remove('on');
+  if (/^Looking for (street photos|Street View)|^Flying to/.test($('#toast').textContent)) $('#toast').classList.remove('on');
   updateMe();
-  if (G0 && G0.state === 'hunt') render();
+  if (G0 && (G0.state === 'hunt' || G0.state === 'search' || G0.state === 'submitted')) render();
 }
 function updateMe() {
   if (!curImg) return;
@@ -1381,6 +1469,7 @@ function setMode(m) {
   stage.dataset.mode = m;
   const b = $('#bMode'); b.innerHTML = m === 'map' ? ICON_STREET : ICON_MAP; b.setAttribute('aria-label', m === 'map' ? 'Back to the street photo' : 'Open the map');
   requestAnimationFrame(() => { if (mapG) mapG.resize(); if (viewer) viewer.resize(); });
+  setTimeout(() => sendPos(), 0);
 }
 $('#bMode').onclick = () => {
   if (stage.dataset.mode === 'street') return setMode('map');
@@ -1402,6 +1491,7 @@ function addCoverage() {
 }
 async function onMapClick(e) {
   if (stage.dataset.mode !== 'map') { if (wide()) setMode('map'); return; }
+  if (G0 && G0.watch) stopWatch();
   if (GS.state === 'loading') await GS.wait;
   if (!streetOK()) return openSetup('mly', 'Add your free Mapillary token so the game can load street photos.');
   if (mapG.getZoom() < 12) { mapG.flyTo({center: e.lngLat, zoom: Math.min(mapG.getZoom() + 4, 15)}); toast(`Zoom in, then ${TAP()} to step into it.`); return; }
@@ -1434,6 +1524,10 @@ if (window.maplibregl) {
   if (mapG.touchZoomRotate) mapG.touchZoomRotate.disableRotation();
   mapG.on('load', () => { mapReady = true; addCoverage(); });
   mapG.on('click', onMapClick);
+  mapG.on('move', () => { if (stage.dataset.mode === 'map') sendPos(); });
+  mapG.on('mousemove', e => { hoverLL = e.lngLat; if (stage.dataset.mode === 'map') sendPos(); });
+  mapG.on('mouseout', () => { hoverLL = null; sendPos(); });
+  mapG.on('dragstart', e => { if (e && e.originalEvent && G0 && G0.watch) { stopWatch(); toast('Stopped watching. Exploring on your own.'); } });
   $('#zIn').onclick = () => mapG.zoomIn(); $('#zOut').onclick = () => mapG.zoomOut();
   $('#zWorld').onclick = () => mapG.flyTo({center: [40, 20], zoom: 1.3});
 } else {
@@ -1491,6 +1585,7 @@ $('#qres').onclick = e => {
 };
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (!$('#chat').hidden) { chatOpen(false); return; }
   for (const s of ['#ovPic', '#ovSetup', '#ovGuide']) if (!$(s).hidden) { hide(s); return; }
   if (!$('#ovJoin').hidden) { $('#bJClose').click(); return; }
   $('#searchPanel').hidden = true;
@@ -1563,6 +1658,9 @@ function hostOnMsg(c, d) {
   if (d.t === 'find') hostJudge(P, d);
   else if (d.t === 'giveup') hostGiveUp(P, d);
   else if (d.t === 'pos') hostPos(P, d);
+  else if (d.t === 'chat') hostChat(P, d);
+  else if (d.t === 'dv_sub') dvSub(P, d);
+  else if (d.t === 'dv_ballot') dvBallot(P, d);
   else if (d.t === 'bye') hostLost(c);
 }
 function hostHello(c, d) {
@@ -1576,10 +1674,13 @@ function hostHello(c, d) {
     NET.players.set(P.id, P);
   }
   Object.assign(P, {conn: c, gone: false, seen: performance.now()});
-  const H = NET.H, live = H.state === 'round' || H.state === 'between';
+  const H = NET.H, live = H.mode !== 'dv' && (H.state === 'round' || H.state === 'between');
   if (live && !P.st) P.st = H.state === 'round' ? 'hunt' : 'late';
+  if (H.mode === 'dv' && !P.st && H.state !== 'lobby' && H.state !== 'over') P.st = H.state === 'round' && !H.tb ? 'hunt' : 'spec';
   tell(P, {t: 'welcome', you: P.id, name: P.name, host: NET.name, mly: mlyToken()});
+  if (NET.chat && NET.chat.length) tell(P, {t: 'chatlog', m: NET.chat.slice(-40)});
   hostLobby();
+  if (H.mode === 'dv' && H.state === 'round') tell(P, dvRoundMsg(P));
   if (live) tell(P, roundMsg(P));
   if (H.state === 'between' && H.endMsg) tell(P, {...H.endMsg, next: Math.max(0, H.nextAt - Date.now())});
   toast(`${P.name} joined the party.`);
@@ -1590,12 +1691,14 @@ function tell(P, m) {
 }
 const tellAll = (m, except) => { for (const P of NET.players.values()) if (P.id !== except) tell(P, m); };
 const board = () => [...NET.players.values()].map(p => ({id: p.id, name: p.name, score: p.score, finds: p.finds, st: p.busy ? 'check' : p.st, gone: !!p.gone, host: p.id === 'h'}));
-function hostLobby() { if (NET.role === 'host' && NET.H) tellAll({t: 'lobby', players: board(), cfg: {rounds: NET.cfg.rounds, secs: NET.cfg.secs, honor: !!S.ai.honor}, phase: NET.H.state}); }
+function hostLobby() { if (NET.role === 'host' && NET.H) tellAll({t: 'lobby', players: board(), cfg: {rounds: NET.cfg.rounds, secs: NET.cfg.secs, honor: !!S.ai.honor, mode: NET.cfg.mode, vsecs: NET.cfg.vsecs}, phase: NET.H.state}); }
 const roundMsg = P => ({t: 'round', i: NET.H.i, rounds: NET.H.plan.length, oid: NET.H.oid, left: Math.max(0, NET.H.endAt - Date.now()), go: Math.max(0, NET.H.start - Date.now()), secs: NET.cfg.secs, st: P.st, rej: P.rej});
 function hostStart() {
   const H = NET.H;
   if (NET.role !== 'host' || !H || !(H.state === 'lobby' || H.state === 'over')) return;
+  if (NET.cfg.mode === 'dv') return dvStart();
   if (!aiReady()) return openSetup('ai', "Set up the AI referee (or tick the honor system) first. It checks everyone's finds.");
+  H.mode = 'hunt';
   H.plan = PLAN[NET.cfg.rounds].map(v => v === 9 ? (Math.random() < .35 ? 3 : 2) : v);
   H.used = new Set(); H.i = 0;
   for (const [id, P] of NET.players) if (P.gone) NET.players.delete(id); else Object.assign(P, {score: 0, finds: 0});
@@ -1668,14 +1771,14 @@ function hostNext() {
   H.i++; hostRound();
 }
 function hostOver(early) {
-  const H = NET.H; if (NET.role !== 'host' || !H || !(H.state === 'round' || H.state === 'between')) return;
+  const H = NET.H; if (NET.role !== 'host' || !H || !['round', 'vote', 'between'].includes(H.state)) return;
   for (const P of NET.players.values()) P.busy = false;
   H.state = 'over';
-  tellAll({t: 'over', board: board(), early: !!early, rounds: H.plan.length});
+  tellAll({t: 'over', board: board(), early: !!early, rounds: H.plan.length, mode: H.mode || 'hunt'});
   hostLobby();
 }
 function hostToLobby() {
-  const H = NET.H; if (NET.role !== 'host' || !H || H.state === 'round' || H.state === 'between') return;
+  const H = NET.H; if (NET.role !== 'host' || !H || ['round', 'vote', 'between'].includes(H.state) || H.loading) return;
   H.state = 'lobby';
   for (const [id, P] of NET.players) if (P.gone) NET.players.delete(id); else Object.assign(P, {st: '', rp: 0});
   hostLobby();
@@ -1698,6 +1801,7 @@ function hostTick() {
     const p = NET.peer;   // lost the party server: keep friends who are here, and try to get the code back for new ones
     if (p && p.disconnected && !p.destroyed && pn - NET.rc > 5000) { NET.rc = pn; try { p.reconnect(); } catch (e) {} }
   }
+  if (H.mode === 'dv') return dvTick(now, ps);
   if (H.state === 'round') {
     const busy = ps.some(p => p.busy), done = !busy && ps.every(p => p.gone || p.st !== 'hunt');
     H.doneAt = done ? H.doneAt || now + 2500 : 0;
@@ -1736,6 +1840,12 @@ function onHostMsg(d) {
     case 'over': onOver(d); break;
     case 'bye': onBye(d); break;
     case 'pos': onPos(d); break;
+    case 'chat': onChat(d); break;
+    case 'chatlog': onChatLog(d); break;
+    case 'dv_round': onDvRound(d); break;
+    case 'dv_ok': onDvOk(d); break;
+    case 'dv_vote': onDvVote(d); break;
+    case 'dv_reveal': onDvReveal(d); break;
   }
 }
 function onWelcome(d) {
@@ -1751,13 +1861,14 @@ function onLobby(d) {
   const before = NET.lobby.filter(p => !p.gone).length;
   NET.lobby = (Array.isArray(d.players) ? d.players : []).slice(0, 40).map(cleanP);
   const c = d.cfg && typeof d.cfg === 'object' ? d.cfg : {};
-  NET.cfg = {rounds: [3, 5, 10].includes(+c.rounds) ? +c.rounds : 5, secs: [180, 300, 480].includes(+c.secs) ? +c.secs : 300, honor: !!c.honor};
-  NET.phase = ['lobby', 'round', 'between', 'over'].includes(d.phase) ? d.phase : 'lobby';
+  NET.cfg = {rounds: [3, 5, 8, 10].includes(+c.rounds) ? +c.rounds : 5, secs: [120, 180, 300, 480].includes(+c.secs) ? +c.secs : 300, honor: !!c.honor, mode: c.mode === 'dv' ? 'dv' : 'hunt', vsecs: [45, 60, 90].includes(+c.vsecs) ? +c.vsecs : 60};
+  NET.phase = ['lobby', 'round', 'vote', 'between', 'over'].includes(d.phase) ? d.phase : 'lobby';
   if (before && NET.lobby.filter(p => !p.gone).length > before) SND.pop();
   const inGame = !!(G0 && G0.party), shown = !$('#ovLobby').hidden;
-  if (NET.phase === 'lobby' || (NET.phase === 'over' && !inGame)) { if (inGame || !shown) showLobby(); else renderLobby(); }
+  if (NET.phase === 'lobby' || !inGame) { if ((inGame && NET.phase === 'lobby') || !shown) showLobby(); else renderLobby(); }
+  if (G0 && G0.party && G0.mode === 'dv' && G0.state !== 'over') { syncScore(); render(); }
   if (G0 && G0.party && G0.watch) { const w = NET.lobby.find(p => p.id === G0.watch); if (!w || w.gone || !(w.st === 'hunt' || w.st === 'check')) { const n = w ? w.name : 'They'; stopWatch(); toast(`${n} is done. Pick someone else to watch.`); } }
-  if (G0 && G0.party && G0.state !== 'over') { syncScore(); if (['found', 'gaveup', 'wait'].includes(G0.state)) render(); }
+  if (G0 && G0.party && G0.mode !== 'dv' && G0.state !== 'over') { syncScore(); if (['found', 'gaveup', 'wait'].includes(G0.state)) render(); }
   renderBoard();
 }
 function syncScore() { const me = NET.lobby.find(p => p.id === NET.me); if (me && G0 && G0.party) { G0.score = me.score; $('#sScore').textContent = `${me.score.toLocaleString()} pts`; } }
@@ -1779,7 +1890,7 @@ function onRound(d) {
     cur: fresh(o), state: st, snap: null, spot: null, th: '', seen: '', err: '', errKey: false, errUnv: false, req: 0, wt: 0, abort: null,
     res: null, last: false, nextAt: 0, early: false, endMsg: '', rejoin: null, dropped: false, giveArm: 0, stand: null,
     waitMsg: d.st === 'found' ? "You've already found it this round." : 'This round is nearly over.'});
-  G0.cur.rej = num(d.rej, 20); G0.others = {}; G0.watch = ''; $('#watchBar').hidden = true; clearDots(); posLast = ''; clearTimeout(posT); posT = 0; setTimeout(() => sendPos(0), 0);
+  G0.cur.rej = num(d.rej, 20); G0.others = {}; G0.watch = ''; SM.pano = ''; SM.pov = null; $('#watchBar').hidden = true; clearDots(); posLast = ''; clearTimeout(posT); posT = 0; setTimeout(() => sendPos(0), 0);
   ['#ovStart', '#ovResults', '#ovLobby', '#ovJoin', '#ovGuide'].forEach(hide);
   document.body.classList.add('ingame', 'party'); document.body.classList.remove('explore'); $('#bMenu').hidden = true;
   if (!curImg) setMode('map');
@@ -1829,6 +1940,7 @@ function onOver(d) {
   if (!NET.role) return;
   if (!G0 || !G0.party) G0 = {party: true, log: [], score: 0, i: 0};
   if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
+  ['#ovVote', '#ovReveal'].forEach(hide);
   Object.assign(G0, {state: 'over', early: !!d.early, stand: (Array.isArray(d.board) ? d.board : []).slice(0, 40).map(cleanP), me: NET.me, code: NET.code,
     rounds: Math.max(1, num(d.rounds, 10)), endMsg: d.early ? (NET.role === 'host' ? 'You ended the game early.' : `${NET.host} ended the game early.`) : '', rejoin: null, dropped: false});
   document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on'); hideFeed(); clearDots(); $('#watchBar').hidden = true;
@@ -1838,7 +1950,7 @@ function onBye(d) { if (NET.role === 'guest') partyLost(d.why === 'full' ? 'That
 function hostGone() { if (NET.role === 'guest') partyLost('Lost the connection to the party.', true); }
 const netWas = () => ({code: NET.code, name: NET.name, me: NET.me, lobby: NET.lobby});
 function endForMe(msg, was, rejoin) {   // the party ended for this player in the middle of a game: show what they got
-  if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
+  if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt); ['#ovVote', '#ovReveal'].forEach(hide);
   Object.assign(G0, {state: 'over', early: true, stand: G0.stand || was.lobby, me: was.me, code: was.code, endMsg: msg, rejoin: rejoin ? was : null, dropped: !!rejoin});
   document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on'); hideFeed();
   showResults();
@@ -1857,59 +1969,317 @@ function quitGame() { const was = netWas(); leaveParty(); if (G0 && G0.party) en
 /* spectating: players who are done can watch the ones still hunting */
 const HUNTING = ['hunt', 'check', 'reject', 'error'], DONE = ['found', 'gaveup', 'wait'];
 const fnum = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
-let posT = 0, posLast = '';
-function sendPos(delay = 700) {
-  if (posT || !G0 || !G0.party || !curImg || !HUNTING.includes(G0.state)) return;
+let posT = 0, posLast = '', hoverLL = null;
+const r6 = v => Math.round(v * 1e6) / 1e6;
+function sendPos(delay = 250) {   // a few times a second while hunting: street view + look direction, or the map camera + cursor
+  if (posT || !G0 || !G0.party || !HUNTING.includes(G0.state)) return;
   posT = setTimeout(() => {
     posT = 0;
-    if (!G0 || !G0.party || !curImg || !HUNTING.includes(G0.state)) return;
-    const gp = curImg.g && GS.pano, pov = gp ? GS.pano.getPov() : {heading: bearing, pitch: 0};
-    const m = {t: 'pos', i: G0.i, g: curImg.g ? 1 : 0, id: String(curImg.id), la: +curImg.lngLat.lat.toFixed(6), ln: +curImg.lngLat.lng.toFixed(6), h: Math.round(pov.heading || 0), p: Math.round(pov.pitch || 0), z: gp ? Math.round((GS.pano.getZoom() || 1) * 10) / 10 : 1};
+    if (!G0 || !G0.party || !HUNTING.includes(G0.state)) return;
+    const onMap = stage.dataset.mode === 'map'; if (!curImg && !onMap) return;
+    const gp = curImg && curImg.g && GS.pano, pov = gp ? GS.pano.getPov() : {heading: bearing, pitch: 0};
+    const m = {t: 'pos', i: G0.i, v: onMap ? 1 : 0, g: curImg && curImg.g ? 1 : 0, id: curImg ? String(curImg.id) : '', la: curImg ? r6(curImg.lngLat.lat) : 0, ln: curImg ? r6(curImg.lngLat.lng) : 0,
+      h: Math.round(pov.heading || 0), p: Math.round(pov.pitch || 0), z: gp ? Math.round((GS.pano.getZoom() || 1) * 10) / 10 : 1};
+    if (onMap && mapG && mapG.getCenter) { const c = mapG.getCenter(); m.mc = [r6(c.lat), r6(c.lng), Math.round(mapG.getZoom() * 100) / 100]; if (hoverLL) m.cu = [r6(hoverLL.lat), r6(hoverLL.lng)]; }
     const key = JSON.stringify(m); if (key === posLast) return; posLast = key;
     if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostPos(P, m); }
     else if (NET.conn && NET.conn.open) try { NET.conn.send(m); } catch (e) {}
   }, delay);
 }
+const fll = a => Array.isArray(a) && a.length >= 2 ? [fnum(a[0], -90, 90), fnum(a[1], -180, 180), fnum(a[2], 0, 22)] : null;
 function hostPos(P, d) {
   const H = NET.H; if (!H || H.state !== 'round' || (d.i | 0) !== H.i || P.st !== 'hunt') return;
-  const g = d.g ? 1 : 0, id = g ? okPano(d.id) : okId(d.id); if (!id) return;
-  P.pos = {t: 'pos', i: H.i, pid: P.id, name: P.name, g, id, la: fnum(d.la, -90, 90), ln: fnum(d.ln, -180, 180), h: fnum(d.h, -720, 720), p: fnum(d.p, -90, 90), z: fnum(d.z, 0, 5)};
+  const g = d.g ? 1 : 0, v = d.v ? 1 : 0, id = d.id ? (g ? okPano(d.id) : okId(d.id)) : ''; if (!id && !v) return;
+  P.pos = {t: 'pos', i: H.i, pid: P.id, name: P.name, v, g, id, la: fnum(d.la, -90, 90), ln: fnum(d.ln, -180, 180), h: fnum(d.h, -720, 720), p: fnum(d.p, -90, 90), z: fnum(d.z, 0, 5), mc: v ? fll(d.mc) : null, cu: v ? fll(d.cu) : null};
   for (const W of NET.players.values()) if (W.id !== P.id && !W.gone && W.st !== 'hunt' && W.st) tell(W, P.pos);   // never to someone still hunting
 }
 function hostSendPos(W) { const H = NET.H; for (const P of NET.players.values()) if (P.id !== W.id && !P.gone && P.st === 'hunt' && P.pos && P.pos.i === H.i) tell(W, P.pos); }
 const dots = {};
-function clearDots() { for (const k of Object.keys(dots)) { try { dots[k].remove(); } catch (e) {} delete dots[k]; } }
+let ghost = null;   // the watched player's cursor while they roam the map
+function clearDots() { for (const k of Object.keys(dots)) { try { dots[k].remove(); } catch (e) {} delete dots[k]; } hideGhost(); }
+function hideGhost() { if (ghost) { try { ghost.remove(); } catch (e) {} ghost = null; } }
+
+/* smoothing: markers glide and the followed camera turns instead of jumping between updates */
+const SM = {pano: '', pov: null, raf: 0};
+function glide(mk, ll) {   // ll = [lng, lat]
+  if (!mk._ll) { mk._ll = ll.slice(); mk.setLngLat(ll); return; }
+  mk._to = ll; smKick();
+}
+function smKick() { if (!SM.raf) SM.raf = requestAnimationFrame(smStep); }
+function smStep() {
+  SM.raf = 0; let more = false;
+  for (const mk of [...Object.values(dots), ghost]) {
+    if (!mk || !mk._to) continue;
+    const dl = mk._to[0] - mk._ll[0], dt = mk._to[1] - mk._ll[1], far = Math.abs(dl) + Math.abs(dt);
+    if (far < 1e-7 || far > 2) { mk._ll = mk._to; mk._to = null; }
+    else { mk._ll = [mk._ll[0] + dl * .22, mk._ll[1] + dt * .22]; more = true; }
+    mk.setLngLat(mk._ll);
+  }
+  if (SM.pov && GS.pano && G0 && G0.watch) {
+    const c = GS.pano.getPov() || {heading: 0, pitch: 0}, cz = GS.pano.getZoom() || 1, t = SM.pov;
+    const dh = ((t.h - (c.heading || 0)) % 360 + 540) % 360 - 180, dp = t.p - (c.pitch || 0), dz = t.z - cz;
+    if (Math.abs(dh) < .3 && Math.abs(dp) < .3 && Math.abs(dz) < .02) { GS.pano.setPov({heading: t.h, pitch: t.p}); GS.pano.setZoom(t.z); SM.pov = null; }
+    else { GS.pano.setPov({heading: (c.heading || 0) + dh * .2, pitch: (c.pitch || 0) + dp * .2}); if (Math.abs(dz) >= .02) GS.pano.setZoom(cz + dz * .2); more = true; }
+  } else SM.pov = null;
+  if (more) smKick();
+}
 function onPos(d) {
   if (!G0 || !G0.party || (d.i | 0) !== G0.i || !DONE.includes(G0.state)) return;
-  const g = d.g ? 1 : 0, id = g ? okPano(d.id) : okId(d.id), pid = String(d.pid || '').slice(0, 12);
-  if (!id || !pid || pid === G0.me) return;
-  const o = {pid, name: cleanName(d.name) || 'Player', g, id, la: fnum(d.la, -90, 90), ln: fnum(d.ln, -180, 180), h: fnum(d.h, -720, 720), p: fnum(d.p, -90, 90), z: fnum(d.z, 0, 5)};
+  const g = d.g ? 1 : 0, v = d.v ? 1 : 0, id = d.id ? (g ? okPano(d.id) : okId(d.id)) : '', pid = String(d.pid || '').slice(0, 12);
+  if ((!id && !v) || !pid || pid === G0.me) return;
+  const o = {pid, name: cleanName(d.name) || 'Player', v, g, id, la: fnum(d.la, -90, 90), ln: fnum(d.ln, -180, 180), h: fnum(d.h, -720, 720), p: fnum(d.p, -90, 90), z: fnum(d.z, 0, 5), mc: v ? fll(d.mc) : null, cu: v ? fll(d.cu) : null};
   const fresh = !(G0.others = G0.others || {})[pid]; G0.others[pid] = o;
-  if (mapG && window.maplibregl) {
+  if (mapG && window.maplibregl && id) {
     if (!dots[pid]) { const el = document.createElement('div'); el.className = 'pdot'; el.innerHTML = `<i></i><span>${ESC(o.name)}</span>`; el.onclick = ev => { ev.stopPropagation(); watch(pid); }; dots[pid] = new maplibregl.Marker({element: el}).setLngLat([o.ln, o.la]).addTo(mapG); }
-    dots[pid].setLngLat([o.ln, o.la]);
+    glide(dots[pid], [o.ln, o.la]);
   }
   if (G0.watch === pid) follow(o);
   if (fresh) render();
 }
-function follow(o) {
+function follow(o, first) {
+  if (o.v) {   // they're on the map, choosing where to go: show their view and cursor
+    setMode('map');
+    if (o.mc && mapG) mapG.easeTo({center: [o.mc[1], o.mc[0]], zoom: o.mc[2], duration: first ? 0 : 350, easing: t => t});
+    if (o.cu && mapG && window.maplibregl) {
+      if (!ghost) { const el = document.createElement('div'); el.className = 'ghost'; el.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 2.5 19 13l-6.6 1.1L9 20.5z"/></svg><span>${ESC(o.name)}</span>`; ghost = new maplibregl.Marker({element: el, anchor: 'top-left'}).setLngLat([o.cu[1], o.cu[0]]).addTo(mapG); ghost._ll = [o.cu[1], o.cu[0]]; }
+      else glide(ghost, [o.cu[1], o.cu[0]]);
+    } else hideGhost();
+    return;
+  }
+  hideGhost();
+  if (!o.id) return;
   if (!!o.g !== useG()) { toast(`${o.name} is on ${o.g ? 'Google Street View' : 'Mapillary photos'}, which this screen isn't using. You can still see them on the map.`); return stopWatch(); }
   setMode('street');
-  if (o.g) { const p = gPano(); if (!curImg || curImg.id !== o.id) { p.setPano(o.id); p.setVisible(true); } p.setPov({heading: o.h, pitch: o.p}); p.setZoom(o.z || 1); }
-  else if (initViewer() && (!curImg || String(curImg.id) !== o.id)) viewer.moveTo(o.id).catch(() => {});
+  if (o.g) {
+    const p = gPano();
+    if (SM.pano !== o.id) { SM.pano = o.id; SM.pov = null; p.setPano(o.id); p.setVisible(true); p.setPov({heading: o.h, pitch: o.p}); p.setZoom(o.z || 1); }   // a new spot: cut straight to it
+    else { SM.pov = {h: o.h, p: o.p, z: o.z || 1}; smKick(); }   // same spot: turn smoothly
+  }
+  else if (SM.pano !== o.id && initViewer()) { SM.pano = o.id; viewer.moveTo(o.id).catch(() => {}); }
 }
 function watch(pid) {
   if (!G0 || !G0.party || !DONE.includes(G0.state)) return;
   const o = G0.others && G0.others[pid]; if (!o) return;
+  if (G0.watch !== pid) { SM.pano = ''; SM.pov = null; hideGhost(); }
   G0.watch = pid; $('#watchTxt').textContent = `Watching ${o.name}`; $('#watchBar').hidden = false;
-  follow(o); render();
+  follow(o, true); render();
 }
-function stopWatch() { if (G0) G0.watch = ''; $('#watchBar').hidden = true; if (G0 && G0.party && DONE.includes(G0.state)) render(); }
+function stopWatch() { if (G0) G0.watch = ''; SM.pano = ''; SM.pov = null; hideGhost(); $('#watchBar').hidden = true; if (G0 && G0.party && DONE.includes(G0.state)) render(); }
 $('#bWatchStop').onclick = stopWatch;
 const watchList = () => {
   const hs = NET.lobby.filter(p => !p.gone && p.id !== G0.me && (p.st === 'hunt' || p.st === 'check') && G0.others && G0.others[p.id]);
   return hs.length ? `<div class="wl"><span>Watch:</span>${hs.map(p => `<button class="chip${G0.watch === p.id ? ' on' : ''}" data-watch="${ESC(p.id)}" aria-pressed="${G0.watch === p.id}">${ESC(p.name)}</button>`).join('')}</div>` : '';
 };
+
+/* ---------- Déjà View: everyone gets the same picture, finds a place that looks like it, then ranks each other's finds ---------- */
+const DV_POOL = [["Hawa Mahal, Jaipur", "D0x0MyNi2pgU8lv8eX55ZA", 26.923806, 75.827095, 285], ["Chandni Chowk, Delhi", "Tw3RE0RsLh_-7ADXglW6bg", 28.656291, 77.23096, 275], ["Galle Fort, Sri Lanka", "1uvSOcPzaMsxQtClA1li2g", 6.026892, 80.216666, 72], ["Durbar Square, Kathmandu", "SRiK_Xpv1XcW8sm3UwGn9g", 27.704228, 85.306441, 82], ["Bhaktapur, Nepal", "UzJHAvb-mA9rCUN9KkfkZA", 27.672373, 85.427311, 106], ["Hanamikoji, Gion, Kyoto", "bLwOis2ungGnHlLQYSQeKw", 35.003677, 135.775022, 183], ["Nakamise, Asakusa, Tokyo", "rBy9yAMHurRxiSmybOz0aQ", 35.712016, 139.796566, 186], ["Dotonbori, Osaka", "REPRhZd6-Yd2jO6I4SbCfg", 34.668717, 135.501331, 274], ["Bukchon Hanok Village, Seoul", "VZUNZyQT0YMJhkwG9uGhpw", 37.582588, 126.983666, 342], ["Jiufen, Taiwan", "T41zeiwoe2Zj_427-37trQ", 25.109434, 121.844127, 67], ["Mong Kok, Hong Kong", "s4n8XbT0Vkv-qJrbNsTCEw", 22.319292, 114.169426, 169], ["Yaowarat, Bangkok", "gPtSBeGiplXtcasWE8B3eQ", 13.739871, 100.509441, 127], ["Hoi An Old Town, Vietnam", "4Jo2db4SAGQRXuKozqbFAA", 15.877093, 108.326899, 91], ["Ubud, Bali", "_wwa765KuIAcqao6HkGh-g", -8.506863, 115.262485, 115], ["Pagoda Street, Singapore", "Nt4g1AnmSKZFcuKt2J1h6Q", 1.283404, 103.844324, 113], ["Luang Prabang, Laos", "R9iLy1qmEzZT0qy4OY4Hog", 19.88985, 102.134463, 137], ["Jemaa el-Fnaa, Marrakesh", "CAoSF0NJSE0wb2dLRUlDQWdJRGt6b3lJclFF", 31.625788, -7.989049, 0], ["Chefchaouen, Morocco", "CAoSF0NJSE0wb2dLRUlDQWdJREdpSmY0b0FF", 35.168813, -5.263582, 0], ["Al Fahidi, Dubai", "_W22JDlAezJa45Y0jnMovw", 25.263704, 55.299708, 60], ["Petra, Jordan", "L7ALSo-Doy2SIGxbuuE8YA", 30.328969, 35.444602, 200], ["Old City, Jerusalem", "zpdcMsH1hKsThQQoTVFd2g", 31.776615, 35.234054, 77], ["Khan el-Khalili, Cairo", "CAoSFkNJSE0wb2dLRUlDQWdJQ3MtcHFaUEE.", 30.047739, 31.262254, 0], ["Muttrah Corniche, Oman", "mJdE2R0UWOBFqH-zjCk6Cg", 23.620518, 58.564973, 86], ["Oia, Santorini", "FExBpgfCeupB0xpRiQSR6Q", 36.461864, 25.374407, 95], ["Prinsengracht, Amsterdam", "XTM4SE0Dysb9wX22NPhbZA", 52.373984, 4.884015, 93], ["Alfama, Lisbon", "YP8bNRsssueGm6CKFr745Q", 38.711521, -9.129985, 21], ["Ribeira, Porto", "0_4hAdXOY33-db2tgpJ1ig", 41.140596, -8.61316, 89], ["Old Town Square, Prague", "grcodJ1AIu6yY8iERrIWxg", 50.087506, 14.421279, 60], ["Markt, Bruges", "oAgu_79ByEKblTsoJQK2dg", 51.209118, 3.224036, 155], ["Royal Mile, Edinburgh", "6AMa-Nd-owSAoBl55PyPxg", 55.949852, -3.189951, 349], ["Stradun, Dubrovnik", "_9Pxe5Wj-Oym02j4IQ64MA", 42.641266, 18.108117, 31], ["Bryggen, Bergen", "o6CP5mUNLLshvK6t6KgB5g", 60.397536, 5.32458, 135], ["Plönlein, Rothenburg", "LgC3-GrgJjFgiK_EMDaVAA", 49.375513, 10.179766, 254], ["Petite Venise, Colmar", "Xzi1hgX-g8bwXUTyordg5A", 48.072659, 7.359467, 55], ["Hallgrímskirkja, Reykjavík", "rGVU7a3BPRWJX9IV2qC9Kw", 64.142162, -21.92615, 230], ["Nyhavn, Copenhagen", "njMKbYpsyOEt7ybW1KcZQw", 55.679864, 12.591159, 120], ["Tallinn Old Town", "FzTEkV2WJ7lQfFPLiHAa7A", 59.43699, 24.744979, 289], ["Nevsky Prospect, St Petersburg", "nFfzsPCgtxrclUaAZl3emw", 59.934268, 30.335207, 13], ["Times Square, New York", "ywskIOsAFskiKHt5fwIUWA", 40.758003, -73.985568, 210], ["Lombard Street, San Francisco", "QKZVrnboOISZssYDCvfmsg", 37.802179, -122.418712, 87], ["French Quarter, New Orleans", "kBLfoaUJsjGQrVxF3MI57w", 29.958285, -90.065216, 41], ["Santa Fe Plaza, New Mexico", "Ou9MkFlt4JXfbNImfcnsUA", 35.68689, -105.93783, 12], ["Petit Champlain, Québec City", "YOZf2XVJZtgd9pSwLhLi6w", 46.812416, -71.202892, 352], ["Gastown, Vancouver", "qC2bZyBUEhPR7GMq8gXYYA", 49.284511, -123.108734, 13], ["Walled City, Cartagena", "5JM2noncjtGJ50BRAglxlQ", 10.423597, -75.551029, 172], ["Valparaíso, Chile", "-B4adMGgGbyFeuCVGUFzSQ", -33.040617, -71.628954, 342], ["Selarón Steps, Rio de Janeiro", "EACo9v_i4EV327qqgHIqzg", -22.915292, -43.179211, 243], ["Guanajuato, Mexico", "zakIYTSVxAinyTL3VmBukw", 21.017019, -101.255972, 202], ["Plaza de Armas, Cusco", "EcZ4EoEZcqlzpnbHorlWbA", -13.516244, -71.978516, 233], ["Santa Catalina Arch, Antigua Guatemala", "bXgTaYhomP_lIUhka6Tv9w", 14.560457, -90.734215, 1], ["Bo-Kaap, Cape Town", "GjvkiP3iu0VYBeyXQBMZIA", -33.920734, 18.415127, 24], ["Hosier Lane, Melbourne", "whsNHI5_eJk_xLIFJtg4_A", -37.816417, 144.969111, 331], ["Tunnel View, Yosemite", "amII0LlFp79N-qfduUuk0Q", 37.715651, -119.677383, 90], ["Icefields Parkway, Canada", "kuW8bcJkq2Vkv5t-8P9K6w", 51.725763, -116.501082, 0], ["Hamnøy, Lofoten", "8VNAnUGYGvTz9_PqtM5Dow", 67.94692, 13.137629, 0], ["Trollstigen, Norway", "9Td0snideM1pxpMw8UW9qw", 62.454879, 7.665937, 90], ["Geirangerfjord, Norway", "WNI98Mc_0kkoI_e-liyogA", 62.094576, 7.226682, 270], ["Kirkjufell, Iceland", "_hRZ6Ejzp2y70LEGA5Us1g", 64.930985, -23.322843, 0], ["Reynisfjara black beach, Iceland", "tbXtop-PQR2mP9oO65o4dA", 63.40414, -19.044592, 90], ["Lauterbrunnen, Switzerland", "7VbW-2k8jkr_EgKDrM47_A", 46.593414, 7.90842, 90], ["Grindelwald, Switzerland", "fghBszNEwIRHDrHAgRVj1w", 46.624173, 8.041438, 180], ["Passo Giau, Dolomites", "bXzy6QTsyvqNhtObZ3SCgQ", 46.483487, 12.052959, 0], ["Glencoe, Scotland", "fXnZnk6bAXZT0cNe3aaquw", 56.667042, -4.983073, 270], ["Val d'Orcia, Tuscany", "qnYyXFH0EvS6nMCQ_dF4jw", 43.067516, 11.620138, 270], ["Lake Kawaguchiko, Mount Fuji", "K_v4YeZxGECNIicY118Y3w", 35.518354, 138.752408, 180], ["Arashiyama bamboo grove, Kyoto", "U3MNzB7XP3YNn2SGbYBDNQ", 35.016821, 135.671337, 270], ["Rohtang Pass, Himachal", "CAoSFENJSE0wb2dLRUlDQWdJQzRqYmha", 32.371643, 77.246622, 0], ["Wadi Rum, Jordan", "CAoSFkNJSE0wb2dLRUlDQWdJRDQ0Y1Q5Y3c.", 29.577737, 35.420045, 180], ["Dune 45, Namibia", "GGynSZ_67O5hOYdPF-qN1A", -24.721767, 15.46884, 180], ["Chapman's Peak Drive, Cape Town", "dX6PuEAiCAAN5z4gnVxisA", -34.088508, 18.359585, 180], ["Twelve Apostles, Australia", "ky6ybbk4pHZMjwU4EbHvTg", -38.665856, 143.104546, 270], ["Uluru, Australia", "0wj_EqhsViMOe7pKEMarfw", -25.351453, 131.0396, 0], ["Mount Cook Road, New Zealand", "K5Ti-Z4cgz7eb6hQinBh_w", -43.734199, 170.096069, 90], ["Machu Picchu, Peru", "ZtoPENLuyS3jxl5XfAieTw", -13.163068, -72.544984, 180], ["Niagara Falls", "wbotcCPs8mqU282hSrHpcQ", 43.08305, -79.074111, 90], ["Bixby Bridge, Big Sur", "uVq5LCeINYvN-vaC1XuSCQ", 36.371501, -121.901911, 90], ["Gásadalur, Faroe Islands", "wXY-qxfjv81B8E_yXD4C7Q", 62.109186, -7.433687, 0], ["Cliffs of Moher, Ireland", "ztRJuWC9K9SuDhA_IQvSGg", 52.971786, -9.428947, 180], ["Ao Nang beach, Krabi", "gj6NADgcJPrS_fCHU6x0MA", 8.033331, 98.819621, 180], ["Cabot Trail, Nova Scotia", "3zxHDhjYHTmLLi4MT5J15Q", 46.814101, -60.625743, 270]];   // [place, Street View pano, lat, lng, heading], each checked by eye
+const DV_ROUNDS = [3, 5, 8], DV_SECS = [120, 180, 300], HUNT_ROUNDS = [3, 5, 10], HUNT_SECS = [180, 300, 480];
+const metres = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.hypot(x, y) * 6371000; };
+const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+const livePs = () => [...NET.players.values()].filter(p => !p.gone);
+async function dvRefPic(s) {   // the host fetches the reference photo once and shares it
+  const q = extra => { const u = new URL('https://maps.googleapis.com/maps/api/streetview'); Object.entries({size: '640x400', heading: s[4], pitch: 5, fov: 90, return_error_code: 'true', key: GOOGLE_KEY, ...extra}).forEach(([k, v]) => u.searchParams.set(k, v)); return u; };
+  for (const u of [q({pano: s[1]}), q({location: `${s[2]},${s[3]}`, radius: 80, source: 'outdoor'})]) {
+    try {
+      const r = await fetch(u); if (!r.ok) continue;
+      const bmp = await createImageBitmap(await r.blob()), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+      cv.getContext('2d').drawImage(bmp, 0, 0); return cv.toDataURL('image/jpeg', .82);
+    } catch (e) {}
+  }
+  return '';
+}
+async function dvStart() {
+  const H = NET.H; if (H.loading) return;
+  if (livePs().length < 3) { $('#lbWait').textContent = 'Déjà View needs at least 3 players.'; return; }
+  if (!useG()) { $('#lbWait').textContent = 'Déjà View needs Google Street View, which only works on your website.'; return; }
+  for (const [id, P] of NET.players) if (P.gone) NET.players.delete(id); else Object.assign(P, {score: 0, finds: 0});
+  Object.assign(H, {mode: 'dv', plan: new Array(NET.cfg.rounds).fill(0), used: new Set(), i: 0, tb: false, tied: []});
+  $('#lbWait').textContent = 'Loading the first picture…';
+  if (!await dvRound()) $('#lbWait').textContent = "Couldn't load a picture from Google Street View. Try again.";
+}
+async function dvRound(tied) {
+  const H = NET.H; H.loading = true;
+  let pic = '', s = null;
+  for (let k = 0; k < 4 && !pic; k++) { const pool = DV_POOL.filter(x => !H.used.has(x[0])), from = pool.length ? pool : DV_POOL; s = from[Math.floor(Math.random() * from.length)]; H.used.add(s[0]); pic = await dvRefPic(s); }
+  H.loading = false;
+  if (NET.H !== H) return false;
+  if (!pic) { if (H.state !== 'lobby') hostOver(true); return false; }
+  const now = Date.now(), tb = !!tied, secs = tb ? Math.max(60, Math.round(NET.cfg.secs / 2)) : NET.cfg.secs;
+  Object.assign(H, {state: 'round', ref: {name: s[0], pano: s[1], la: s[2], ln: s[3], h: s[4], pic}, start: now + CD_MS, endAt: now + CD_MS + secs * 1000, doneAt: 0, nextAt: 0, tb, roundSecs: secs, ents: [], after: ''});
+  for (const P of NET.players.values()) Object.assign(P, {st: tb && !tied.includes(P.id) ? 'spec' : 'hunt', sub: null, list: null, ballot: [], lock: false, rp: 0, busy: false, pos: null});
+  H.tiedNames = tb ? tied.map(id => (NET.players.get(id) || {}).name).filter(Boolean) : [];
+  for (const P of NET.players.values()) tell(P, dvRoundMsg(P));
+  hostLobby(); return true;
+}
+const dvRoundMsg = P => ({t: 'dv_round', i: NET.H.i, rounds: NET.H.plan.length, tb: NET.H.tb, names: NET.H.tiedNames || [], pic: NET.H.ref.pic, left: Math.max(0, NET.H.endAt - Date.now()), go: Math.max(0, NET.H.start - Date.now()), secs: NET.H.roundSecs, play: P.st !== 'spec', sub: !!P.sub});
+function dvSub(P, d) {
+  const H = NET.H; if (!H || H.mode !== 'dv' || H.state !== 'round' || (d.i | 0) !== H.i || P.st === 'spec' || Date.now() < H.start - 500) return;
+  const pic = okImg(d.pic, 4e5), sp = d.spot && typeof d.spot === 'object' ? d.spot : {};
+  if (!pic) return tell(P, {t: 'dv_ok', i: H.i, err: "Your photo didn't arrive. Try again."});
+  const la = fnum(sp.la, -90, 90), ln = fnum(sp.ln, -180, 180), m = metres(la, ln, H.ref.la, H.ref.ln);
+  P.sub = {pic, m, exact: m <= 50}; P.st = 'found';
+  tell(P, {t: 'dv_ok', i: H.i, exact: P.sub.exact}); hostLobby();
+}
+function dvVote() {
+  const H = NET.H; if (H.state !== 'round') return;
+  const ents = shuffle([...NET.players.values()].filter(p => p.sub)).map((p, k) => ({k: `e${k}`, pid: p.id, pic: p.sub.pic}));
+  Object.assign(H, {ents, state: 'vote', endAt: Date.now() + NET.cfg.vsecs * 1000, doneAt: ents.length < 2 ? Date.now() + 1500 : 0});
+  for (const P of NET.players.values()) {
+    const list = shuffle(ents.filter(e => e.pid !== P.id));
+    Object.assign(P, {list: list.map(e => e.k), ballot: [], lock: !list.length}); P.st = P.lock ? 'found' : 'hunt';
+    tell(P, {t: 'dv_vote', i: H.i, list: list.map(e => ({k: e.k, pic: e.pic})), left: NET.cfg.vsecs * 1000, n: ents.length});
+  }
+  hostLobby();
+}
+function dvBallot(P, d) {
+  const H = NET.H; if (!H || H.mode !== 'dv' || H.state !== 'vote' || (d.i | 0) !== H.i || !P.list) return;
+  P.ballot = (Array.isArray(d.order) ? d.order : []).map(String).filter((k, j, a) => P.list.includes(k) && a.indexOf(k) === j);
+  if (d.lock && P.ballot.length === P.list.length) { P.lock = true; P.st = 'found'; }
+  hostLobby();
+}
+function dvReveal() {
+  const H = NET.H; if (H.state !== 'vote') return;
+  const pts = {}, top = {};
+  for (const e of H.ents) { pts[e.pid] = 0; top[e.pid] = 0; }
+  for (const P of NET.players.values()) {   // rank 1 is worth as many points as there were photos to rank; last place is worth 1
+    if (!P.list) continue; const L = P.list.length;
+    (P.ballot || []).forEach((k, r) => { const e = H.ents.find(x => x.k === k); if (e) { pts[e.pid] += L - r; if (r === 0) top[e.pid]++; } });
+  }
+  for (const e of H.ents) { const P = NET.players.get(e.pid); if (P) { P.rp = pts[e.pid]; P.score += pts[e.pid]; P.finds += top[e.pid]; } }
+  const rows = H.ents.map(e => { const P = NET.players.get(e.pid); return {id: e.pid, name: P ? P.name : 'Player', pic: e.pic, pts: pts[e.pid], top: top[e.pid], exact: !!(P && P.sub && P.sub.exact), km: P && P.sub ? Math.round(P.sub.m / 100) / 10 : 0}; }).sort((a, b) => b.pts - a.pts);
+  let after = 'round';
+  if (H.tb || H.i + 1 >= H.plan.length) {
+    const ps = livePs(), best = Math.max(...ps.map(p => p.score)), tied = ps.filter(p => p.score === best);
+    after = !H.tb && tied.length > 1 ? 'tiebreak' : 'final'; H.tied = tied.map(p => p.id);
+  }
+  const wait = 15000; Object.assign(H, {after, state: 'between', nextAt: Date.now() + wait});
+  H.endMsg = {t: 'dv_reveal', i: H.i, rows, ref: {name: H.ref.name, pano: H.ref.pano, h: H.ref.h}, after, tied: after === 'tiebreak' ? H.tied.map(id => NET.players.get(id).name) : []};
+  tellAll({...H.endMsg, next: wait}); hostLobby();
+}
+function dvNext() {
+  const H = NET.H; if (!H || H.state !== 'between' || H.mode !== 'dv' || H.loading) return;
+  if (H.after === 'final') return hostOver(false);
+  H.i++;
+  if (H.after === 'tiebreak') { H.plan.push(0); dvRound(H.tied); } else dvRound();
+}
+function dvTick(now, ps) {
+  const H = NET.H;
+  if (H.state === 'round') {
+    const pl = ps.filter(p => !p.gone && p.st !== 'spec'), done = pl.length > 0 && pl.every(p => p.sub);
+    H.doneAt = done ? H.doneAt || now + 2500 : 0;
+    if ((H.doneAt && now >= H.doneAt) || now >= H.endAt) dvVote();
+  } else if (H.state === 'vote') {
+    if (!H.doneAt && ps.filter(p => !p.gone && p.list).every(p => p.lock)) H.doneAt = now + 1500;
+    if ((H.doneAt && now >= H.doneAt) || now >= H.endAt) dvReveal();
+  } else if (H.state === 'between' && now >= H.nextAt) dvNext();
+}
+
+/* Déjà View on every screen */
+function onDvRound(d) {
+  const pic = okImg(d.pic, 6e5); if (!pic || !NET.role) return;
+  const keep = G0 && G0.party && G0.mode === 'dv' && G0.state !== 'over';
+  if (!keep) G0 = {party: true, mode: 'dv', log: [], score: 0, gallery: []};
+  stopCountdown(); ['#ovStart', '#ovResults', '#ovLobby', '#ovJoin', '#ovGuide', '#ovVote', '#ovReveal'].forEach(hide);
+  Object.assign(G0, {me: NET.me, code: NET.code, i: num(d.i, 99), rounds: Math.max(1, num(d.rounds, 12)), tb: !!d.tb, names: (Array.isArray(d.names) ? d.names : []).slice(0, 12).map(n => cleanName(n)),
+    ref: pic, endAt: Date.now() + num(d.left, 9e5), state: d.play ? (d.sub ? 'submitted' : 'search') : 'spec', sending: false, vote: null, order: [], res: null, nextAt: 0, warn: 0, timeUp: false, lock: false, stand: null, early: false, endMsg: ''});
+  document.body.classList.add('ingame', 'party'); document.body.classList.remove('explore'); $('#bMenu').hidden = true; $('#congrats').hidden = true;
+  if (!curImg) setMode('map');
+  const go = num(d.go, 5000);
+  if (d.play && go > 250) { G0.lock = true; const g = G0, ri = G0.i; countdown(go, () => { if (G0 === g && g.i === ri) { g.lock = false; render(); } }); }
+  syncScore(); render(); renderBoard();
+  toast(G0.tb ? 'Tie-break! Find the closest match.' : `Round ${G0.i + 1}: find a place that looks like this picture.`);
+}
+async function dvSubmit() {
+  if (!G0 || G0.mode !== 'dv' || !['search', 'submitted'].includes(G0.state) || G0.lock || G0.sending) return;
+  if (!curImg) { toast(`Step into a street first: open the map and ${TAP()}.`); pulse('#bMode'); return; }
+  if (stage.dataset.mode !== 'street') { setMode('street'); toast('Line up your view, then tap Submit.'); return; }
+  G0.sending = true; render();
+  let shot = null;
+  try { shot = await snapStreet(true); } catch (e) { toast(e.user ? e.message : "Couldn't grab this view. Try again."); }
+  const g = G0; g.sending = false;
+  if (!shot || G0 !== g || !['search', 'submitted'].includes(g.state)) return render();
+  const m = {t: 'dv_sub', i: g.i, pic: shot.mid, spot: spotNow()};
+  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) dvSub(P, m); }
+  else if (NET.conn && NET.conn.open) try { NET.conn.send(m); } catch (e) {}
+  render();
+}
+function onDvOk(d) {
+  if (!G0 || G0.mode !== 'dv' || (d.i | 0) !== G0.i) return;
+  if (d.err) return toast(String(d.err).slice(0, 160));
+  G0.state = 'submitted'; render(); SND.pop();
+  if (d.exact) { const c = $('#congrats'); c.hidden = true; void c.offsetWidth; c.hidden = false; SND.fanfare(); setTimeout(() => { c.hidden = true; }, 4000); }
+  else toast('Submitted! You can change it until voting starts.');
+}
+function onDvVote(d) {
+  if (!G0 || G0.mode !== 'dv' || (d.i | 0) !== G0.i) return;
+  const list = (Array.isArray(d.list) ? d.list : []).slice(0, 12).map(e => ({k: String(e && e.k || '').slice(0, 6), pic: okImg(e && e.pic, 4e5)})).filter(e => e.k && e.pic);
+  Object.assign(G0, {vote: list, order: [], state: list.length ? 'vote' : 'voted', endAt: Date.now() + num(d.left, 2e5), warn: 0, timeUp: false, lock: false});
+  stopCountdown(); $('#congrats').hidden = true; $('#searchPanel').hidden = true;
+  render(); if (list.length) { drawVote(); show('#ovVote'); } else toast(num(d.n, 20) ? 'Only your own photo to vote on this round.' : 'Nobody submitted a photo this round.');
+}
+function drawVote() {
+  $('#vRef').src = G0.ref;
+  $('#vGrid').innerHTML = G0.vote.map(e => { const r = G0.order.indexOf(e.k); return `<button class="${r >= 0 ? 'on' : ''}" data-k="${ESC(e.k)}" aria-label="${r >= 0 ? `Ranked ${r + 1}` : 'Not ranked yet'}"><img src="${e.pic}" alt="">${r >= 0 ? `<b>${r + 1}</b>` : ''}</button>`; }).join('');
+  $('#bVLock').disabled = G0.order.length !== G0.vote.length;
+  $('#bVLock').textContent = G0.order.length === G0.vote.length ? 'Lock in my vote' : `Rank all ${G0.vote.length} to lock in`;
+}
+function sendBallot(lock) {
+  const m = {t: 'dv_ballot', i: G0.i, order: G0.order, lock: !!lock};
+  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) dvBallot(P, m); }
+  else if (NET.conn && NET.conn.open) try { NET.conn.send(m); } catch (e) {}
+}
+$('#vGrid').onclick = e => {
+  const b = e.target.closest('button[data-k]'); if (!b || !G0 || G0.state !== 'vote') return;
+  const k = b.dataset.k, r = G0.order.indexOf(k);
+  if (r >= 0) G0.order.splice(r, 1); else G0.order.push(k);
+  drawVote(); sendBallot(false);
+};
+$('#bVClear').onclick = () => { if (!G0 || G0.state !== 'vote') return; G0.order = []; drawVote(); sendBallot(false); };
+$('#bVLock').onclick = () => { if (!G0 || G0.state !== 'vote' || G0.order.length !== G0.vote.length) return; sendBallot(true); G0.state = 'voted'; hide('#ovVote'); render(); };
+function onDvReveal(d) {
+  if (!G0 || G0.mode !== 'dv' || (d.i | 0) !== G0.i) return;
+  const ref = d.ref && typeof d.ref === 'object' ? d.ref : {}, place = cleanName(String(ref.name || '').replace(/,.*/, '')) && String(ref.name || '').replace(/[<>"]/g, '').slice(0, 60);
+  const rows = (Array.isArray(d.rows) ? d.rows : []).slice(0, 12).map(r => { r = r && typeof r === 'object' ? r : {}; return {id: String(r.id || '').slice(0, 12), name: cleanName(r.name) || 'Player', pic: okImg(r.pic, 4e5), pts: num(r.pts, 999), top: num(r.top, 99), exact: !!r.exact, km: Math.max(0, Math.min(20100, +r.km || 0))}; });
+  Object.assign(G0, {state: 'between', res: rows, place, refPano: okPano(ref.pano), refH: num(ref.h, 360), after: ['round', 'tiebreak', 'final'].includes(d.after) ? d.after : 'round', tied: (Array.isArray(d.tied) ? d.tied : []).slice(0, 12).map(n => cleanName(n)), nextAt: Date.now() + num(d.next, 60000)});
+  G0.gallery = (G0.gallery || []).filter(g => g.i !== G0.i).concat(rows.filter(r => r.pic).map(r => ({i: G0.i, o: {n: place}, id: r.id, name: r.name, pts: r.pts, v: true, pic: r.pic, dv: true, exact: r.exact})));
+  hide('#ovVote'); stopCountdown(); syncScore(); render(); drawReveal(); show('#ovReveal'); SND.roundEnd();
+}
+function drawReveal() {
+  const g = G0, host = NET.role === 'host';
+  $('#rvTitle').textContent = g.tb ? 'Tie-break results' : `Round ${g.i + 1} results`;
+  $('#rvRef').src = g.ref;
+  $('#rvWhere').innerHTML = `The picture was <b>${ESC(g.place)}</b>${g.refPano ? `. <a href="${gURL(g.refPano, g.refH)}" target="_blank" rel="noopener">See it in Street View ↗</a>` : ''}`;
+  $('#rvList').innerHTML = g.res.map((r, k) => `<li><button data-gp="${(g.gallery || []).findIndex(x => x.i === g.i && x.id === r.id)}" aria-label="See ${ESC(r.name)}'s photo"><img src="${r.pic}" alt=""></button><div><b class="${r.id === g.me ? 'you' : ''}">${ESC(r.name)}${r.id === g.me ? ' (you)' : ''}</b><small>${r.exact ? '🎯 The exact spot!' : `${r.km.toLocaleString()} km from the original`}${r.top ? ` · ${r.top} first-place vote${r.top > 1 ? 's' : ''}` : ''}</small></div><b class="pts">+${r.pts}</b></li>`).join('') || '<li><div>Nobody submitted a photo this round.</div></li>';
+  $('#rvNext').innerHTML = g.after === 'final' ? 'Final results in <b id="revNext"></b>s.' : g.after === 'tiebreak' ? `It's a tie between ${g.tied.map(ESC).join(' and ')}! A shorter tie-break round starts in <b id="revNext"></b>s.` : 'Next round in <b id="revNext"></b>s.';
+  $('#bDvNext').hidden = !host; $('#bDvNext').textContent = g.after === 'final' ? 'Show final results' : g.after === 'tiebreak' ? 'Start the tie-break' : 'Next round now';
+  partyClock();
+}
+$('#rvList').onclick = e => { const b = e.target.closest('button[data-gp]'); if (b && +b.dataset.gp >= 0) openPic(+b.dataset.gp); };
+$('#bRvClose').onclick = () => hide('#ovReveal');
+$('#bDvNext').onclick = () => { if (NET.role === 'host' && NET.H) { NET.H.nextAt = 0; } };
+function renderDv() {
+  const g = G0, st = g.state, host = NET.role === 'host';
+  $('#sRound').textContent = g.tb ? 'Tie-break' : `Round ${g.i + 1}/${g.rounds}`;
+  $('#sScore').textContent = `${(g.score || 0).toLocaleString()} pts`;
+  const waiting = NET.lobby.filter(p => !p.gone && p.st === 'hunt').length;
+  const ref = `<button class="dvref" id="bRef" aria-label="See the picture full size"><img src="${g.ref}" alt="The picture to match"></button>`;
+  const endB = host && st !== 'between' ? `<button class="b" id="bDvEnd">${st === 'vote' || st === 'voted' ? 'End voting' : 'End search'}</button>` : '';
+  let h = '';
+  if (st === 'search' || st === 'submitted') h = `<div class="res">${ref}<div class="msg"><h2>${st === 'submitted' ? 'Submitted ✓' : g.tb ? 'Tie-break!' : 'Find a place like this'}</h2><p>${st === 'submitted' ? `You can still change it until voting starts.${waiting ? ` ${waiting} still searching.` : ''}` : 'Go anywhere in the world and line up a view that looks like this picture. The exact spot counts too.'}</p></div></div><div class="acts">${endB}<button class="b go${curImg && !g.lock && !g.sending ? '' : ' dim'}" id="bDvSub">${g.sending ? 'Sending…' : st === 'submitted' ? 'Submit again' : 'Submit this view'}</button></div>`;
+  else if (st === 'spec') h = `<div class="res">${ref}<div class="msg"><h2>Tie-break</h2><p>${g.names.map(ESC).join(' and ')} are searching for a match. You'll help vote when they're done.</p></div></div><div class="acts">${endB}</div>`;
+  else if (st === 'vote' || st === 'voted') h = `<div class="res">${ref}<div class="msg"><h2>${st === 'voted' ? 'Vote locked in' : 'Time to vote'}</h2><p>${st === 'voted' ? `Waiting for the others.${waiting ? ` ${waiting} still voting.` : ''}` : 'Rank the lookalikes, best match first.'}</p></div></div><div class="acts">${endB}${st === 'vote' ? '<button class="b go" id="bDvVote">Open the vote</button>' : ''}</div>`;
+  else if (st === 'between') { const w = (g.res || [])[0]; h = `<div class="res">${ref}<div class="msg"><h2>${w ? `${ESC(w.name)} wins the round` : 'Round over'}</h2><p>The picture was ${ESC(g.place || '')}.</p></div></div><div class="acts"><button class="b go" id="bDvRev">See the results</button></div>`; }
+  $('#dock').innerHTML = `<div class="dw">${h}</div>`;
+  partyClock();
+}
+$('#dock').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !G0 || G0.mode !== 'dv') return;
+  if (b.id === 'bDvSub') dvSubmit();
+  else if (b.id === 'bRef') { $('#picImg').src = G0.ref; $('#picCap').innerHTML = '<b>The picture to match</b><small>Find a place that looks like this</small>'; show('#ovPic'); }
+  else if (b.id === 'bDvVote') { drawVote(); show('#ovVote'); }
+  else if (b.id === 'bDvRev') { drawReveal(); show('#ovReveal'); }
+  else if (b.id === 'bDvEnd' && NET.role === 'host' && NET.H) { NET.H.endAt = 0; }
+});
 
 /* both: sending finds, giving up, leaving */
 function submitFind(unv) {
@@ -1937,14 +2307,59 @@ function leaveParty() {
 function closeNet(delay = 0) {
   const p = NET.peer, cs = [NET.conn, ...[...NET.players.values()].map(P => P.conn)].filter(Boolean);
   Object.assign(NET, {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0});
-  document.body.classList.remove('party', 'is-host'); renderBoard(); hideFeed(); clearDots(); stopCountdown(); $('#watchBar').hidden = true;
+  document.body.classList.remove('party', 'is-host'); renderBoard(); hideFeed(); clearDots(); stopCountdown(); $('#watchBar').hidden = true; chatReset();
   const go = () => { for (const c of cs) try { c.close(); } catch (e) {} try { if (p && !p.destroyed) p.destroy(); } catch (e) {} };
   if (delay) setTimeout(go, delay); else go();
 }
 
+
+/* party chat: the host relays every line to everyone (and keeps the last 40 for people who join later) */
+const CH = {log: [], open: false, unread: 0, peekT: 0};
+const cleanChat = s => Array.from(String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 200).join('').trim();
+function hostChat(P, d) {
+  const now = performance.now(), x = cleanChat(d.x); if (!x) return;
+  P.chatHits = (P.chatHits || []).filter(t => now - t < 5000); if (P.chatHits.length >= 5) return;   // 5 lines per 5 s is plenty
+  P.chatHits.push(now);
+  const m = {t: 'chat', pid: P.id, name: P.name, x};
+  NET.chat = (NET.chat || []).concat([{pid: m.pid, name: m.name, x}]).slice(-40);
+  for (const W of NET.players.values()) if (!W.gone) tell(W, m);
+}
+const chatItem = d => { const x = cleanChat(d && d.x); return x ? {pid: String(d.pid || '').slice(0, 12), name: cleanName(d.name) || 'Player', x} : null; };
+function onChat(d) {
+  const m = chatItem(d); if (!m) return;
+  CH.log.push(m); if (CH.log.length > 60) CH.log.shift();
+  drawChat();
+  if (m.pid === NET.me) return;
+  SND.chat();
+  if (!CH.open) { CH.unread++; chatBadge(); chatPeek(m); }
+}
+function onChatLog(d) { CH.log = (Array.isArray(d.m) ? d.m : []).slice(-40).map(chatItem).filter(Boolean); drawChat(); }
+function drawChat() {
+  const ul = $('#chatLog');
+  ul.innerHTML = CH.log.length ? CH.log.map(m => `<li${m.pid === NET.me ? ' class="mine"' : ''}><b>${ESC(m.name)}</b>${ESC(m.x)}</li>`).join('') : '<li class="mute">No messages yet. Say hi!</li>';
+  ul.scrollTop = ul.scrollHeight;
+}
+function chatBadge() { const b = $('#chatN'); b.textContent = CH.unread > 9 ? '9+' : CH.unread; b.hidden = !CH.unread; $('#bChat').setAttribute('aria-label', CH.unread ? `Party chat, ${CH.unread} new` : 'Party chat'); }
+function chatPeek(m) { const el = $('#chatPeek'); el.innerHTML = `<b>${ESC(m.name)}:</b> ${ESC(m.x)}`; el.hidden = true; void el.offsetWidth; el.hidden = false; clearTimeout(CH.peekT); CH.peekT = setTimeout(() => { el.hidden = true; }, 4000); }
+function chatOpen(on) {
+  CH.open = on; $('#chat').hidden = !on; document.body.classList.toggle('chatting', on);
+  if (on) { CH.unread = 0; chatBadge(); $('#chatPeek').hidden = true; drawChat(); if (wide()) $('#chatIn').focus(); }
+}
+function chatReset() { CH.log = []; CH.unread = 0; chatBadge(); chatOpen(false); NET.chat = []; }
+$('#bChat').onclick = () => chatOpen(true);
+$('#bChatX').onclick = () => chatOpen(false);
+$('#chatF').onsubmit = e => {
+  e.preventDefault();
+  const x = cleanChat($('#chatIn').value); if (!x) return;
+  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostChat(P, {x}); }
+  else if (NET.conn && NET.conn.open) try { NET.conn.send({t: 'chat', x}); } catch (e) { toast("Couldn't send that. Check your connection."); return; }
+  else { toast("You're not connected to the party."); return; }
+  $('#chatIn').value = '';
+};
+
 /* lobby and join screens */
 function showLobby() {
-  ['#ovStart', '#ovResults', '#ovJoin', '#ovGuide'].forEach(hide);
+  ['#ovStart', '#ovResults', '#ovJoin', '#ovGuide', '#ovVote', '#ovReveal'].forEach(hide);
   document.body.classList.remove('ingame', 'explore'); $('#bMenu').hidden = true; hideFeed(); stopCountdown();
   if (G0 && G0.party) { if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt); G0 = null; }
   $('#dock').innerHTML = '';
@@ -1962,9 +2377,16 @@ function renderLobby() {
   $('#lbCount').textContent = `(${ps.length})`;
   $('#lbList').innerHTML = ps.map(p => `<li${p.id === NET.me ? ' class="you"' : ''}>${ESC(p.name)}${p.host ? ' <small>host</small>' : ''}${p.id === NET.me ? ' <small>you</small>' : ''}</li>`).join('');
   $('#lbHost').hidden = !host; $('#bLbStart').hidden = !host;
-  $('#segPR').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === NET.cfg.rounds));
-  $('#segPT').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === NET.cfg.secs));
-  $('#lbWait').textContent = host ? (ps.length < 2 ? 'Waiting for friends to join. You can also start on your own.' : `${ps.length} players ready.`) : `Waiting for ${NET.host} to start: ${NET.cfg.rounds} rounds, ${NET.cfg.secs / 60} minutes each.`;
+  const dv = NET.cfg.mode === 'dv';
+  $('#segPM').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === NET.cfg.mode));
+  $('#segPR').innerHTML = (dv ? DV_ROUNDS : HUNT_ROUNDS).map(r => `<button data-r="${r}" aria-pressed="${r === NET.cfg.rounds}">${r}</button>`).join('');
+  $('#segPT').innerHTML = (dv ? DV_SECS : HUNT_SECS).map(s => `<button data-s="${s}" aria-pressed="${s === NET.cfg.secs}">${s / 60} min</button>`).join('');
+  $('#segPV').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === NET.cfg.vsecs));
+  $('#lbVote').hidden = !dv; $('#lbTimeLbl').textContent = dv ? 'Search time' : 'Time per round';
+  $('#lbModeHelp').textContent = dv ? "Everyone gets the same picture and hunts the world for a place that looks like it. Then you all rank each other's finds. Needs 3 or more players." : 'Everyone hunts for the same object at the same time. First to find it gets a bonus.';
+  $('#bLbStart').disabled = dv && ps.length < 3;
+  $('#lbWait').textContent = host ? (dv && ps.length < 3 ? `Déjà View needs at least 3 players (${ps.length} here).` : ps.length < 2 ? 'Waiting for friends to join. You can also start on your own.' : `${ps.length} players ready.`)
+    : NET.phase !== 'lobby' ? "A game is on. You'll join at the next round." : `Waiting for ${NET.host} to start ${dv ? 'Déjà View' : 'a scavenger hunt'}: ${NET.cfg.rounds} rounds, ${NET.cfg.secs / 60} minutes ${dv ? 'to search' : 'each'}.`;
   $('#bLbLeave').textContent = host ? 'Close party' : 'Leave';
   $('#lbFine').textContent = host
     ? `${S.ai.honor ? 'Honor system: finds are not checked by AI and score half.' : `Your ${S.ai.p === 'claude' ? 'Claude' : 'Gemini'} key checks everyone's finds, so it uses your quota.`} Players borrow your Mapillary token for street photos while they're in your party.`
@@ -2012,7 +2434,14 @@ $('#bHost').onclick = async () => {
   openJoin('host');
 };
 $('#bJoinStart').onclick = () => openJoin('join');
-const setCfg = (k, v) => { if (NET.role !== 'host') return; NET.cfg[k] = v; S.party = {rounds: NET.cfg.rounds, secs: NET.cfg.secs}; save(); hostLobby(); };
+const setCfg = (k, v) => {
+  if (NET.role !== 'host') return;
+  const c = NET.cfg; c[k] = v;
+  if (k === 'mode') { const dv = v === 'dv'; if (!(dv ? DV_ROUNDS : HUNT_ROUNDS).includes(c.rounds)) c.rounds = 5; if (!(dv ? DV_SECS : HUNT_SECS).includes(c.secs)) c.secs = dv ? 180 : 300; }
+  S.party = {rounds: c.rounds, secs: c.secs, mode: c.mode, vsecs: c.vsecs}; save(); hostLobby();
+};
+$('#segPM').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('mode', b.dataset.m === 'dv' ? 'dv' : 'hunt'); };
+$('#segPV').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('vsecs', +b.dataset.v); };
 $('#segPR').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('rounds', +b.dataset.r); };
 $('#segPT').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('secs', +b.dataset.s); };
 $('#bLbStart').onclick = hostStart;
