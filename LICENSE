@@ -1,0 +1,14 @@
+Copyright (c) 2026 ItemGuessr. All rights reserved.
+
+This repository and everything in it (the Street Spotter game code, design,
+text, sounds compilation and curated location lists) is proprietary.
+
+No permission is granted to copy, modify, re-host, publish, distribute,
+sublicense or sell any part of it, in whole or in part, without prior written
+permission from ItemGuessr.
+
+You may play the game at https://itemguessr.github.io/itemguessr/.
+
+Third-party components keep their own licences: MapLibre GL JS, MapillaryJS,
+PeerJS, OpenFreeMap / OpenStreetMap data, Google Maps Platform, and the Kenney
+UI Audio pack (CC0).
