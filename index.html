@@ -297,6 +297,44 @@ body.chatting .chatFab{display:none}
 .watch .wn[hidden]{display:none}
 .watch #watchTxt small{margin-left:6px;color:#9aa4ad;font-weight:500}
 #pano{transition:opacity .3s ease-out}#pano.swap{opacity:.25;transition:none}
+.mini{position:absolute;left:10px;top:58px;z-index:5;display:grid;gap:2px;padding:5px;border:0;border-radius:10px;background:rgba(20,23,26,.8);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.mini[hidden]{display:none}body:not(.ingame) .mini{display:none}
+.mini.z5{grid-template-columns:repeat(5,14px);grid-auto-rows:14px}.mini.z7{grid-template-columns:repeat(7,11px);grid-auto-rows:11px}
+.mini i{border-radius:3px;background:rgba(255,255,255,.88)}
+.mini i.got{background:var(--c)}
+.mini i.mk{box-shadow:inset 0 0 0 2px var(--m)}
+.mini i.mt{outline:1.5px dashed var(--m);outline-offset:-1.5px}
+.mini i.tg{box-shadow:0 0 0 2px #ff6a2c;position:relative;z-index:1}
+.mini i.fl{animation:mfl .5s ease-in-out 3}
+@keyframes mfl{50%{transform:scale(1.35);filter:brightness(1.4)}}
+@media(min-width:900px){.mini{left:16px;top:16px}.stage[data-mode=street] .mini{top:232px}.mini.z5{grid-template-columns:repeat(5,16px);grid-auto-rows:16px}.mini.z7{grid-template-columns:repeat(7,13px);grid-auto-rows:13px}}
+@media(max-width:899px){body.ingame.bingo .chatFab{top:222px}body.ingame.bingo .chatPeek{top:228px}body.ingame.bingo .watch{top:166px}}
+#ovCard .card{width:min(720px,100%);max-width:720px}
+.cph{display:flex;align-items:center;justify-content:space-between;gap:10px}.cph h2{margin:0}
+.cps{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 2px;font-weight:700}.cps i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;vertical-align:-1px}
+.cpg{display:grid;gap:5px;margin-top:8px}.cpg.z5{grid-template-columns:repeat(5,1fr)}.cpg.z7{grid-template-columns:repeat(7,1fr);gap:4px}
+.cpc{position:relative;border:2px solid transparent;border-radius:10px;background:rgba(127,127,127,.14)}
+.cpb{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:100%;min-height:70px;padding:5px 3px;border:0;background:none;color:inherit;font:600 11.5px/1.15 Barlow,sans-serif;text-align:center;cursor:pointer}
+.cpb:disabled{cursor:default}
+.cpb .spr{width:34px;height:34px;border-radius:8px}
+.cpb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.cpb small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--mute)}
+.cpg.z7 .cpb{min-height:58px;padding:3px 1px;font-size:10px}.cpg.z7 .cpb .spr{width:26px;height:26px}
+@media(max-width:600px){.cpg.z7 .cpb b{-webkit-line-clamp:1}.cpg.z7 .cpb small{display:none}.cpg.z5 .cpb small{font-size:9px}}
+.cpc.mine,.cpc.theirs{background:color-mix(in srgb,var(--c) 45%,transparent);border-color:var(--c)}
+.cpc.mine small,.cpc.theirs small{color:inherit;font-weight:700}
+.cpc.theirs .spr{opacity:.5}
+.cpc.mk{border-color:var(--acc)}
+.cpc.mt{border-style:dashed;border-color:#3b82f6}
+.cpc.on{border:2px solid #ff6a2c;box-shadow:0 0 0 2px #ff6a2c}
+.cpc.warn{animation:mfl .5s ease-in-out 2}
+.cpc.win{box-shadow:0 0 0 3px #facc15}
+.cpx{position:absolute;top:-7px;right:-7px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:#14171a;color:#fff;font:700 14px/22px Barlow,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.ctabs{display:flex;gap:6px;padding:8px 10px 0}.ctabs[hidden]{display:none}
+.ctabs button{flex:1;min-height:34px;border:0;border-radius:999px;background:#2a3037;color:#cfd6dc;font:700 14px/1 Barlow,sans-serif;cursor:pointer}
+.ctabs button[aria-pressed=true]{background:#fff;color:#14171a}
+.ctabs b{display:inline-block;min-width:18px;margin-left:4px;padding:2px 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px}
+.chatPeek .tg{padding:1px 6px;border-radius:6px;background:#3b82f6;font-size:11px;font-weight:700}
 .cdn{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;font:400 clamp(90px,26vw,200px)/1 'Saira Stencil One',Impact,sans-serif;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
 .cdn.on{animation:cdpop .9s ease-out forwards}.cdn.go{color:var(--acc)}.cdn.warn{color:#ff4d4d}
 @keyframes cdpop{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.92)}}
@@ -366,6 +404,7 @@ body.chatting .chatFab{display:none}
   <div class="board" id="board" aria-label="Party scores"></div>
   <div class="cdn" id="cd" aria-live="assertive"></div>
   <div class="congrats" id="congrats" role="status" hidden><b>🎯 Spot on!</b><span>You found the exact place.</span></div>
+  <button class="mini" id="mini" hidden></button>
   <div class="watch" id="watchBar" role="status" hidden><button class="wn" id="bWatchPrev" aria-label="Watch the previous player">‹</button><span id="watchTxt"></span><button class="wn" id="bWatchNext" aria-label="Watch the next player">›</button><button id="bWatchStop">Stop</button></div>
   <div class="feed" id="feed" role="status" aria-live="polite"><span id="feedImg"></span><span id="feedTxt"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -375,7 +414,8 @@ body.chatting .chatFab{display:none}
 <button class="chatFab" id="bChat" aria-label="Party chat" title="Chat"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/></svg><b id="chatN" hidden></b></button>
 <div class="chatPeek" id="chatPeek" hidden></div>
 <aside class="chat" id="chat" aria-label="Party chat" hidden>
-  <header><b>Party chat</b><button id="bChatX" aria-label="Close chat">×</button></header>
+  <header><b id="chatTitle">Party chat</b><button id="bChatX" aria-label="Close chat">×</button></header>
+  <div class="ctabs" id="chatTabs" hidden></div>
   <ul id="chatLog" aria-live="polite"></ul>
   <form id="chatF"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Say something…" enterkeyhint="send" aria-label="Chat message"><button class="b go" type="submit">Send</button></form>
 </aside>
@@ -460,6 +500,15 @@ body.chatting .chatFab{display:none}
     <p class="mute" id="lbWait" role="status"></p>
     <div class="cta"><button class="b go big" id="bLbStart" data-focus>Start the hunt</button><button class="b big" id="bLbLeave">Leave</button></div>
     <p class="fine" id="lbFine"></p>
+  </div>
+</section>
+
+<section class="ov" id="ovCard" aria-labelledby="cpTitle" hidden>
+  <div class="card cpcard">
+    <div class="cph"><h2 id="cpTitle">Bingo card</h2><button class="b sm" id="bCpClose" aria-label="Close the card">✕</button></div>
+    <div class="cps" id="cpScore"></div>
+    <p class="help" id="cpHelp"></p>
+    <div class="cpg" id="cpGrid"></div>
   </div>
 </section>
 
@@ -1188,7 +1237,7 @@ $('#dock').addEventListener('click', e => {
   if (b.dataset.gp) { openPic(+b.dataset.gp); return; }
   if (b.dataset.watch) { G0.watch === b.dataset.watch ? stopWatch() : watch(b.dataset.watch); return; }
   if (b.dataset.cell) { bgPick(+b.dataset.cell); return; }
-  if (b.id === 'bCardTog') { G0.showCard = !G0.showCard; render(); return; }
+  if (b.id === 'bCardOpen') { G0.warnAt = -1; drawCardPop(true); show('#ovCard'); return; }
   const fn = {
     bHint: () => { const c = G0.cur; if (!c.hint) { c.hint = true; c.showHint = true; } else c.showHint = !c.showHint; render(); },
     bSkip: skip, bFound: onFound, bUndo: undo, bAIset: () => openSetup('ai'),
@@ -1551,7 +1600,11 @@ async function goHotspot(h) {
   } catch (e) { toast(useG() ? "Couldn't reach Google Street View. Try again." : mlyMsg(e)); }
 }
 if (window.maplibregl) {
-  mapG = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [40, 20], zoom: 1.3, attributionControl: {compact: true}, dragRotate: false, pitchWithRotate: false});
+  mapG = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [40, 20], zoom: 1.3, attributionControl: {compact: true}, dragRotate: false, pitchWithRotate: false,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0, maxPitch: 0, antialias: false, refreshExpiredTiles: false});   // sharp enough on phones, much lighter to draw
+  mapG.on('styledata', () => {   // drop the 3D buildings: this is a flat game map
+    try { for (const l of mapG.getStyle().layers || []) if (l.type === 'fill-extrusion') mapG.removeLayer(l.id); } catch (e) {}
+  });
   if (mapG.touchZoomRotate) mapG.touchZoomRotate.disableRotation();
   mapG.on('load', () => { mapReady = true; addCoverage(); });
   mapG.on('click', onMapClick);
@@ -1617,7 +1670,7 @@ $('#qres').onclick = e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('#chat').hidden) { chatOpen(false); return; }
-  for (const s of ['#ovPic', '#ovSetup', '#ovGuide']) if (!$(s).hidden) { hide(s); return; }
+  for (const s of ['#ovPic', '#ovSetup', '#ovGuide', '#ovCard']) if (!$(s).hidden) { hide(s); return; }
   if (!$('#ovJoin').hidden) { $('#bJClose').click(); return; }
   $('#searchPanel').hidden = true;
 });
@@ -1691,6 +1744,7 @@ function hostOnMsg(c, d) {
   else if (d.t === 'pos') hostPos(P, d);
   else if (d.t === 'chat') hostChat(P, d);
   else if (d.t === 'team') hostTeam(P, d.side, false);
+  else if (d.t === 'mark') hostMark(P, d);
   else if (d.t === 'dv_sub') dvSub(P, d);
   else if (d.t === 'dv_ballot') dvBallot(P, d);
   else if (d.t === 'bye') hostLost(c);
@@ -1711,7 +1765,7 @@ function hostHello(c, d) {
   if (live && !P.st) P.st = H.state === 'round' && H.mode !== 'bingo' ? 'hunt' : 'late';
   if (H.mode === 'dv' && !P.st && H.state !== 'lobby' && H.state !== 'over') P.st = H.state === 'round' && !H.tb ? 'hunt' : 'spec';
   tell(P, {t: 'welcome', you: P.id, name: P.name, host: NET.name, mly: mlyToken()});
-  if (NET.chat && NET.chat.length) tell(P, {t: 'chatlog', m: NET.chat.slice(-40)});
+  if (NET.chat && NET.chat.length) tell(P, {t: 'chatlog', m: chatHistory(P)});
   hostLobby();
   if (H.mode === 'dv' && H.state === 'round') tell(P, dvRoundMsg(P));
   if (live) tell(P, roundMsg(P));
@@ -1726,7 +1780,7 @@ const tellAll = (m, except) => { for (const P of NET.players.values()) if (P.id 
 const board = () => [...NET.players.values()].map(p => ({id: p.id, name: p.name, score: p.score, finds: p.finds, st: p.busy ? 'check' : p.st, gone: !!p.gone, host: p.id === 'h', team: p.team || 'A'}));
 function hostLobby() { if (NET.role === 'host' && NET.H) tellAll({t: 'lobby', players: board(), cfg: {rounds: NET.cfg.rounds, secs: NET.cfg.secs, honor: !!S.ai.honor, mode: NET.cfg.mode, vsecs: NET.cfg.vsecs}, phase: NET.H.state}); }
 const roundMsg = P => ({t: 'round', i: NET.H.i, rounds: NET.H.plan.length, oid: NET.H.oid, left: Math.max(0, NET.H.endAt - Date.now()), go: Math.max(0, NET.H.start - Date.now()), secs: NET.cfg.secs, st: P.st, rej: P.rej,
-  ...(NET.H.mode === 'bingo' ? {mode: 'bingo', kind: NET.H.kind, card: NET.H.card, own: NET.H.own, sides: NET.H.sides, side: sideOf(P), maj: NET.H.maj, blocked: NET.H.blocked} : {})});
+  ...(NET.H.mode === 'bingo' ? {mode: 'bingo', kind: NET.H.kind, card: NET.H.card, own: NET.H.own, sides: NET.H.sides, side: sideOf(P), maj: NET.H.maj, blocked: NET.H.blocked, marks: marksFor(P)} : {})});
 function hostStart() {
   const H = NET.H;
   if (NET.role !== 'host' || !H || !(H.state === 'lobby' || H.state === 'over')) return;
@@ -1881,6 +1935,7 @@ function onHostMsg(d) {
     case 'pos': onPos(d); break;
     case 'chat': onChat(d); break;
     case 'bg': onBg(d); break;
+    case 'marks': onMarks(d); break;
     case 'chatlog': onChatLog(d); break;
     case 'dv_round': onDvRound(d); break;
     case 'dv_ok': onDvOk(d); break;
@@ -1915,6 +1970,7 @@ function onLobby(d) {
     } else watchLabel();
   }
   if (G0 && G0.party && G0.mode !== 'dv' && G0.state !== 'over') { syncScore(); if (['found', 'gaveup', 'wait'].includes(G0.state)) render(); }
+  if (CH.open) drawChat();
   renderBoard();
 }
 function syncScore() { if (G0 && G0.mode === 'bingo') return; const me = NET.lobby.find(p => p.id === NET.me); if (me && G0 && G0.party) { G0.score = me.score; $('#sScore').textContent = `${me.score.toLocaleString()} pts`; } }
@@ -1946,6 +2002,7 @@ function onRound(d) {
   G0.warn = 0; G0.timeUp = false; G0.lock = false;
   const go = num(d.go, 5000);
   if (st === 'hunt' && go > 250) { G0.lock = true; render(); const g = G0, ri = G0.i; countdown(go, () => { if (G0 === g && g.i === ri) { g.lock = false; render(); } }); }
+  $('#mini').hidden = true; document.body.classList.remove('bingo');
   if (d.mode === 'bingo') return bgRound(d, st, go);
   G0.mode = 'hunt';
   if (st === 'hunt') toast(`Round ${G0.i + 1} of ${G0.rounds}: find ${o.n}!`);
@@ -1992,7 +2049,7 @@ function onOver(d) {
   if (!NET.role) return;
   if (!G0 || !G0.party) G0 = {party: true, log: [], score: 0, i: 0};
   if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
-  ['#ovVote', '#ovReveal'].forEach(hide);
+  ['#ovVote', '#ovReveal', '#ovCard'].forEach(hide); document.body.classList.remove('bingo');
   Object.assign(G0, {state: 'over', early: !!d.early, stand: (Array.isArray(d.board) ? d.board : []).slice(0, 40).map(cleanP), me: NET.me, code: NET.code,
     bw: d.bw && typeof d.bw === 'object' ? {side: String(d.bw.side || '').slice(0, 12), why: String(d.bw.why || '').slice(0, 10), name: cleanName(d.bw.name) || ''} : null,
     rounds: Math.max(1, num(d.rounds, 10)), endMsg: d.early ? (NET.role === 'host' ? 'You ended the game early.' : `${NET.host} ended the game early.`) : '', rejoin: null, dropped: false});
@@ -2399,9 +2456,23 @@ function bgStart() {
   const now = Date.now(), n = card.length;
   Object.assign(H, {mode: 'bingo', kind, z: K.z, plan: [0], i: 0, used, card, own: Array(n).fill(''), sides, maj: Math.floor(n / 2) + 1, blocked: false, bw: null,
     oid: card[0], state: 'round', start: now + CD_MS, endAt: now + CD_MS + NET.cfg.secs * 1000, nextAt: 0, doneAt: 0, first: false, endMsg: null});
-  for (const P of NET.players.values()) Object.assign(P, {st: 'hunt', rej: 0, rejs: {}, rp: 0, rv: false, pic: '', pos: null, err: -1, busy: false});
+  for (const P of NET.players.values()) Object.assign(P, {st: 'hunt', rej: 0, rejs: {}, rp: 0, rv: false, pic: '', pos: null, err: -1, busy: false, marks: []});
   for (const P of NET.players.values()) tell(P, roundMsg(P));
   hostLobby();
+}
+const MAX_MARKS = 5;
+function marksFor(W) {   // the marks W is allowed to see: their own, plus their teammates' in Team bingo
+  const H = NET.H, out = {};
+  for (const P of NET.players.values()) if (P.marks && P.marks.length && !P.gone && (P.id === W.id || (H.kind === 'team' && sideOf(P) === sideOf(W)))) out[P.id] = P.marks.slice();
+  return out;
+}
+function sendMarks(side) { const H = NET.H; for (const W of NET.players.values()) if (!W.gone && (side == null || sideOf(W) === side || H.kind !== 'team')) tell(W, {t: 'marks', i: H.i, m: marksFor(W)}); }
+function hostMark(P, d) {
+  const H = NET.H; if (!H || H.mode !== 'bingo' || H.state !== 'round' || (d.i | 0) !== H.i) return;
+  const k = d.k | 0; if (!(k >= 0 && k < H.card.length) || H.own[k]) return;
+  P.marks = (P.marks || []).filter(x => x !== k);
+  if (d.on) { P.marks.push(k); while (P.marks.length > MAX_MARKS) P.marks.shift(); }
+  sendMarks(H.kind === 'team' ? sideOf(P) : null);
 }
 const sideName = id => { const s = NET.H.sides.find(x => x.id === id); return s ? s.n : 'Someone'; };
 async function bgJudge(P, d) {
@@ -2435,6 +2506,8 @@ async function bgJudge(P, d) {
   if (NET.H !== H || H.state !== 'round' || P.st !== 'hunt') { hostLobby(); return; }
   if (H.own[k]) { hostLobby(); return tell(P, {t: 'verdict', i, req, err: `Too slow! ${sideName(H.own[k])} claimed it while the referee was checking yours.`, gone: k}); }
   H.own[k] = me; P.finds++; P.score++; P.rv = v;
+  let mk = false; for (const Q of NET.players.values()) if (Q.marks && Q.marks.includes(k)) { Q.marks = Q.marks.filter(x => x !== k); mk = true; }
+  if (mk) sendMarks();
   const line = bgLineSets(H.z).find(l => l.every(x => H.own[x] === me));
   const was = H.blocked; H.blocked = !bgOpen(H.z, H.own);
   tell(P, {t: 'verdict', i, req, ok: true, oid, k, v, seen, pts: 0});
@@ -2477,19 +2550,42 @@ function bgRound(d, st, go) {
   const own = (Array.isArray(d.own) ? d.own : []).slice(0, card.length).map(x => String(x || '').slice(0, 12));
   const sides = (Array.isArray(d.sides) ? d.sides : []).slice(0, 12).map(x => ({id: String(x && x.id || '').slice(0, 12), n: cleanName(x && x.n) || 'Player', c: /^#[0-9a-f]{6}$/i.test(x && x.c) ? x.c : '#64748b'}));
   Object.assign(G0, {mode: 'bingo', kind: d.kind === 'team' ? 'team' : 'bingo', card, z: card.length === 49 ? 7 : 5, own, sides, side: String(d.side || '').slice(0, 12), maj: num(d.maj, 49), blocked: !!d.blocked,
-    cells: card.map(fresh), rounds: card.length, bw: null, showCard: true});
+    cells: card.map(fresh), rounds: card.length, bw: null, mk: cleanMarks(d.marks, card.length), warnAt: -1, flash: {}});
   if (st === 'wait') G0.waitMsg = "This bingo game had already started. You can watch until the next one.";
   bgPick(card.findIndex((_, k) => !own[k]), true);
-  if (st === 'hunt') toast(G0.kind === 'team' ? `You're on the ${TEAMS[G0.side] ? TEAMS[G0.side].n : 'team'}. Tap a square to choose what to hunt.` : 'Tap a square to choose what to hunt. First to a line wins!');
+  if (st === 'hunt') toast(G0.kind === 'team' ? `You're on the ${TEAMS[G0.side] ? TEAMS[G0.side].n : 'team'}. Tap the little card (top left) to choose what to hunt.` : 'Tap the little card (top left) to choose what to hunt. First to a line wins!');
+}
+function cleanMarks(m, n) {
+  const out = {}; if (!m || typeof m !== 'object') return out;
+  for (const [pid, ks] of Object.entries(m).slice(0, 12)) if (Array.isArray(ks)) out[String(pid).slice(0, 12)] = ks.map(x => x | 0).filter(x => x >= 0 && x < n).slice(0, MAX_MARKS);
+  return out;
 }
 const bgMine = () => G0.own.filter(x => x === G0.side).length;
+const myMarks = () => (G0.mk && G0.mk[G0.me]) || [];
+const mateMarks = k => Object.entries(G0.mk || {}).filter(([pid, ks]) => pid !== G0.me && ks.includes(k)).map(([pid]) => { const p = NET.lobby.find(x => x.id === pid); return p ? p.name : 'A teammate'; });
+function sendMark(k, on) {
+  const m = {t: 'mark', i: G0.i, k, on: !!on};
+  const ks = myMarks().filter(x => x !== k); if (on) { ks.push(k); while (ks.length > MAX_MARKS) ks.shift(); }
+  G0.mk = {...(G0.mk || {}), [G0.me]: ks};   // show it straight away; the host's copy follows
+  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostMark(P, m); }
+  else if (NET.conn && NET.conn.open) try { NET.conn.send(m); } catch (e) {}
+}
 function bgPick(k, quiet) {
   if (!G0 || G0.mode !== 'bingo' || !G0.cells[k]) return;
-  if (G0.own[k]) { if (!quiet) toast(G0.own[k] === G0.side ? `You've already got ${G0.card[k].n}.` : `${bgSide(G0.own[k]).n} already claimed ${G0.card[k].n}.`); return; }
+  if (G0.own[k]) { if (!quiet) toast(G0.own[k] === G0.side ? `${G0.kind === 'team' ? 'Your team has' : "You've"} already got ${G0.card[k].n}.` : `${bgSide(G0.own[k]).n} already claimed ${G0.card[k].n}.`); return; }
   if (!quiet && !['hunt', 'reject'].includes(G0.state)) return;
+  if (!quiet) {
+    const who = mateMarks(k);
+    if (who.length && G0.warnAt !== k) { G0.warnAt = k; toast(`${who.join(' and ')} ${who.length > 1 ? 'are' : 'is'} already looking for ${G0.card[k].n}. Tap it again to hunt it anyway.`); drawCardPop(); return; }
+    G0.warnAt = -1; sendMark(k, true); hide('#ovCard');
+  }
   G0.pick = k; G0.cur = G0.cells[k];
   if (G0.state === 'reject') G0.state = 'hunt';
   render();
+}
+function onMarks(d) {
+  if (!G0 || G0.mode !== 'bingo' || (d.i | 0) !== G0.i) return;
+  G0.mk = cleanMarks(d.m, G0.card.length); renderMini(); drawCardPop();
 }
 const bgSide = id => G0.sides.find(x => x.id === id) || {n: 'Someone', c: '#64748b'};
 function bgNext(from) { const n = G0.card.length; for (let j = 1; j <= n; j++) { const c = (from + j) % n; if (!G0.own[c]) return c; } return -1; }
@@ -2497,16 +2593,19 @@ function bgVerdict(d) {
   clearTimeout(G0.wt);
   const k = d.k | 0, o = G0.card[k]; if (!o) return;
   const f = G0.spot || spotNow(), v = !!d.v;
-  G0.own[k] = G0.side;
+  G0.own[k] = G0.side; G0.flash[k] = Date.now(); setTimeout(renderMini, 1700);
   G0.log.push({i: G0.i, o, pts: 0, sec: 0, v, seen: String(d.seen || '').slice(0, 100), spot: f, snap: G0.snap, status: 'found'});
   saveFind(o, f, v, G0.th);
   G0.snap = null; SND.found();
-  toast(`${cap(o.n)} is yours! ✓`);
-  G0.state = 'hunt'; bgPick(bgNext(k), true);
+  toast(`${cap(o.n)} is ${G0.kind === 'team' ? "your team's" : 'yours'}! ✓`);
+  G0.state = 'hunt';
+  const nx = myMarks().find(x => !G0.own[x]);   // next: one of your other marks, if any
+  bgPick(nx != null ? nx : bgNext(k), true);
 }
 function onBg(d) {
   if (!G0 || !G0.party || G0.mode !== 'bingo' || (d.i | 0) !== G0.i || !Array.isArray(d.own) || d.own.length !== G0.card.length) return;
   G0.own = d.own.map(x => String(x || '').slice(0, 12));
+  G0.flash[d.k | 0] = Date.now(); setTimeout(renderMini, 1700);
   const k = d.k | 0, o = G0.card[k], side = String(d.side || ''), mine = side === G0.side;
   if (d.blocked && !G0.blocked) { G0.blocked = true; toast(`Every line is blocked! First to ${G0.maj} squares wins.`); }
   if (o && String(d.pid || '') !== G0.me) {
@@ -2517,7 +2616,8 @@ function onBg(d) {
     const f = $('#feed'); f.classList.add('on'); clearTimeout(feedT); feedT = setTimeout(() => f.classList.remove('on'), 4000);
     if (G0.pick === k && G0.state !== 'check') { const nx = bgNext(k); if (!mine) toast(`${cleanName(d.by) || 'Someone'} took ${o.n}. Pick another square.`); if (nx >= 0) { G0.pick = nx; G0.cur = G0.cells[nx]; } }
   }
-  if (G0.state !== 'check') render(); else renderBoard();
+  if (G0.state !== 'check') render(); else { renderBoard(); renderMini(); }
+  drawCardPop();
 }
 function bgTitle() {
   const w = G0.bw; if (!w || !w.side) return "It's a draw";
@@ -2529,9 +2629,44 @@ function bgSub() {
   const why = {line: 'BINGO: a full line', majority: `first to ${G0.maj} squares`, time: 'most squares when time ran out', left: 'everyone else stopped', done: 'most squares', ended: 'most squares when the host ended it'}[w.why] || '';
   return [why, `${G0.kind === 'team' ? 'your team had' : 'you had'} ${n} square${n === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
 }
+function cellInfo(k) {   // what a square looks like to me: claimed, my target, marked
+  const w = G0.own[k], s = w ? bgSide(w) : null, mine = myMarks().includes(k), mates = mateMarks(k);
+  return {w, s, mine, mates, target: !w && k === G0.pick && ['hunt', 'check', 'reject', 'error'].includes(G0.state), win: !!(G0.bw && G0.bw.line && G0.bw.line.includes(k))};
+}
 const bgCard = pickable => `<div class="bgc z${G0.z}" role="grid" aria-label="Bingo card">${G0.card.map((o, k) => {
-  const w = G0.own[k], s = w ? bgSide(w) : null, on = pickable && k === G0.pick && !w, win = G0.bw && G0.bw.line && G0.bw.line.includes(k);
-  return `<button class="bgq${w ? (w === G0.side ? ' mine' : ' theirs') : ''}${on ? ' on' : ''}${win ? ' win' : ''}" data-cell="${k}"${s ? ` style="--c:${s.c}"` : ''} aria-pressed="${on}" aria-label="${ESC(o.n)}${s ? `, claimed by ${ESC(s.n)}` : ''}" title="${ESC(cap(o.n))}">${spr(o)}<span>${ESC(cap(o.n))}</span></button>`; }).join('')}</div>`;
+  const c = cellInfo(k);
+  return `<button class="bgq${c.w ? (c.w === G0.side ? ' mine' : ' theirs') : ''}${pickable && c.target ? ' on' : ''}${c.win ? ' win' : ''}" data-cell="${k}"${c.s ? ` style="--c:${c.s.c}"` : ''} aria-label="${ESC(o.n)}${c.s ? `, claimed by ${ESC(c.s.n)}` : ''}" title="${ESC(cap(o.n))}">${spr(o)}<span>${ESC(cap(o.n))}</span></button>`; }).join('')}</div>`;
+function renderMini() {
+  const el = $('#mini');
+  if (!G0 || !G0.party || G0.mode !== 'bingo' || !G0.card || G0.state === 'over') { el.hidden = true; document.body.classList.remove('bingo'); return; }
+  document.body.classList.add('bingo');
+  const now = Date.now(), myC = bgSide(G0.side).c;
+  el.hidden = false; el.className = `mini z${G0.z}`;
+  el.innerHTML = G0.card.map((o, k) => {
+    const c = cellInfo(k), fl = now - (G0.flash[k] || 0) < 1500;
+    return `<i class="${c.w ? 'got' : ''}${c.target ? ' tg' : c.mine ? ' mk' : ''}${c.mates.length ? ' mt' : ''}${fl ? ' fl' : ''}"${c.s ? ` style="--c:${c.s.c}"` : ` style="--m:${myC}"`}></i>`; }).join('');
+  el.setAttribute('aria-label', `Bingo card: ${G0.own.filter(Boolean).length} of ${G0.card.length} found. Open the full card.`);
+}
+$('#mini').onclick = () => { if (G0 && G0.mode === 'bingo') { G0.warnAt = -1; drawCardPop(true); show('#ovCard'); } };
+function drawCardPop(force) {
+  if (!G0 || G0.mode !== 'bingo' || (!force && $('#ovCard').hidden)) return;
+  const pickable = ['hunt', 'reject'].includes(G0.state), cnt = {};
+  for (const x of G0.own) if (x) cnt[x] = (cnt[x] || 0) + 1;
+  $('#cpScore').innerHTML = G0.sides.filter(x => cnt[x.id] || x.id === G0.side).map(x => `<span><i style="background:${x.c}"></i>${ESC(x.id === G0.side && G0.kind !== 'team' ? 'You' : x.n)} ${cnt[x.id] || 0}</span>`).join('');
+  $('#cpHelp').textContent = G0.blocked ? `Every line is blocked: first to ${G0.maj} squares wins.` : `First to a full row, column or diagonal wins. You can mark up to ${MAX_MARKS} squares${G0.kind === 'team' ? ' (your team sees them)' : ''}.`;
+  $('#cpGrid').className = `cpg z${G0.z}`;
+  $('#cpGrid').innerHTML = G0.card.map((o, k) => {
+    const c = cellInfo(k);
+    const st = c.w ? (c.w === G0.side ? (G0.kind === 'team' ? 'Your team has it' : 'Yours') : `${c.s.n}`) : c.target ? 'Hunting now' : c.mates.length ? `${c.mates.join(', ')} ${c.mates.length > 1 ? 'are' : 'is'} on it` : c.mine ? 'Marked' : '';
+    return `<div class="cpc${c.w ? (c.w === G0.side ? ' mine' : ' theirs') : ''}${c.target ? ' on' : c.mine ? ' mk' : ''}${c.mates.length ? ' mt' : ''}${G0.warnAt === k ? ' warn' : ''}${c.win ? ' win' : ''}"${c.s ? ` style="--c:${c.s.c}"` : ''}>
+      <button class="cpb" data-cp="${k}"${c.w || !pickable ? ' disabled' : ''} aria-label="${ESC(o.n)}${st ? `: ${ESC(st)}` : ''}">${spr(o)}<b>${ESC(cap(o.n))}</b>${st ? `<small>${ESC(st)}</small>` : ''}</button>
+      ${c.mine && !c.w && !c.target ? `<button class="cpx" data-unmark="${k}" aria-label="Unmark ${ESC(o.n)}">×</button>` : ''}</div>`; }).join('');
+}
+$('#cpGrid').onclick = e => {
+  const u = e.target.closest('[data-unmark]'); if (u) { sendMark(+u.dataset.unmark, false); drawCardPop(); renderMini(); return; }
+  const b = e.target.closest('[data-cp]'); if (b && !b.disabled) bgPick(+b.dataset.cp);
+};
+$('#bCpClose').onclick = () => hide('#ovCard');
 function renderBingo() {
   const c = G0.cur, o = c.o, st = G0.state, host = NET.role === 'host', n = G0.card.length, cnt = {};
   for (const x of G0.own) if (x) cnt[x] = (cnt[x] || 0) + 1;
@@ -2542,11 +2677,11 @@ function renderBingo() {
   const rule = G0.blocked ? `<b>Lines blocked:</b> first to ${G0.maj} squares wins.` : `First to a full line wins (or ${G0.maj} squares if every line gets blocked).`;
   const hunting = NET.lobby.filter(p => !p.gone && (p.st === 'hunt' || p.st === 'check')).length;
   const endB = host ? '<div class="acts"><button class="b" id="bEndRound">End game now</button></div>' : '';
-  const tog = `<button class="b sm" id="bCardTog" aria-expanded="${!!G0.showCard}">${G0.showCard ? 'Hide card' : 'Show card'}</button>`;
+  const tog = `<button class="b sm" id="bCardOpen">Card</button>`;
   let h = '';
   if (st === 'hunt') {
     const armed = Date.now() - (G0.giveArm || 0) < 3000;
-    h = (G0.showCard ? bgCard(true) : '') + `<div class="bgnow"><span>Hunting: <b>${ESC(o.n)}</b><small>${rule}</small></span>${tog}</div>`
+    h = `<div class="bgnow"><span>Hunting: <b>${ESC(o.n)}</b><small>${rule}</small></span>${tog}</div>`
       + (c.showHint ? `<div class="hint"><p>${ESC(o.tip)}</p></div>` : '')
       + `<div class="acts"><button class="b" id="bHint" aria-expanded="${!!c.showHint}">${c.showHint ? 'Hide hint' : 'Hint'}</button><button class="b" id="bGive">${armed ? 'Tap again' : "I'm done"}</button><button class="b go${curImg && !G0.lock ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
   } else if (st === 'check') {
@@ -2559,7 +2694,7 @@ function renderBingo() {
     h = bgCard(false) + `<div class="msg"><h2>${st === 'gaveup' ? "You're out" : 'Watching'}</h2><p>${st === 'gaveup' ? `You claimed ${mine} square${mine === 1 ? '' : 's'}.` : ESC(G0.waitMsg || '')} ${hunting ? `${hunting} still hunting.` : ''}</p>${watchList()}</div>${endB}`;
   }
   $('#dock').innerHTML = `<div class="dw">${h}</div>`;
-  partyClock();
+  partyClock(); renderMini(); drawCardPop();
 }
 
 /* both: sending finds, giving up, leaving */
@@ -2594,53 +2729,69 @@ function closeNet(delay = 0) {
 }
 
 
-/* party chat: the host relays every line to everyone (and keeps the last 40 for people who join later) */
-const CH = {log: [], open: false, unread: 0, peekT: 0};
+/* party chat: the host relays every line (and keeps the last 40 for people who join later).
+   In Team bingo there's also a team channel that only goes to your own team. */
+const CH = {log: [], open: false, un: {all: 0, team: 0}, tab: 'all', peekT: 0};
 const cleanChat = s => Array.from(String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 200).join('').trim();
+const teamChat = () => NET.cfg.mode === 'team';
+const myTeam = () => { const p = NET.lobby.find(x => x.id === NET.me); return p ? p.team || 'A' : 'A'; };
 function hostChat(P, d) {
   const now = performance.now(), x = cleanChat(d.x); if (!x) return;
   P.chatHits = (P.chatHits || []).filter(t => now - t < 5000); if (P.chatHits.length >= 5) return;   // 5 lines per 5 s is plenty
   P.chatHits.push(now);
-  const m = {t: 'chat', pid: P.id, name: P.name, x};
-  NET.chat = (NET.chat || []).concat([{pid: m.pid, name: m.name, x}]).slice(-40);
-  for (const W of NET.players.values()) if (!W.gone) tell(W, m);
+  const team = d.ch === 'team' && teamChat(), tm = P.team || 'A';
+  const m = {t: 'chat', pid: P.id, name: P.name, x, ch: team ? 'team' : 'all'};
+  const rec = {pid: m.pid, name: m.name, x, ch: m.ch, tm};
+  NET.chat = (NET.chat || []).concat([rec]).slice(-60);
+  for (const W of NET.players.values()) if (!W.gone && (!team || (W.team || 'A') === tm)) tell(W, m);
 }
-const chatItem = d => { const x = cleanChat(d && d.x); return x ? {pid: String(d.pid || '').slice(0, 12), name: cleanName(d.name) || 'Player', x} : null; };
+const chatHistory = P => (NET.chat || []).filter(m => m.ch !== 'team' || m.tm === (P.team || 'A')).slice(-40).map(({tm, ...m}) => m);
+const chatItem = d => { const x = cleanChat(d && d.x); return x ? {pid: String(d.pid || '').slice(0, 12), name: cleanName(d.name) || 'Player', x, ch: d.ch === 'team' ? 'team' : 'all'} : null; };
 function onChat(d) {
   const m = chatItem(d); if (!m) return;
-  CH.log.push(m); if (CH.log.length > 60) CH.log.shift();
+  CH.log.push(m); if (CH.log.length > 80) CH.log.shift();
   drawChat();
   if (m.pid === NET.me) return;
   SND.chat();
-  if (!CH.open) { CH.unread++; chatBadge(); chatPeek(m); }
+  if (!CH.open || CH.tab !== m.ch) { CH.un[m.ch]++; chatBadge(); if (!CH.open) chatPeek(m); }
 }
 function onChatLog(d) { CH.log = (Array.isArray(d.m) ? d.m : []).slice(-40).map(chatItem).filter(Boolean); drawChat(); }
 function drawChat() {
-  const ul = $('#chatLog');
-  ul.innerHTML = CH.log.length ? CH.log.map(m => `<li${m.pid === NET.me ? ' class="mine"' : ''}><b>${ESC(m.name)}</b>${ESC(m.x)}</li>`).join('') : '<li class="mute">No messages yet. Say hi!</li>';
+  const tabs = teamChat(); if (!tabs) CH.tab = 'all';
+  $('#chatTabs').hidden = !tabs;
+  if (tabs) {
+    const tn = TEAMS[myTeam()].n;
+    $('#chatTabs').innerHTML = [['team', tn], ['all', 'Everyone']].map(([k, l]) => `<button data-ch="${k}" aria-pressed="${CH.tab === k}">${ESC(l)}${CH.un[k] ? ` <b>${CH.un[k] > 9 ? '9+' : CH.un[k]}</b>` : ''}</button>`).join('');
+  }
+  $('#chatTitle').textContent = tabs ? 'Chat' : 'Party chat';
+  $('#chatIn').placeholder = tabs && CH.tab === 'team' ? 'Message your team…' : 'Say something…';
+  const ul = $('#chatLog'), L = CH.log.filter(m => m.ch === CH.tab || (!tabs && m.ch === 'all'));
+  ul.innerHTML = L.length ? L.map(m => `<li${m.pid === NET.me ? ' class="mine"' : ''}><b>${ESC(m.name)}</b>${ESC(m.x)}</li>`).join('') : `<li class="mute">${CH.tab === 'team' ? 'Only your team sees this. Plan your hunt!' : 'No messages yet. Say hi!'}</li>`;
   ul.scrollTop = ul.scrollHeight;
 }
-function chatBadge() { const b = $('#chatN'); b.textContent = CH.unread > 9 ? '9+' : CH.unread; b.hidden = !CH.unread; $('#bChat').setAttribute('aria-label', CH.unread ? `Party chat, ${CH.unread} new` : 'Party chat'); }
-function chatPeek(m) { const el = $('#chatPeek'); el.innerHTML = `<b>${ESC(m.name)}:</b> ${ESC(m.x)}`; el.hidden = true; void el.offsetWidth; el.hidden = false; clearTimeout(CH.peekT); CH.peekT = setTimeout(() => { el.hidden = true; }, 4000); }
+function chatBadge() { const n = CH.un.all + CH.un.team, b = $('#chatN'); b.textContent = n > 9 ? '9+' : n; b.hidden = !n; $('#bChat').setAttribute('aria-label', n ? `Party chat, ${n} new` : 'Party chat'); }
+function chatPeek(m) { const el = $('#chatPeek'); el.innerHTML = `${m.ch === 'team' ? '<span class="tg">Team</span> ' : ''}<b>${ESC(m.name)}:</b> ${ESC(m.x)}`; el.hidden = true; void el.offsetWidth; el.hidden = false; clearTimeout(CH.peekT); CH.peekT = setTimeout(() => { el.hidden = true; }, 4000); }
 function chatOpen(on) {
   CH.open = on; $('#chat').hidden = !on; document.body.classList.toggle('chatting', on);
-  if (on) { CH.unread = 0; chatBadge(); $('#chatPeek').hidden = true; drawChat(); if (wide()) $('#chatIn').focus(); }
+  if (on) { if (teamChat()) { if (CH.un.team && !CH.un.all) CH.tab = 'team'; else if (CH.un.all && !CH.un.team) CH.tab = 'all'; else if (!CH.seenTeam) CH.tab = 'team'; CH.seenTeam = true; } CH.un[CH.tab] = 0; chatBadge(); $('#chatPeek').hidden = true; drawChat(); if (wide()) $('#chatIn').focus(); }
 }
-function chatReset() { CH.log = []; CH.unread = 0; chatBadge(); chatOpen(false); NET.chat = []; }
+function chatReset() { CH.log = []; CH.un = {all: 0, team: 0}; CH.tab = 'all'; CH.seenTeam = false; chatBadge(); chatOpen(false); NET.chat = []; }
 $('#bChat').onclick = () => chatOpen(true);
 $('#bChatX').onclick = () => chatOpen(false);
+$('#chatTabs').onclick = e => { const b = e.target.closest('[data-ch]'); if (!b) return; CH.tab = b.dataset.ch; CH.un[CH.tab] = 0; chatBadge(); drawChat(); };
 $('#chatF').onsubmit = e => {
   e.preventDefault();
   const x = cleanChat($('#chatIn').value); if (!x) return;
-  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostChat(P, {x}); }
-  else if (NET.conn && NET.conn.open) try { NET.conn.send({t: 'chat', x}); } catch (e) { toast("Couldn't send that. Check your connection."); return; }
+  const ch = teamChat() && CH.tab === 'team' ? 'team' : 'all';
+  if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostChat(P, {x, ch}); }
+  else if (NET.conn && NET.conn.open) try { NET.conn.send({t: 'chat', x, ch}); } catch (e) { toast("Couldn't send that. Check your connection."); return; }
   else { toast("You're not connected to the party."); return; }
   $('#chatIn').value = '';
 };
 
 /* lobby and join screens */
 function showLobby() {
-  ['#ovStart', '#ovResults', '#ovJoin', '#ovGuide', '#ovVote', '#ovReveal'].forEach(hide);
+  ['#ovStart', '#ovResults', '#ovJoin', '#ovGuide', '#ovVote', '#ovReveal', '#ovCard'].forEach(hide); document.body.classList.remove('bingo');
   document.body.classList.remove('ingame', 'explore'); $('#bMenu').hidden = true; hideFeed(); stopCountdown();
   if (G0 && G0.party) { if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt); G0 = null; }
   $('#dock').innerHTML = '';
