@@ -249,6 +249,8 @@ body.party.ingame .board{display:flex}
 .ghost span{margin:16px 0 0 -4px;padding:1px 6px;border-radius:6px;background:#f97316;color:#fff;font:600 12px/1.3 Barlow,sans-serif;white-space:nowrap}
 .chatFab{position:fixed;left:max(10px,env(safe-area-inset-left));top:58%;z-index:1100;display:none;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#14171a;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
 body.party .chatFab{display:grid}
+@media (max-width:899px){body.ingame .chatFab{top:118px}body.ingame .chatPeek{top:124px}}
+body:not(.ingame) .chatFab{top:max(12px,env(safe-area-inset-top))}body:not(.ingame) .chatPeek{top:max(18px,calc(env(safe-area-inset-top) + 6px))}
 body.chatting .chatFab{display:none}
 .chatFab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chatFab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font:700 12px/20px Barlow,sans-serif;text-align:center}
@@ -270,6 +272,31 @@ body.chatting .chatFab{display:none}
 .chatPeek[hidden]{display:none}
 .chatPeek b{color:#fdba74}
 @keyframes peek{0%{opacity:0;transform:translateX(-6px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
+.bgc{display:grid;gap:4px;width:100%;max-width:640px;margin-bottom:8px}
+.bgc.z5{grid-template-columns:repeat(5,1fr)}.bgc.z7{grid-template-columns:repeat(7,1fr);gap:3px}
+.bgq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:3px 2px;border:2px solid transparent;border-radius:9px;background:rgba(127,127,127,.15);color:inherit;font:600 11px/1.1 Barlow,sans-serif;text-align:center;cursor:pointer;overflow:hidden}
+.bgq .spr{width:26px;height:26px;border-radius:7px}
+.bgq span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bgc.z7 .bgq{min-height:38px;padding:2px 1px;border-radius:7px}.bgc.z7 .bgq .spr{width:22px;height:22px;border-radius:6px}
+.bgc.z7 .bgq span:last-child{display:none}
+@media (max-width:899px){.bgc.z5 .bgq span:last-child{display:none}.bgc.z5 .bgq{min-height:44px}.bgc.z5 .bgq .spr{width:30px;height:30px}}
+@media (min-width:900px){.bgc.z7 .bgq{min-height:44px}.bgc.z7 .bgq .spr{width:28px;height:28px}}
+.bgq.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.bgq.mine,.bgq.theirs{background:color-mix(in srgb,var(--c) 55%,transparent);border-color:var(--c);cursor:default}
+.bgq.theirs .spr{opacity:.45}
+.bgq.mine::after{content:'✓';position:absolute;right:3px;top:1px;font:800 13px/1 Barlow,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bgq.theirs::after{content:'✕';position:absolute;right:3px;top:1px;font:800 12px/1 Barlow,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bgq.win{outline:3px solid #facc15;outline-offset:-1px}
+.bgnow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:15px}
+.bgnow small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
+.tm{margin-left:4px;min-height:28px;padding:0 12px;border:0;border-radius:999px;color:#fff;font:700 13px/1 Barlow,sans-serif;cursor:pointer}
+.tm.tA{background:#ef4444}.tm.tB{background:#3b82f6}.tm:disabled{cursor:default;opacity:.85}
+.feed .sw{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;vertical-align:-1px}
+.cdn.bingo{color:#facc15;font-size:clamp(56px,17vw,150px)}
+.watch .wn{width:34px;min-height:34px;padding:0;font-size:20px;line-height:1}
+.watch .wn[hidden]{display:none}
+.watch #watchTxt small{margin-left:6px;color:#9aa4ad;font-weight:500}
+#pano{transition:opacity .3s ease-out}#pano.swap{opacity:.25;transition:none}
 .cdn{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;font:400 clamp(90px,26vw,200px)/1 'Saira Stencil One',Impact,sans-serif;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
 .cdn.on{animation:cdpop .9s ease-out forwards}.cdn.go{color:var(--acc)}.cdn.warn{color:#ff4d4d}
 @keyframes cdpop{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.92)}}
@@ -339,7 +366,7 @@ body.chatting .chatFab{display:none}
   <div class="board" id="board" aria-label="Party scores"></div>
   <div class="cdn" id="cd" aria-live="assertive"></div>
   <div class="congrats" id="congrats" role="status" hidden><b>🎯 Spot on!</b><span>You found the exact place.</span></div>
-  <div class="watch" id="watchBar" role="status" hidden><span id="watchTxt"></span><button id="bWatchStop">Stop</button></div>
+  <div class="watch" id="watchBar" role="status" hidden><button class="wn" id="bWatchPrev" aria-label="Watch the previous player">‹</button><span id="watchTxt"></span><button class="wn" id="bWatchNext" aria-label="Watch the next player">›</button><button id="bWatchStop">Stop</button></div>
   <div class="feed" id="feed" role="status" aria-live="polite"><span id="feedImg"></span><span id="feedTxt"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
@@ -424,9 +451,9 @@ body.chatting .chatFab{display:none}
     <h2 class="sh">Players <span class="mute" id="lbCount"></span></h2>
     <ul class="plist" id="lbList"></ul>
     <div id="lbHost">
-      <div class="row"><span class="lbl">Game</span><div class="seg" id="segPM"><button data-m="hunt">Scavenger hunt</button><button data-m="dv">Déjà View</button></div></div>
+      <div class="row"><span class="lbl">Game</span><div class="seg" id="segPM"><button data-m="hunt">Scavenger hunt</button><button data-m="bingo">Bingo</button><button data-m="team">Team bingo</button><button data-m="dv">Déjà View</button></div></div>
       <p class="help" id="lbModeHelp"></p>
-      <div class="row"><span class="lbl">Rounds</span><div class="seg" id="segPR"><button data-r="3">3</button><button data-r="5">5</button><button data-r="10">10</button></div></div>
+      <div class="row" id="lbRounds"><span class="lbl">Rounds</span><div class="seg" id="segPR"><button data-r="3">3</button><button data-r="5">5</button><button data-r="10">10</button></div></div>
       <div class="row" id="lbVote"><span class="lbl">Voting time</span><div class="seg" id="segPV"><button data-v="45">45 s</button><button data-v="60">1 min</button><button data-v="90">90 s</button></div></div>
       <div class="row"><span class="lbl" id="lbTimeLbl">Time per round</span><div class="seg" id="segPT"><button data-s="180">3 min</button><button data-s="300">5 min</button><button data-s="480">8 min</button></div></div>
     </div>
@@ -520,7 +547,7 @@ try {
 } catch (e) {}
 S.found = S.found || {}; S.recent = Array.isArray(S.recent) ? S.recent : []; S.ai.k = S.ai.k || {}; S.ai.m = S.ai.m || {};
 S.name = typeof S.name === 'string' ? S.name.slice(0, 16) : '';
-S.party = S.party && [3, 5, 8, 10].includes(+S.party.rounds) && [120, 180, 300, 480].includes(+S.party.secs) ? {rounds: +S.party.rounds, secs: +S.party.secs, mode: S.party.mode === 'dv' ? 'dv' : 'hunt', vsecs: [45, 60, 90].includes(+S.party.vsecs) ? +S.party.vsecs : 60} : {rounds: 5, secs: 300, mode: 'hunt', vsecs: 60};
+S.party = S.party && [3, 5, 8, 10].includes(+S.party.rounds) && [120, 180, 300, 480, 900, 1800, 3600].includes(+S.party.secs) ? {rounds: +S.party.rounds, secs: +S.party.secs, mode: ['dv', 'bingo', 'team'].includes(S.party.mode) ? S.party.mode : 'hunt', vsecs: [45, 60, 90].includes(+S.party.vsecs) ? +S.party.vsecs : 60} : {rounds: 5, secs: 300, mode: 'hunt', vsecs: 60};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Your browser is out of space for saved finds.'); } };
 /* live party connection (see "party mode" further down). A guest borrows the host's Mapillary token, in memory only. */
 const NET = {role: '', peer: null, conn: null, code: '', me: '', mly: '', host: '', name: '', lobby: [], phase: '', cfg: {rounds: 5, secs: 300, honor: false}, players: new Map(), H: null, last: 0, hb: 0, rc: 0, seq: 0};
@@ -1110,6 +1137,7 @@ function render() {
   $('#dock').innerHTML = `<div class="dw">${h}</div>`;
 }
 function renderParty() {
+  if (G0.mode === 'bingo') return renderBingo();
   const c = G0.cur, o = c.o, st = G0.state, host = NET.role === 'host';
   $('#sRound').textContent = `Round ${G0.i + 1}/${G0.rounds}`;
   $('#sScore').textContent = `${(G0.score || 0).toLocaleString()} pts`;
@@ -1159,6 +1187,8 @@ $('#dock').addEventListener('click', e => {
   if (b.dataset.hs) { if (!G0.party) goHotspot(G0.cur.o.hs[+b.dataset.hs]); return; }
   if (b.dataset.gp) { openPic(+b.dataset.gp); return; }
   if (b.dataset.watch) { G0.watch === b.dataset.watch ? stopWatch() : watch(b.dataset.watch); return; }
+  if (b.dataset.cell) { bgPick(+b.dataset.cell); return; }
+  if (b.id === 'bCardTog') { G0.showCard = !G0.showCard; render(); return; }
   const fn = {
     bHint: () => { const c = G0.cur; if (!c.hint) { c.hint = true; c.showHint = true; } else c.showHint = !c.showHint; render(); },
     bSkip: skip, bFound: onFound, bUndo: undo, bAIset: () => openSetup('ai'),
@@ -1169,7 +1199,7 @@ $('#dock').addEventListener('click', e => {
     bNext: () => { G0.i++; nextRound(); },
     bGive: () => {
       if (Date.now() - (G0.giveArm || 0) < 3000) return partyGiveUp();
-      G0.giveArm = Date.now(); render(); toast('Tap again to give up this round.');
+      G0.giveArm = Date.now(); render(); toast(G0.mode === 'bingo' ? "Tap again if you're done hunting." : 'Tap again to give up this round.');
       setTimeout(() => { if (G0 && G0.party && G0.state === 'hunt') render(); }, 3100);
     },
     bEndRound: () => { if (NET.role === 'host') hostEndRound(); },
@@ -1207,10 +1237,10 @@ function showResults() {
   if (party) {
     const st = standings(), k0 = st.findIndex(p => p.id === G0.me), mine = st[k0], k = mine ? st.filter(p => p.score > mine.score).length : k0, dvm = G0.mode === 'dv';
     const host = NET.role === 'host' && NET.code === G0.code, guest = NET.role === 'guest' && NET.code === G0.code;
-    $('#rTitle').textContent = G0.early ? 'Party ended' : 'Party results';
+    $('#rTitle').textContent = G0.mode === 'bingo' && G0.bw ? bgTitle() : G0.early ? 'Party ended' : 'Party results';
     $('#rScore').textContent = (mine ? mine.score : G0.score || 0).toLocaleString();
-    $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', dvm ? `${mine ? mine.finds : 0} first-place votes` : `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
-    $('#rStand').innerHTML = st.map(p => `<li${p.id === G0.me ? ' class="you"' : ''}><span>${ESC(p.name)}${p.id === G0.me ? ' (you)' : ''}</span><small>${dvm ? `${p.finds} ★` : `${p.finds} found`}</small><b>${p.score.toLocaleString()}</b></li>`).join('');
+    $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', dvm ? `${mine ? mine.finds : 0} first-place votes` : G0.mode === 'bingo' ? bgSub() : `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
+    $('#rStand').innerHTML = st.map(p => `<li${p.id === G0.me ? ' class="you"' : ''}><span>${ESC(p.name)}${p.id === G0.me ? ' (you)' : ''}</span><small>${dvm ? `${p.finds} ★` : G0.mode === 'bingo' ? `${G0.kind === 'team' ? `${TEAMS[p.team].n} · ` : ''}${p.finds} squares` : `${p.finds} found`}</small><b>${p.score.toLocaleString()}</b></li>`).join('');
     $('#rStand').hidden = !st.length; $('#rLogH').hidden = !L.length;
     const gal = G0.gallery || [];
     $('#rGal').innerHTML = gal.map((g, k) => `<button data-gp="${k}" aria-label="See ${ESC(g.name)}'s photo"><img src="${g.pic}" alt=""><span><b>${ESC(g.name)}${g.id === G0.me ? ' (you)' : ''}</b><small>Round ${g.i + 1} · ${ESC(g.o.n)} · +${g.pts.toLocaleString()}</small></span></button>`).join('');
@@ -1236,7 +1266,7 @@ function showResults() {
   show('#ovResults');
 }
 function resultText() {
-  if (G0.party) return [`Street Spotter party, ${G0.rounds} rounds`, ...standings().map((p, k) => `${k + 1}. ${p.name}: ${p.score.toLocaleString()} pts (${p.finds} found)`),
+  if (G0.party) return [G0.mode === 'bingo' ? `Street Spotter ${G0.kind === 'team' ? 'team bingo' : 'bingo'}: ${G0.bw ? bgTitle() : 'game over'}` : `Street Spotter party, ${G0.rounds} rounds`, ...standings().map((p, k) => G0.mode === 'bingo' ? `${k + 1}. ${p.name}: ${p.finds} squares` : `${k + 1}. ${p.name}: ${p.score.toLocaleString()} pts (${p.finds} found)`),
     ...G0.log.filter(x => x.status === 'found' && x.spot).map(x => `${x.v ? '✓' : '•'} I found ${x.o.n} in ${fmt(x.sec * 1000)}: ${spotURL(x.spot)}`)].join('\n');
   const got = G0.log.filter(x => x.status === 'found').length;
   return [`Street Spotter: ${G0.score.toLocaleString()} pts (${got}/${G0.rounds} found)`, ...G0.log.map(x => x.status === 'found' && x.spot
@@ -1621,12 +1651,12 @@ const PEER_OPTS = {debug: 0, config: {iceServers: [
   {urls: 'stun:stun.l.google.com:19302'},
   ...(RELAY_SERVERS.length ? RELAY_SERVERS : [{urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp'}])]}};
 const newPeer = id => id ? new Peer(id, PEER_OPTS) : new Peer(PEER_OPTS);
-const cleanP = p => { p = p && typeof p === 'object' ? p : {}; return {id: String(p.id || '').slice(0, 12), name: cleanName(p.name) || 'Player', score: num(p.score, 1e7), finds: num(p.finds, 99), st: ST.includes(p.st) ? p.st : '', gone: !!p.gone, host: !!p.host}; };
+const cleanP = p => { p = p && typeof p === 'object' ? p : {}; return {id: String(p.id || '').slice(0, 12), name: cleanName(p.name) || 'Player', score: num(p.score, 1e7), finds: num(p.finds, 99), st: ST.includes(p.st) ? p.st : '', gone: !!p.gone, host: !!p.host, team: p.team === 'B' ? 'B' : 'A'}; };
 
 /* host: runs the party */
 function hostParty(name) {
   closeNet();
-  const me = {id: 'h', name, conn: null, score: 0, finds: 0, st: '', rej: 0, rp: 0, rv: false, busy: false, err: -1, seen: performance.now()};
+  const me = {id: 'h', team: 'A', name, conn: null, score: 0, finds: 0, st: '', rej: 0, rp: 0, rv: false, busy: false, err: -1, seen: performance.now()};
   Object.assign(NET, {role: 'host', name, me: 'h', host: name, cfg: {...S.party, honor: !!S.ai.honor}, players: new Map([['h', me]]),
     H: {state: 'lobby', i: 0, plan: [], used: new Set(), oid: '', start: 0, endAt: 0, nextAt: 0, doneAt: 0, first: false, endMsg: null}});
   document.body.classList.add('party', 'is-host');
@@ -1660,6 +1690,7 @@ function hostOnMsg(c, d) {
   else if (d.t === 'giveup') hostGiveUp(P, d);
   else if (d.t === 'pos') hostPos(P, d);
   else if (d.t === 'chat') hostChat(P, d);
+  else if (d.t === 'team') hostTeam(P, d.side, false);
   else if (d.t === 'dv_sub') dvSub(P, d);
   else if (d.t === 'dv_ballot') dvBallot(P, d);
   else if (d.t === 'bye') hostLost(c);
@@ -1672,11 +1703,12 @@ function hostHello(c, d) {
     let n = name, k = 2;
     while (all.some(p => low(p.name) === low(n))) n = `${name.slice(0, 13)} ${k++}`;
     P = {id: `p${++NET.seq}`, name: n, score: 0, finds: 0, st: '', rej: 0, rp: 0, rv: false, busy: false, err: -1};
+    const tc = teamCount([...NET.players.values()].filter(p => !p.gone)); P.team = tc.B < tc.A ? 'B' : 'A';
     NET.players.set(P.id, P);
   }
   Object.assign(P, {conn: c, gone: false, seen: performance.now()});
   const H = NET.H, live = H.mode !== 'dv' && (H.state === 'round' || H.state === 'between');
-  if (live && !P.st) P.st = H.state === 'round' ? 'hunt' : 'late';
+  if (live && !P.st) P.st = H.state === 'round' && H.mode !== 'bingo' ? 'hunt' : 'late';
   if (H.mode === 'dv' && !P.st && H.state !== 'lobby' && H.state !== 'over') P.st = H.state === 'round' && !H.tb ? 'hunt' : 'spec';
   tell(P, {t: 'welcome', you: P.id, name: P.name, host: NET.name, mly: mlyToken()});
   if (NET.chat && NET.chat.length) tell(P, {t: 'chatlog', m: NET.chat.slice(-40)});
@@ -1691,13 +1723,16 @@ function tell(P, m) {
   if (!P.gone && P.conn && P.conn.open) try { P.conn.send(m); } catch (e) {}
 }
 const tellAll = (m, except) => { for (const P of NET.players.values()) if (P.id !== except) tell(P, m); };
-const board = () => [...NET.players.values()].map(p => ({id: p.id, name: p.name, score: p.score, finds: p.finds, st: p.busy ? 'check' : p.st, gone: !!p.gone, host: p.id === 'h'}));
+const board = () => [...NET.players.values()].map(p => ({id: p.id, name: p.name, score: p.score, finds: p.finds, st: p.busy ? 'check' : p.st, gone: !!p.gone, host: p.id === 'h', team: p.team || 'A'}));
 function hostLobby() { if (NET.role === 'host' && NET.H) tellAll({t: 'lobby', players: board(), cfg: {rounds: NET.cfg.rounds, secs: NET.cfg.secs, honor: !!S.ai.honor, mode: NET.cfg.mode, vsecs: NET.cfg.vsecs}, phase: NET.H.state}); }
-const roundMsg = P => ({t: 'round', i: NET.H.i, rounds: NET.H.plan.length, oid: NET.H.oid, left: Math.max(0, NET.H.endAt - Date.now()), go: Math.max(0, NET.H.start - Date.now()), secs: NET.cfg.secs, st: P.st, rej: P.rej});
+const roundMsg = P => ({t: 'round', i: NET.H.i, rounds: NET.H.plan.length, oid: NET.H.oid, left: Math.max(0, NET.H.endAt - Date.now()), go: Math.max(0, NET.H.start - Date.now()), secs: NET.cfg.secs, st: P.st, rej: P.rej,
+  ...(NET.H.mode === 'bingo' ? {mode: 'bingo', kind: NET.H.kind, card: NET.H.card, own: NET.H.own, sides: NET.H.sides, side: sideOf(P), maj: NET.H.maj, blocked: NET.H.blocked} : {})});
 function hostStart() {
   const H = NET.H;
   if (NET.role !== 'host' || !H || !(H.state === 'lobby' || H.state === 'over')) return;
   if (NET.cfg.mode === 'dv') return dvStart();
+  if (!aiReady()) return openSetup('ai', "Set up the AI referee (or tick the honor system) first. It checks everyone's finds.");
+  if (isBg(NET.cfg.mode)) return bgStart();
   if (!aiReady()) return openSetup('ai', "Set up the AI referee (or tick the honor system) first. It checks everyone's finds.");
   H.mode = 'hunt';
   H.plan = PLAN[NET.cfg.rounds].map(v => v === 9 ? (Math.random() < .35 ? 3 : 2) : v);
@@ -1719,6 +1754,7 @@ async function refereeT(o, url) {
   finally { clearTimeout(t); }
 }
 async function hostJudge(P, d) {
+  if (NET.H && NET.H.mode === 'bingo') return bgJudge(P, d);
   const H = NET.H, i = H ? H.i : -1, o = H && byId(H.oid), req = d.req | 0;
   if (NET.role !== 'host' || !o || H.state !== 'round' || (d.i | 0) !== i || P.st !== 'hunt') return;
   if (P.busy) return tell(P, {t: 'verdict', i, req, err: 'Still checking your last photo. Wait a moment, then try again.'});
@@ -1759,6 +1795,7 @@ function hostGiveUp(P, d) {
 }
 function hostEndRound() {
   const H = NET.H; if (NET.role !== 'host' || !H || H.state !== 'round') return;
+  if (H.mode === 'bingo') return bgFinish('ended');
   for (const P of NET.players.values()) { if (P.st === 'hunt') P.st = 'late'; P.busy = false; }
   const last = H.i + 1 >= H.plan.length, wait = last ? 6000 : 9000;
   H.state = 'between'; H.nextAt = Date.now() + wait;
@@ -1775,7 +1812,7 @@ function hostOver(early) {
   const H = NET.H; if (NET.role !== 'host' || !H || !['round', 'vote', 'between'].includes(H.state)) return;
   for (const P of NET.players.values()) P.busy = false;
   H.state = 'over';
-  tellAll({t: 'over', board: board(), early: !!early, rounds: H.plan.length, mode: H.mode || 'hunt'});
+  tellAll({t: 'over', board: board(), early: !!early, rounds: H.mode === 'bingo' ? H.card.length : H.plan.length, mode: H.mode || 'hunt', ...(H.mode === 'bingo' ? {bw: H.bw || null, kind: H.kind} : {})});
   hostLobby();
 }
 function hostToLobby() {
@@ -1803,6 +1840,7 @@ function hostTick() {
     if (p && p.disconnected && !p.destroyed && pn - NET.rc > 5000) { NET.rc = pn; try { p.reconnect(); } catch (e) {} }
   }
   if (H.mode === 'dv') return dvTick(now, ps);
+  if (H.mode === 'bingo') return bgTick(now, ps);
   if (H.state === 'round') {
     const busy = ps.some(p => p.busy), done = !busy && ps.every(p => p.gone || p.st !== 'hunt');
     H.doneAt = done ? H.doneAt || now + 2500 : 0;
@@ -1842,6 +1880,7 @@ function onHostMsg(d) {
     case 'bye': onBye(d); break;
     case 'pos': onPos(d); break;
     case 'chat': onChat(d); break;
+    case 'bg': onBg(d); break;
     case 'chatlog': onChatLog(d); break;
     case 'dv_round': onDvRound(d); break;
     case 'dv_ok': onDvOk(d); break;
@@ -1862,23 +1901,31 @@ function onLobby(d) {
   const before = NET.lobby.filter(p => !p.gone).length;
   NET.lobby = (Array.isArray(d.players) ? d.players : []).slice(0, 40).map(cleanP);
   const c = d.cfg && typeof d.cfg === 'object' ? d.cfg : {};
-  NET.cfg = {rounds: [3, 5, 8, 10].includes(+c.rounds) ? +c.rounds : 5, secs: [120, 180, 300, 480].includes(+c.secs) ? +c.secs : 300, honor: !!c.honor, mode: c.mode === 'dv' ? 'dv' : 'hunt', vsecs: [45, 60, 90].includes(+c.vsecs) ? +c.vsecs : 60};
+  NET.cfg = {rounds: [3, 5, 8, 10].includes(+c.rounds) ? +c.rounds : 5, secs: [120, 180, 300, 480, 900, 1800, 3600].includes(+c.secs) ? +c.secs : 300, honor: !!c.honor, mode: ['dv', 'bingo', 'team'].includes(c.mode) ? c.mode : 'hunt', vsecs: [45, 60, 90].includes(+c.vsecs) ? +c.vsecs : 60};
   NET.phase = ['lobby', 'round', 'vote', 'between', 'over'].includes(d.phase) ? d.phase : 'lobby';
   if (before && NET.lobby.filter(p => !p.gone).length > before) SND.pop();
   const inGame = !!(G0 && G0.party), shown = !$('#ovLobby').hidden;
   if (NET.phase === 'lobby' || !inGame) { if ((inGame && NET.phase === 'lobby') || !shown) showLobby(); else renderLobby(); }
   if (G0 && G0.party && G0.mode === 'dv' && G0.state !== 'over') { syncScore(); render(); }
-  if (G0 && G0.party && G0.watch) { const w = NET.lobby.find(p => p.id === G0.watch); if (!w || w.gone || !(w.st === 'hunt' || w.st === 'check')) { const n = w ? w.name : 'They'; stopWatch(); toast(`${n} is done. Pick someone else to watch.`); } }
+  if (G0 && G0.party && G0.watch) {
+    const w = NET.lobby.find(p => p.id === G0.watch);
+    if (!w || w.gone || !(w.st === 'hunt' || w.st === 'check')) {   // they finished: move on to someone still hunting
+      const n = w ? w.name : 'They', nx = hunters()[0];
+      if (nx && DONE.includes(G0.state)) { watch(nx.id); toast(`${n} is done. Now watching ${nx.name}.`); } else { stopWatch(); toast(`${n} is done. Nobody else is hunting.`); }
+    } else watchLabel();
+  }
   if (G0 && G0.party && G0.mode !== 'dv' && G0.state !== 'over') { syncScore(); if (['found', 'gaveup', 'wait'].includes(G0.state)) render(); }
   renderBoard();
 }
-function syncScore() { const me = NET.lobby.find(p => p.id === NET.me); if (me && G0 && G0.party) { G0.score = me.score; $('#sScore').textContent = `${me.score.toLocaleString()} pts`; } }
+function syncScore() { if (G0 && G0.mode === 'bingo') return; const me = NET.lobby.find(p => p.id === NET.me); if (me && G0 && G0.party) { G0.score = me.score; $('#sScore').textContent = `${me.score.toLocaleString()} pts`; } }
 function renderBoard() {
   const el = $('#board');
   if (!NET.role) { el.innerHTML = ''; return; }
   const ps = NET.lobby.filter(p => !p.gone).sort((a, b) => b.score - a.score), me = ps.find(p => p.id === NET.me), ic = {found: '✓', out: '✗', late: '✗', check: '…'};
   let vis = ps.slice(0, 6); if (me && !vis.includes(me)) vis = [...ps.slice(0, 5), me];
-  el.innerHTML = vis.map(p => `<span class="pc s-${p.st}${p.id === NET.me ? ' you' : ''}"><span class="pn">${ESC(p.name)}</span><b>${p.score.toLocaleString()}</b>${ic[p.st] ? `<i>${ic[p.st]}</i>` : ''}</span>`).join('')
+  const bg = G0 && G0.party && G0.mode === 'bingo' && G0.card && G0.state !== 'over';
+  el.innerHTML = vis.map(p => { const c = bg ? bgColor(G0.kind === 'team' ? p.team : p.id) : '';
+    return `<span class="pc s-${p.st}${p.id === NET.me ? ' you' : ''}"${c ? ` style="box-shadow:inset 5px 0 0 ${c}"` : ''}><span class="pn">${ESC(p.name)}</span><b>${bg ? `${p.finds} sq` : p.score.toLocaleString()}</b>${!bg && ic[p.st] ? `<i>${ic[p.st]}</i>` : ''}</span>`; }).join('')
     + (ps.length > vis.length ? `<span class="pc cd">+${ps.length - vis.length} more</span>` : '') + (NET.code ? `<span class="pc cd">Code ${NET.code}</span>` : '');
 }
 function onRound(d) {
@@ -1899,10 +1946,13 @@ function onRound(d) {
   G0.warn = 0; G0.timeUp = false; G0.lock = false;
   const go = num(d.go, 5000);
   if (st === 'hunt' && go > 250) { G0.lock = true; render(); const g = G0, ri = G0.i; countdown(go, () => { if (G0 === g && g.i === ri) { g.lock = false; render(); } }); }
+  if (d.mode === 'bingo') return bgRound(d, st, go);
+  G0.mode = 'hunt';
   if (st === 'hunt') toast(`Round ${G0.i + 1} of ${G0.rounds}: find ${o.n}!`);
 }
 function onVerdict(d) {
   if (!G0 || !G0.party || (d.i | 0) !== G0.i || !['hunt', 'check', 'reject', 'error'].includes(G0.state)) return;
+  if (d.ok && G0.mode === 'bingo') return bgVerdict(d);
   if (d.ok) {   // the host has scored it, so it counts even if this screen gave up waiting
     clearTimeout(G0.wt);
     const o = G0.cur.o, f = G0.spot || spotNow(), v = !!d.v;
@@ -1912,12 +1962,13 @@ function onVerdict(d) {
   }
   if (G0.state !== 'check' || (d.req | 0) !== G0.req) return;
   clearTimeout(G0.wt);
-  if (d.err) { G0.errUnv = !!d.unv; return oops(String(d.err).slice(0, 240), !!d.errKey); }
+  if (d.err) { G0.errUnv = !!d.unv; G0.errGone = d.gone != null; return oops(String(d.err).slice(0, 240), !!d.errKey); }
   G0.cur.rej++; G0.seen = String(d.seen || '').slice(0, 100); G0.state = 'reject'; render(); SND.nope();
 }
 let feedT;
 function onFeed(d) {
   const o = byId(d.oid); if (!o || !G0 || !G0.party || (d.i | 0) !== G0.i) return;
+  if (G0.mode === 'bingo') return bgFeed(d, o);
   const th = okImg(d.th, 1e5);
   $('#feedImg').innerHTML = th ? `<img src="${th}" alt="">` : spr(o);
   $('#feedTxt').innerHTML = `<b>${ESC(cleanName(d.name) || 'Someone')}</b> found it!${d.first ? ' <span class="badge v">First</span>' : ''}<small>+${num(d.pts, 1e5).toLocaleString()} pts${d.v ? '' : ' · unverified'}</small>`;
@@ -1943,6 +1994,7 @@ function onOver(d) {
   if (G0.abort) G0.abort.abort(); clearTimeout(G0.wt);
   ['#ovVote', '#ovReveal'].forEach(hide);
   Object.assign(G0, {state: 'over', early: !!d.early, stand: (Array.isArray(d.board) ? d.board : []).slice(0, 40).map(cleanP), me: NET.me, code: NET.code,
+    bw: d.bw && typeof d.bw === 'object' ? {side: String(d.bw.side || '').slice(0, 12), why: String(d.bw.why || '').slice(0, 10), name: cleanName(d.bw.name) || ''} : null,
     rounds: Math.max(1, num(d.rounds, 10)), endMsg: d.early ? (NET.role === 'host' ? 'You ended the game early.' : `${NET.host} ended the game early.`) : '', rejoin: null, dropped: false});
   document.body.classList.remove('ingame'); $('#searchPanel').hidden = true; $('#toast').classList.remove('on'); hideFeed(); clearDots(); $('#watchBar').hidden = true;
   showResults();
@@ -1972,7 +2024,7 @@ const HUNTING = ['hunt', 'check', 'reject', 'error'], DONE = ['found', 'gaveup',
 const fnum = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
 let posT = 0, posLast = '', hoverLL = null;
 const r6 = v => Math.round(v * 1e6) / 1e6;
-function sendPos(delay = 250) {   // a few times a second while hunting: street view + look direction, or the map camera + cursor
+function sendPos(delay = 150) {   // a few times a second while hunting: street view + look direction, or the map camera + cursor
   if (posT || !G0 || !G0.party || !HUNTING.includes(G0.state)) return;
   posT = setTimeout(() => {
     posT = 0;
@@ -2001,7 +2053,7 @@ function clearDots() { for (const k of Object.keys(dots)) { try { dots[k].remove
 function hideGhost() { if (ghost) { try { ghost.remove(); } catch (e) {} ghost = null; } }
 
 /* smoothing: markers glide and the followed camera turns instead of jumping between updates */
-const SM = {pano: '', pov: null, raf: 0};
+const SM = {pano: '', pov: null, raf: 0, cam: null, fly: 0};
 function glide(mk, ll) {   // ll = [lng, lat]
   if (!mk._ll) { mk._ll = ll.slice(); mk.setLngLat(ll); return; }
   mk._to = ll; smKick();
@@ -2016,6 +2068,11 @@ function smStep() {
     else { mk._ll = [mk._ll[0] + dl * .22, mk._ll[1] + dt * .22]; more = true; }
     mk.setLngLat(mk._ll);
   }
+  if (SM.cam && mapG && mapG.getCenter && G0 && G0.watch && performance.now() > SM.fly) {   // glide the map camera
+    const c = mapG.getCenter(), z = mapG.getZoom(), t = SM.cam, dl = t.c[0] - c.lng, dt = t.c[1] - c.lat, dz = t.z - z;
+    if (Math.abs(dl) + Math.abs(dt) < 1e-6 * 2 ** (20 - Math.min(20, z)) && Math.abs(dz) < .01) { mapG.jumpTo({center: t.c, zoom: t.z}); SM.cam = null; }
+    else { mapG.jumpTo({center: [c.lng + dl * .2, c.lat + dt * .2], zoom: z + dz * .2}); more = true; }
+  } else if (SM.cam && performance.now() <= SM.fly) more = true;
   if (SM.pov && GS.pano && G0 && G0.watch) {
     const c = GS.pano.getPov() || {heading: 0, pitch: 0}, cz = GS.pano.getZoom() || 1, t = SM.pov;
     const dh = ((t.h - (c.heading || 0)) % 360 + 540) % 360 - 180, dp = t.p - (c.pitch || 0), dz = t.z - cz;
@@ -2034,13 +2091,13 @@ function onPos(d) {
     if (!dots[pid]) { const el = document.createElement('div'); el.className = 'pdot'; el.innerHTML = `<i></i><span>${ESC(o.name)}</span>`; el.onclick = ev => { ev.stopPropagation(); watch(pid); }; dots[pid] = new maplibregl.Marker({element: el}).setLngLat([o.ln, o.la]).addTo(mapG); }
     glide(dots[pid], [o.ln, o.la]);
   }
-  if (G0.watch === pid) follow(o);
+  if (G0.watch === pid) { const was = SM.lastV; follow(o); if (was !== o.v) watchLabel(); SM.lastV = o.v; }
   if (fresh) render();
 }
 function follow(o, first) {
   if (o.v) {   // they're on the map, choosing where to go: show their view and cursor
     setMode('map');
-    if (o.mc && mapG) mapG.easeTo({center: [o.mc[1], o.mc[0]], zoom: o.mc[2], duration: first ? 0 : 350, easing: t => t});
+    if (o.mc && mapG) camTo([o.mc[1], o.mc[0]], o.mc[2], first);
     if (o.cu && mapG && window.maplibregl) {
       if (!ghost) { const el = document.createElement('div'); el.className = 'ghost'; el.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 2.5 19 13l-6.6 1.1L9 20.5z"/></svg><span>${ESC(o.name)}</span>`; ghost = new maplibregl.Marker({element: el, anchor: 'top-left'}).setLngLat([o.cu[1], o.cu[0]]).addTo(mapG); ghost._ll = [o.cu[1], o.cu[0]]; }
       else glide(ghost, [o.cu[1], o.cu[0]]);
@@ -2053,19 +2110,42 @@ function follow(o, first) {
   setMode('street');
   if (o.g) {
     const p = gPano();
-    if (SM.pano !== o.id) { SM.pano = o.id; SM.pov = null; p.setPano(o.id); p.setVisible(true); p.setPov({heading: o.h, pitch: o.p}); p.setZoom(o.z || 1); }   // a new spot: cut straight to it
+    if (SM.pano !== o.id) { if (SM.pano && !first) blink(); SM.pano = o.id; SM.pov = null; p.setPano(o.id); p.setVisible(true); p.setPov({heading: o.h, pitch: o.p}); p.setZoom(o.z || 1); }   // a new spot: cut straight to it
     else { SM.pov = {h: o.h, p: o.p, z: o.z || 1}; smKick(); }   // same spot: turn smoothly
   }
-  else if (SM.pano !== o.id && initViewer()) { SM.pano = o.id; viewer.moveTo(o.id).catch(() => {}); }
+  else if (SM.pano !== o.id && initViewer()) { if (SM.pano && !first) blink(); SM.pano = o.id; viewer.moveTo(o.id).catch(() => {}); }
 }
+function camTo(c, z, first) {   // small moves glide frame by frame; big jumps fly
+  if (!mapG.getCenter || first) { mapG.jumpTo ? mapG.jumpTo({center: c, zoom: z}) : mapG.easeTo({center: c, zoom: z, duration: 0}); SM.cam = null; return; }
+  const cur = mapG.getCenter(), cz = mapG.getZoom(), px = Math.hypot(c[0] - cur.lng, c[1] - cur.lat) / 360 * 512 * 2 ** cz;
+  if (px > 1500 || Math.abs(z - cz) > 3) { SM.cam = {c, z}; SM.fly = performance.now() + 1300; mapG.flyTo({center: c, zoom: z, duration: 1200}); smKick(); return; }
+  SM.cam = {c, z}; smKick();
+}
+function blink() { const p = $('#pano'); p.classList.add('swap'); void p.offsetWidth; setTimeout(() => p.classList.remove('swap'), 70); }
+const hunters = () => NET.lobby.filter(p => !p.gone && p.id !== (G0 && G0.me) && (p.st === 'hunt' || p.st === 'check') && G0 && G0.others && G0.others[p.id]);
+function watchLabel() {
+  if (!G0 || !G0.watch) return;
+  const o = G0.others && G0.others[G0.watch], p = NET.lobby.find(x => x.id === G0.watch); if (!o) return;
+  const where = p && p.st === 'check' ? 'checking a find…' : o.v ? 'on the map' : 'in Street View';
+  const prog = G0.mode === 'bingo' && G0.card && p ? ` · ${p.finds} squares` : '';
+  $('#watchTxt').innerHTML = `Watching ${ESC(o.name)}<small>${where}${prog}</small>`;
+  const many = hunters().length > 1; $('#bWatchPrev').hidden = $('#bWatchNext').hidden = !many;
+}
+function watchStep(dir) {
+  const hs = hunters(); if (!hs.length) return;
+  const k = hs.findIndex(p => p.id === G0.watch);
+  watch(hs[((k < 0 ? 0 : k + dir) % hs.length + hs.length) % hs.length].id);
+}
+$('#bWatchPrev').onclick = () => watchStep(-1);
+$('#bWatchNext').onclick = () => watchStep(1);
 function watch(pid) {
   if (!G0 || !G0.party || !DONE.includes(G0.state)) return;
   const o = G0.others && G0.others[pid]; if (!o) return;
-  if (G0.watch !== pid) { SM.pano = ''; SM.pov = null; hideGhost(); }
-  G0.watch = pid; $('#watchTxt').textContent = `Watching ${o.name}`; $('#watchBar').hidden = false;
+  if (G0.watch !== pid) { SM.pano = ''; SM.pov = null; SM.cam = null; hideGhost(); }
+  G0.watch = pid; $('#watchBar').hidden = false; watchLabel();
   follow(o, true); render();
 }
-function stopWatch() { if (G0) G0.watch = ''; SM.pano = ''; SM.pov = null; hideGhost(); $('#watchBar').hidden = true; if (G0 && G0.party && DONE.includes(G0.state)) render(); }
+function stopWatch() { if (G0) G0.watch = ''; SM.pano = ''; SM.pov = null; SM.cam = null; hideGhost(); $('#watchBar').hidden = true; if (G0 && G0.party && DONE.includes(G0.state)) render(); }
 $('#bWatchStop').onclick = stopWatch;
 const watchList = () => {
   const hs = NET.lobby.filter(p => !p.gone && p.id !== G0.me && (p.st === 'hunt' || p.st === 'check') && G0.others && G0.others[p.id]);
@@ -2282,11 +2362,211 @@ $('#dock').addEventListener('click', e => {
   else if (b.id === 'bDvEnd' && NET.role === 'host' && NET.H) { NET.H.endAt = 0; }
 });
 
+
+/* Bingo (lockout). One shared card: the first side to spot a square claims it and nobody else can take it.
+   First side to a full row, column or diagonal wins. Once every line is blocked, first to a majority of squares wins.
+   'bingo' = everyone for themselves on a 5×5 card; 'team' = Red vs Blue (1 to 3 a side) on a 7×7 card. */
+const isBg = m => m === 'bingo' || m === 'team';
+const BG_SECS = [900, 1800, 3600];
+const BG_KIND = {bingo: {z: 5, mix: [11, 10, 4]}, team: {z: 7, mix: [20, 20, 9]}};
+const TEAMS = {A: {n: 'Red team', c: '#ef4444'}, B: {n: 'Blue team', c: '#3b82f6'}};
+const BG_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#64748b', '#84cc16', '#06b6d4', '#d946ef'];
+const teamCount = ps => ({A: ps.filter(p => (p.team || 'A') === 'A').length, B: ps.filter(p => p.team === 'B').length});
+const sideOf = P => NET.H && NET.H.kind === 'team' ? P.team || 'A' : P.id;
+function bgColor(side) { const s = G0 && G0.sides && G0.sides.find(x => x.id === side); return s ? s.c : ''; }
+const bgLineSets = z => {
+  const L = [];
+  for (let r = 0; r < z; r++) { L.push(Array.from({length: z}, (_, k) => r * z + k)); L.push(Array.from({length: z}, (_, k) => k * z + r)); }
+  L.push(Array.from({length: z}, (_, k) => k * z + k)); L.push(Array.from({length: z}, (_, k) => k * z + z - 1 - k));
+  return L;
+};
+const bgOpen = (z, own) => bgLineSets(z).some(l => new Set(l.map(k => own[k]).filter(Boolean)).size <= 1);   // a line someone could still finish
+function hostTeam(P, side, byHost) {
+  const H = NET.H; if (NET.role !== 'host' || !H || H.state !== 'lobby' && H.state !== 'over') return;
+  if (!byHost && P.id === 'h') return;
+  P.team = side === 'B' ? 'B' : 'A'; hostLobby();
+}
+function bgStart() {
+  const H = NET.H, kind = NET.cfg.mode === 'team' ? 'team' : 'bingo', K = BG_KIND[kind], used = new Set();
+  const ps = [...NET.players.values()].filter(p => !p.gone), tc = teamCount(ps);
+  if (kind === 'team' && !(tc.A >= 1 && tc.B >= 1 && tc.A <= 3 && tc.B <= 3)) { toast(tc.A > 3 || tc.B > 3 ? 'Teams can have at most 3 players.' : 'Team bingo needs at least one player on each team.'); return; }
+  const card = [];
+  K.mix.forEach((n, t) => { for (let k = 0; k < n; k++) card.push(pick(t, used).id); });
+  for (let k = card.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [card[k], card[j]] = [card[j], card[k]]; }
+  for (const [id, P] of NET.players) if (P.gone) NET.players.delete(id); else Object.assign(P, {score: 0, finds: 0});
+  const sides = kind === 'team' ? ['A', 'B'].map(id => ({id, n: TEAMS[id].n, c: TEAMS[id].c}))
+    : [...NET.players.values()].map((P, k) => ({id: P.id, n: P.name, c: BG_COLORS[k % BG_COLORS.length]}));
+  const now = Date.now(), n = card.length;
+  Object.assign(H, {mode: 'bingo', kind, z: K.z, plan: [0], i: 0, used, card, own: Array(n).fill(''), sides, maj: Math.floor(n / 2) + 1, blocked: false, bw: null,
+    oid: card[0], state: 'round', start: now + CD_MS, endAt: now + CD_MS + NET.cfg.secs * 1000, nextAt: 0, doneAt: 0, first: false, endMsg: null});
+  for (const P of NET.players.values()) Object.assign(P, {st: 'hunt', rej: 0, rejs: {}, rp: 0, rv: false, pic: '', pos: null, err: -1, busy: false});
+  for (const P of NET.players.values()) tell(P, roundMsg(P));
+  hostLobby();
+}
+const sideName = id => { const s = NET.H.sides.find(x => x.id === id); return s ? s.n : 'Someone'; };
+async function bgJudge(P, d) {
+  const H = NET.H, i = H.i, req = d.req | 0, oid = typeof d.oid === 'string' ? d.oid : '', k = H.card.indexOf(oid), o = byId(oid), me = sideOf(P);
+  if (NET.role !== 'host' || H.state !== 'round' || (d.i | 0) !== i || P.st !== 'hunt') return;
+  P.rejs = P.rejs || {};
+  if (!o || k < 0) return tell(P, {t: 'verdict', i, req, err: "That isn't on the card."});
+  if (H.own[k]) return tell(P, {t: 'verdict', i, req, err: H.own[k] === me ? 'Your side already has that square. Pick another.' : `${sideName(H.own[k])} already claimed that square. Pick another.`, gone: k});
+  if (P.busy) return tell(P, {t: 'verdict', i, req, err: 'Still checking your last photo. Wait a moment, then try again.'});
+  const shot = okImg(d.shot, 2e6), th = okImg(d.th, 1e5), sp = d.spot && typeof d.spot === 'object' ? d.spot : {};
+  if (!shot || !(sp.g ? okPano(sp.iid) : okId(sp.iid))) return tell(P, {t: 'verdict', i, req, err: "Your photo didn't arrive. Try again."});
+  if (d.unv && P.err !== i) return tell(P, {t: 'verdict', i, req, err: "Only finds the referee couldn't check can be logged unverified."});
+  P.busy = true; hostLobby();
+  let v = false, seen = '';
+  if (!d.unv && !S.ai.honor) {
+    let r;
+    try { r = await refereeT(o, shot); }
+    catch (e) {
+      P.busy = false;
+      if (NET.H === H && H.state === 'round') { P.err = i; tell(P, {t: 'verdict', i, req, err: P.id === 'h' ? netMsg(e) : `The host's AI referee couldn't check it. ${netMsg(e)}`, errKey: P.id === 'h' && !!e.key, unv: true}); hostLobby(); }
+      return;
+    }
+    if (!r.ok) {
+      P.busy = false;
+      if (NET.H === H && H.state === 'round') { P.rejs[oid] = (P.rejs[oid] || 0) + 1; tell(P, {t: 'verdict', i, req, ok: false, seen: r.seen}); hostLobby(); }
+      return;
+    }
+    v = true; seen = r.seen;
+  }
+  P.busy = false; P.err = -1;
+  if (NET.H !== H || H.state !== 'round' || P.st !== 'hunt') { hostLobby(); return; }
+  if (H.own[k]) { hostLobby(); return tell(P, {t: 'verdict', i, req, err: `Too slow! ${sideName(H.own[k])} claimed it while the referee was checking yours.`, gone: k}); }
+  H.own[k] = me; P.finds++; P.score++; P.rv = v;
+  const line = bgLineSets(H.z).find(l => l.every(x => H.own[x] === me));
+  const was = H.blocked; H.blocked = !bgOpen(H.z, H.own);
+  tell(P, {t: 'verdict', i, req, ok: true, oid, k, v, seen, pts: 0});
+  tellAll({t: 'bg', i, own: H.own, k, side: me, by: P.name, pid: P.id, th, blocked: H.blocked});
+  if (line) return bgWin(me, 'line', line);
+  const cnt = bgCounts();
+  if (H.blocked) {
+    const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+    if (cnt[me] >= H.maj) return bgWin(me, 'majority');
+    if (!was && best && best[1] >= H.maj) return bgWin(best[0], 'majority');
+  }
+  hostLobby();
+}
+function bgCounts() { const c = {}; for (const s of NET.H.sides) c[s.id] = 0; for (const x of NET.H.own) if (x) c[x] = (c[x] || 0) + 1; return c; }
+function bgWin(side, why, line) {
+  const H = NET.H; if (!H || H.mode !== 'bingo' || H.state !== 'round') return;
+  H.bw = {side, why, name: side ? sideName(side) : '', line: line || null};
+  hostOver(false);
+}
+function bgFinish(why) {   // time ran out, everyone stopped or the host ended it: most squares wins
+  const H = NET.H; if (!H || H.mode !== 'bingo' || H.state !== 'round') return;
+  const c = Object.entries(bgCounts()).sort((a, b) => b[1] - a[1]);
+  const top = c.length && c[0][1] > 0 && (c.length < 2 || c[0][1] > c[1][1]) ? c[0][0] : '';
+  bgWin(top, why);
+}
+function bgTick(now, ps) {
+  const H = NET.H; if (H.state !== 'round') return;
+  const busy = ps.some(p => p.busy);
+  if (now >= H.endAt && (!busy || now >= H.endAt + 30000)) return bgFinish('time');
+  if (busy || now < H.start) return;
+  const act = new Set(ps.filter(p => !p.gone && p.st === 'hunt').map(sideOf));
+  if (!act.size) return bgFinish('done');
+  if (act.size === 1 && H.sides.length > 1) bgWin([...act][0], 'left');
+}
+
+/* bingo, every player's side */
+function bgRound(d, st, go) {
+  const card = (Array.isArray(d.card) ? d.card : []).map(byId);
+  if (![25, 49].includes(card.length) || card.some(x => !x)) return;
+  const own = (Array.isArray(d.own) ? d.own : []).slice(0, card.length).map(x => String(x || '').slice(0, 12));
+  const sides = (Array.isArray(d.sides) ? d.sides : []).slice(0, 12).map(x => ({id: String(x && x.id || '').slice(0, 12), n: cleanName(x && x.n) || 'Player', c: /^#[0-9a-f]{6}$/i.test(x && x.c) ? x.c : '#64748b'}));
+  Object.assign(G0, {mode: 'bingo', kind: d.kind === 'team' ? 'team' : 'bingo', card, z: card.length === 49 ? 7 : 5, own, sides, side: String(d.side || '').slice(0, 12), maj: num(d.maj, 49), blocked: !!d.blocked,
+    cells: card.map(fresh), rounds: card.length, bw: null, showCard: true});
+  if (st === 'wait') G0.waitMsg = "This bingo game had already started. You can watch until the next one.";
+  bgPick(card.findIndex((_, k) => !own[k]), true);
+  if (st === 'hunt') toast(G0.kind === 'team' ? `You're on the ${TEAMS[G0.side] ? TEAMS[G0.side].n : 'team'}. Tap a square to choose what to hunt.` : 'Tap a square to choose what to hunt. First to a line wins!');
+}
+const bgMine = () => G0.own.filter(x => x === G0.side).length;
+function bgPick(k, quiet) {
+  if (!G0 || G0.mode !== 'bingo' || !G0.cells[k]) return;
+  if (G0.own[k]) { if (!quiet) toast(G0.own[k] === G0.side ? `You've already got ${G0.card[k].n}.` : `${bgSide(G0.own[k]).n} already claimed ${G0.card[k].n}.`); return; }
+  if (!quiet && !['hunt', 'reject'].includes(G0.state)) return;
+  G0.pick = k; G0.cur = G0.cells[k];
+  if (G0.state === 'reject') G0.state = 'hunt';
+  render();
+}
+const bgSide = id => G0.sides.find(x => x.id === id) || {n: 'Someone', c: '#64748b'};
+function bgNext(from) { const n = G0.card.length; for (let j = 1; j <= n; j++) { const c = (from + j) % n; if (!G0.own[c]) return c; } return -1; }
+function bgVerdict(d) {
+  clearTimeout(G0.wt);
+  const k = d.k | 0, o = G0.card[k]; if (!o) return;
+  const f = G0.spot || spotNow(), v = !!d.v;
+  G0.own[k] = G0.side;
+  G0.log.push({i: G0.i, o, pts: 0, sec: 0, v, seen: String(d.seen || '').slice(0, 100), spot: f, snap: G0.snap, status: 'found'});
+  saveFind(o, f, v, G0.th);
+  G0.snap = null; SND.found();
+  toast(`${cap(o.n)} is yours! ✓`);
+  G0.state = 'hunt'; bgPick(bgNext(k), true);
+}
+function onBg(d) {
+  if (!G0 || !G0.party || G0.mode !== 'bingo' || (d.i | 0) !== G0.i || !Array.isArray(d.own) || d.own.length !== G0.card.length) return;
+  G0.own = d.own.map(x => String(x || '').slice(0, 12));
+  const k = d.k | 0, o = G0.card[k], side = String(d.side || ''), mine = side === G0.side;
+  if (d.blocked && !G0.blocked) { G0.blocked = true; toast(`Every line is blocked! First to ${G0.maj} squares wins.`); }
+  if (o && String(d.pid || '') !== G0.me) {
+    const th = okImg(d.th, 1e5), s = bgSide(side), who = ESC(cleanName(d.by) || 'Someone');
+    $('#feedImg').innerHTML = th ? `<img src="${th}" alt="">` : spr(o);
+    $('#feedTxt').innerHTML = `<b>${who}</b> claimed ${ESC(o.n)}<small><span class="sw" style="background:${s.c}"></span>${ESC(s.n)}${mine && G0.kind === 'team' ? ' (your team)' : ''}</small>`;
+    SND.ding();
+    const f = $('#feed'); f.classList.add('on'); clearTimeout(feedT); feedT = setTimeout(() => f.classList.remove('on'), 4000);
+    if (G0.pick === k && G0.state !== 'check') { const nx = bgNext(k); if (!mine) toast(`${cleanName(d.by) || 'Someone'} took ${o.n}. Pick another square.`); if (nx >= 0) { G0.pick = nx; G0.cur = G0.cells[nx]; } }
+  }
+  if (G0.state !== 'check') render(); else renderBoard();
+}
+function bgTitle() {
+  const w = G0.bw; if (!w || !w.side) return "It's a draw";
+  if (w.side === G0.side) return G0.kind === 'team' ? 'Your team wins!' : 'You win!';
+  return `${w.name} wins`;
+}
+function bgSub() {
+  const w = G0.bw || {}, n = G0.own ? G0.own.filter(x => x === G0.side).length : 0;
+  const why = {line: 'BINGO: a full line', majority: `first to ${G0.maj} squares`, time: 'most squares when time ran out', left: 'everyone else stopped', done: 'most squares', ended: 'most squares when the host ended it'}[w.why] || '';
+  return [why, `${G0.kind === 'team' ? 'your team had' : 'you had'} ${n} square${n === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
+}
+const bgCard = pickable => `<div class="bgc z${G0.z}" role="grid" aria-label="Bingo card">${G0.card.map((o, k) => {
+  const w = G0.own[k], s = w ? bgSide(w) : null, on = pickable && k === G0.pick && !w, win = G0.bw && G0.bw.line && G0.bw.line.includes(k);
+  return `<button class="bgq${w ? (w === G0.side ? ' mine' : ' theirs') : ''}${on ? ' on' : ''}${win ? ' win' : ''}" data-cell="${k}"${s ? ` style="--c:${s.c}"` : ''} aria-pressed="${on}" aria-label="${ESC(o.n)}${s ? `, claimed by ${ESC(s.n)}` : ''}" title="${ESC(cap(o.n))}">${spr(o)}<span>${ESC(cap(o.n))}</span></button>`; }).join('')}</div>`;
+function renderBingo() {
+  const c = G0.cur, o = c.o, st = G0.state, host = NET.role === 'host', n = G0.card.length, cnt = {};
+  for (const x of G0.own) if (x) cnt[x] = (cnt[x] || 0) + 1;
+  const mine = cnt[G0.side] || 0;
+  if (G0.own[G0.pick] && st !== 'check') { const nx = bgNext(G0.pick); if (nx >= 0) { G0.pick = nx; G0.cur = G0.cells[nx]; return renderBingo(); } }
+  $('#sRound').textContent = G0.kind === 'team' ? `Red ${cnt.A || 0} · Blue ${cnt.B || 0}` : `Bingo · ${mine}/${G0.maj}`;
+  $('#sScore').textContent = G0.kind === 'team' ? `${G0.side === 'B' ? 'Blue' : 'Red'} team` : `${mine} sq`;
+  const rule = G0.blocked ? `<b>Lines blocked:</b> first to ${G0.maj} squares wins.` : `First to a full line wins (or ${G0.maj} squares if every line gets blocked).`;
+  const hunting = NET.lobby.filter(p => !p.gone && (p.st === 'hunt' || p.st === 'check')).length;
+  const endB = host ? '<div class="acts"><button class="b" id="bEndRound">End game now</button></div>' : '';
+  const tog = `<button class="b sm" id="bCardTog" aria-expanded="${!!G0.showCard}">${G0.showCard ? 'Hide card' : 'Show card'}</button>`;
+  let h = '';
+  if (st === 'hunt') {
+    const armed = Date.now() - (G0.giveArm || 0) < 3000;
+    h = (G0.showCard ? bgCard(true) : '') + `<div class="bgnow"><span>Hunting: <b>${ESC(o.n)}</b><small>${rule}</small></span>${tog}</div>`
+      + (c.showHint ? `<div class="hint"><p>${ESC(o.tip)}</p></div>` : '')
+      + `<div class="acts"><button class="b" id="bHint" aria-expanded="${!!c.showHint}">${c.showHint ? 'Hide hint' : 'Hint'}</button><button class="b" id="bGive">${armed ? 'Tap again' : "I'm done"}</button><button class="b go${curImg && !G0.lock ? '' : ' dim'}" id="bFound">Found it!</button></div>`;
+  } else if (st === 'check') {
+    h = `<div class="res">${photo('<span class="scan"></span>')}<div class="msg"><h2>Checking your photo…</h2><p>${NET.cfg.honor ? 'Claiming your square.' : `The AI referee is looking for ${ESC(o.n)}.`}</p></div></div>`;
+  } else if (st === 'reject') {
+    h = `<div class="res">${photo('<span class="stamp no">Nope</span>')}<div class="msg"><h2>Not quite</h2><p>AI sees: “${ESC(G0.seen || 'something else')}”.</p></div></div><div class="acts"><button class="b go" id="bKeep">Keep looking</button></div>`;
+  } else if (st === 'error') {
+    h = `<div class="res">${photo('')}<div class="msg"><h2>Couldn't claim it</h2><p>${ESC(G0.err)}</p></div></div><div class="acts">${G0.errKey && host ? '<button class="b" id="bAIset">Setup</button>' : ''}${G0.errUnv ? '<button class="b" id="bUnv">Log unverified</button>' : ''}<button class="b" id="bKeep">Back to card</button>${G0.errGone ? '' : '<button class="b go" id="bRetry">Try again</button>'}</div>`;
+  } else {   // gaveup or wait (joined late)
+    h = bgCard(false) + `<div class="msg"><h2>${st === 'gaveup' ? "You're out" : 'Watching'}</h2><p>${st === 'gaveup' ? `You claimed ${mine} square${mine === 1 ? '' : 's'}.` : ESC(G0.waitMsg || '')} ${hunting ? `${hunting} still hunting.` : ''}</p>${watchList()}</div>${endB}`;
+  }
+  $('#dock').innerHTML = `<div class="dw">${h}</div>`;
+  partyClock();
+}
+
 /* both: sending finds, giving up, leaving */
 function submitFind(unv) {
   if (!G0 || !G0.party || !G0.snap) return;
   G0.req = (G0.req || 0) + 1; G0.state = 'check'; G0.errUnv = false; render();
-  const m = {t: 'find', i: G0.i, req: G0.req, shot: G0.snap, th: G0.th || '', mid: G0.mid || '', spot: G0.spot, hint: !!G0.cur.hint, unv: !!unv};
+  const m = {t: 'find', i: G0.i, req: G0.req, oid: G0.cur.o.id, shot: G0.snap, th: G0.th || '', mid: G0.mid || '', spot: G0.spot, hint: !!G0.cur.hint, unv: !!unv};
   if (NET.role === 'host') { const P = NET.players.get('h'); if (P) hostJudge(P, m); }
   else if (NET.conn && NET.conn.open) { try { NET.conn.send(m); } catch (e) { return oops("Couldn't send your photo. Try again.", false); } }
   else return oops('Not connected to the party right now. Try again in a moment.', false);
@@ -2376,18 +2656,25 @@ function renderLobby() {
     ? (web ? 'Send your friends this link, or tell them the code. Keep this page open while they join.' : 'Tell your friends the code. They open Street Spotter on their own phone or computer, tap <b>Join a party</b> and type it in. Keep this page open while they join.')
     : (web ? 'More friends can join with this link or the code.' : 'More friends can join with this code.');
   $('#lbCount').textContent = `(${ps.length})`;
-  $('#lbList').innerHTML = ps.map(p => `<li${p.id === NET.me ? ' class="you"' : ''}>${ESC(p.name)}${p.host ? ' <small>host</small>' : ''}${p.id === NET.me ? ' <small>you</small>' : ''}</li>`).join('');
+  const tm = NET.cfg.mode === 'team';
+  $('#lbList').innerHTML = ps.map(p => `<li${p.id === NET.me ? ' class="you"' : ''}>${ESC(p.name)}${p.host ? ' <small>host</small>' : ''}${p.id === NET.me ? ' <small>you</small>' : ''}${tm ? `<button class="tm t${p.team || 'A'}" data-tm="${ESC(p.id)}"${host || p.id === NET.me ? '' : ' disabled'} aria-label="${ESC(p.name)} is on the ${TEAMS[p.team || 'A'].n}${host || p.id === NET.me ? '. Tap to switch.' : ''}">${TEAMS[p.team || 'A'].n}</button>` : ''}</li>`).join('');
   $('#lbHost').hidden = !host; $('#bLbStart').hidden = !host;
   const dv = NET.cfg.mode === 'dv';
   $('#segPM').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === NET.cfg.mode));
+  const bg = isBg(NET.cfg.mode), tc = teamCount(ps), tOK = tc.A >= 1 && tc.B >= 1 && tc.A <= 3 && tc.B <= 3;
+  $('#lbRounds').hidden = bg;
   $('#segPR').innerHTML = (dv ? DV_ROUNDS : HUNT_ROUNDS).map(r => `<button data-r="${r}" aria-pressed="${r === NET.cfg.rounds}">${r}</button>`).join('');
-  $('#segPT').innerHTML = (dv ? DV_SECS : HUNT_SECS).map(s => `<button data-s="${s}" aria-pressed="${s === NET.cfg.secs}">${s / 60} min</button>`).join('');
+  $('#segPT').innerHTML = (dv ? DV_SECS : bg ? BG_SECS : HUNT_SECS).map(s => `<button data-s="${s}" aria-pressed="${s === NET.cfg.secs}">${s / 60} min</button>`).join('');
   $('#segPV').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === NET.cfg.vsecs));
-  $('#lbVote').hidden = !dv; $('#lbTimeLbl').textContent = dv ? 'Search time' : 'Time per round';
-  $('#lbModeHelp').textContent = dv ? "Everyone gets the same picture and hunts the world for a place that looks like it. Then you all rank each other's finds. Needs 3 or more players." : 'Everyone hunts for the same object at the same time. First to find it gets a bonus.';
-  $('#bLbStart').disabled = dv && ps.length < 3;
-  $('#lbWait').textContent = host ? (dv && ps.length < 3 ? `Déjà View needs at least 3 players (${ps.length} here).` : ps.length < 2 ? 'Waiting for friends to join. You can also start on your own.' : `${ps.length} players ready.`)
-    : NET.phase !== 'lobby' ? "A game is on. You'll join at the next round." : `Waiting for ${NET.host} to start ${dv ? 'Déjà View' : 'a scavenger hunt'}: ${NET.cfg.rounds} rounds, ${NET.cfg.secs / 60} minutes ${dv ? 'to search' : 'each'}.`;
+  $('#lbVote').hidden = !dv; $('#lbTimeLbl').textContent = dv ? 'Search time' : bg ? 'Game time' : 'Time per round';
+  $('#lbModeHelp').textContent = dv ? "Everyone gets the same picture and hunts the world for a place that looks like it. Then you all rank each other's finds. Needs 3 or more players."
+    : tm ? "Two teams share a 7×7 lockout card: whoever spots a square first claims it, and the other team can't take it. First team to a full row, column or diagonal wins. If every line gets blocked, first team to 25 squares wins. Up to 3 a side; tap a team to switch."
+    : bg ? "A 5×5 lockout card: whoever spots a square first claims it, and nobody else can take it. First to a full row, column or diagonal wins. If every line gets blocked, first to 13 squares wins."
+    : 'Everyone hunts for the same object at the same time. First to find it gets a bonus.';
+  $('#bLbStart').disabled = (dv && ps.length < 3) || (tm && !tOK);
+  const tWhy = tc.A > 3 || tc.B > 3 ? 'Teams can have at most 3 players. Move someone across.' : 'Team bingo needs at least one player on each team.';
+  $('#lbWait').textContent = host ? (dv && ps.length < 3 ? `Déjà View needs at least 3 players (${ps.length} here).` : tm && !tOK ? tWhy : ps.length < 2 ? 'Waiting for friends to join. You can also start on your own.' : tm ? `Red ${tc.A} vs Blue ${tc.B}. Ready!` : `${ps.length} players ready.`)
+    : NET.phase !== 'lobby' ? "A game is on. You'll join the next one." : tm ? `Waiting for ${NET.host} to start Team bingo: Red ${tc.A} vs Blue ${tc.B}, ${NET.cfg.secs / 60} minutes.` : bg ? `Waiting for ${NET.host} to start Bingo: a 5×5 lockout card, ${NET.cfg.secs / 60} minutes.` : `Waiting for ${NET.host} to start ${dv ? 'Déjà View' : 'a scavenger hunt'}: ${NET.cfg.rounds} rounds, ${NET.cfg.secs / 60} minutes ${dv ? 'to search' : 'each'}.`;
   $('#bLbLeave').textContent = host ? 'Close party' : 'Leave';
   $('#lbFine').textContent = host
     ? `${S.ai.honor ? 'Honor system: finds are not checked by AI and score half.' : `Your ${S.ai.p === 'claude' ? 'Claude' : 'Gemini'} key checks everyone's finds, so it uses your quota.`} Players borrow your Mapillary token for street photos while they're in your party.`
@@ -2438,14 +2725,21 @@ $('#bJoinStart').onclick = () => openJoin('join');
 const setCfg = (k, v) => {
   if (NET.role !== 'host') return;
   const c = NET.cfg; c[k] = v;
-  if (k === 'mode') { const dv = v === 'dv'; if (!(dv ? DV_ROUNDS : HUNT_ROUNDS).includes(c.rounds)) c.rounds = 5; if (!(dv ? DV_SECS : HUNT_SECS).includes(c.secs)) c.secs = dv ? 180 : 300; }
+  if (k === 'mode') { const dv = v === 'dv', bg = isBg(v); if (!(dv ? DV_ROUNDS : HUNT_ROUNDS).includes(c.rounds)) c.rounds = 5; if (!(dv ? DV_SECS : bg ? BG_SECS : HUNT_SECS).includes(c.secs)) c.secs = dv ? 180 : bg ? 1800 : 300; }
   S.party = {rounds: c.rounds, secs: c.secs, mode: c.mode, vsecs: c.vsecs}; save(); hostLobby();
 };
-$('#segPM').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('mode', b.dataset.m === 'dv' ? 'dv' : 'hunt'); };
+$('#segPM').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('mode', ['dv', 'bingo', 'team'].includes(b.dataset.m) ? b.dataset.m : 'hunt'); };
 $('#segPV').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('vsecs', +b.dataset.v); };
 $('#segPR').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('rounds', +b.dataset.r); };
 $('#segPT').onclick = e => { const b = e.target.closest('button'); if (b) setCfg('secs', +b.dataset.s); };
 $('#bLbStart').onclick = hostStart;
+$('#lbList').onclick = e => {
+  const b = e.target.closest('button[data-tm]'); if (!b || b.disabled) return;
+  const p = NET.lobby.find(x => x.id === b.dataset.tm); if (!p) return;
+  const side = (p.team || 'A') === 'A' ? 'B' : 'A';
+  if (NET.role === 'host') { const P = NET.players.get(p.id); if (P) hostTeam(P, side, true); }
+  else if (p.id === NET.me && NET.conn && NET.conn.open) try { NET.conn.send({t: 'team', side}); } catch (er) {}
+};
 $('#bLbLeave').onclick = () => { leaveParty(); hide('#ovLobby'); renderStart(); show('#ovStart'); };
 $('#bLbCopy').onclick = async () => {
   const url = $('#lbLink').value, b = $('#bLbCopy');
