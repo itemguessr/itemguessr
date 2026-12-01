@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Street Spotter (itemguessr.github.io/itemguessr)
+  ItemGuessr (itemguessr.org)
   Copyright (c) 2026 ItemGuessr. All rights reserved.
   This code, its design and its content may not be copied, modified, re-hosted or redistributed without written permission.
 -->
@@ -9,12 +9,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e64d14">
-<title>Street Spotter: a street-view scavenger hunt game</title>
+<title>ItemGuessr: a street-view scavenger hunt game</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231e88e5%22/%3E%3Cstop offset=%221%22 stop-color=%22%2322a75f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M13 24V13h11M40 13h11v11M51 40v11H40M24 51H13V40%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <meta name="description" content="Free online scavenger hunt game in real street photos. Find an orange car, a rocket, a ship or even a whale anywhere on Earth, checked by an AI referee. Play solo or live with friends.">
 <meta name="keywords" content="street view game, scavenger hunt, geography game, multiplayer, play with friends, AI, Mapillary">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Street Spotter: a street-view scavenger hunt game">
+<meta property="og:title" content="ItemGuessr: a street-view scavenger hunt game">
 <meta property="og:description" content="Find random things in real street photos anywhere on Earth. Play solo or live with friends.">
 <meta name="twitter:card" content="summary">
 <meta name="robots" content="index, follow">
@@ -407,6 +407,10 @@ body.introing .chatFab{top:auto!important;bottom:max(16px,env(safe-area-inset-bo
 .vgrid button{position:relative;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
 .vgrid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 .vgrid button.on{border-color:var(--acc)}
+.vgrid .vone{grid-column:1/-1;display:grid;gap:12px}.vgrid .vone img{border-radius:12px;aspect-ratio:16/10}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars button{width:52px;height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--line);font-size:30px;line-height:1}
+.stars button[aria-pressed=true]{color:#f5b301;border-color:#f5b301}
 .vgrid b{position:absolute;left:6px;top:6px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font:400 18px/1 'Saira Stencil One',Impact,sans-serif}
 .vgrid button.big{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:15px}
 .rv{list-style:none;margin:12px 0 0;padding:0}
@@ -428,11 +432,11 @@ body.introing .chatFab{top:auto!important;bottom:max(16px,env(safe-area-inset-bo
 </style>
 </head>
 <body>
-<noscript><p style="padding:20px">Street Spotter is a free scavenger hunt game in real street photos. Turn on JavaScript to play.</p></noscript>
+<noscript><p style="padding:20px">ItemGuessr is a free scavenger hunt game in real street photos. Turn on JavaScript to play.</p></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="sh" x="-25%" y="-25%" width="160%" height="160%"><feDropShadow dx="1.4" dy="1.8" stdDeviation=".6" flood-color="#000" flood-opacity=".28"/></filter></defs></svg>
 
 <header class="top">
-  <b class="brand">Street <span>Spotter</span></b>
+  <b class="brand">Item<span>Guessr</span></b>
   <div class="stats"><span id="sRound">Round 1/5</span><span id="sScore">0 pts</span><span id="sTime" class="time">0:00</span></div>
   <div class="tools">
     <button class="ib" id="bSound" aria-label="Sound on" title="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sw" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="sx" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -483,7 +487,7 @@ body.introing .chatFab{top:auto!important;bottom:max(16px,env(safe-area-inset-bo
   <div class="card start">
     <header class="hero">
       <div class="htxt">
-        <h1 id="stTitle">Street <span>Spotter</span></h1>
+        <h1 id="stTitle">Item<span>Guessr</span></h1>
         <p class="tag">A scavenger hunt in real street photos, anywhere on Earth.</p>
       </div>
       <div class="wanted" id="stSprites" aria-hidden="true"></div>
@@ -588,7 +592,7 @@ body.introing .chatFab{top:auto!important;bottom:max(16px,env(safe-area-inset-bo
 <section class="ov" id="ovVote" aria-labelledby="vTitle" hidden>
   <div class="card">
     <div class="ghead"><h1 id="vTitle">Rank the lookalikes</h1><span class="time" id="voteLeft"></span></div>
-    <div class="vref"><img id="vRef" alt="The picture to match"><p class="help">Tap the photos in order: <b>best match first</b>. Tap a numbered photo to take it back.</p></div>
+    <div class="vref"><img id="vRef" alt="The picture to match"><p class="help" id="vHelp">Tap the photos in order: <b>best match first</b>. Tap a numbered photo to take it back.</p></div>
     <div class="vgrid" id="vGrid"></div>
     <div class="cta"><button class="b big" id="bVClear">Clear</button><button class="b go big" id="bVLock" disabled>Lock in my vote</button></div>
   </div>
@@ -616,7 +620,7 @@ body.introing .chatFab{top:auto!important;bottom:max(16px,env(safe-area-inset-bo
     <div class="ghead"><h1 id="aTitle">Street photos</h1><button class="x" id="bSetClose" aria-label="Close">×</button></div>
     <p class="why" id="setWhy" hidden></p>
     <h2 class="sh" id="hMly">Mapillary backup</h2>
-    <p class="help">Street Spotter uses Google Street View. If it can't load here, it switches to Mapillary, which needs a free token.</p>
+    <p class="help">ItemGuessr uses Google Street View. If it can't load here, it switches to Mapillary, which needs a free token.</p>
     <p class="help">Free: sign in at <a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener">mapillary.com/dashboard/developers</a>, register an app (any name; your own site or https://example.com for the URLs), then copy its <b>Client Token</b>. It starts with MLY|.</p>
     <label class="fld"><span>Client token</span><span class="keyrow"><input id="mlyKey" type="password" autocomplete="off" spellcheck="false" placeholder="MLY|…"><button class="b sm" id="bShowMly" type="button">Show</button></span></label>
     <div class="row"><button class="b" id="bTestMly">Test token</button><span id="mlyTest" class="mute" role="status"></span></div>
@@ -861,6 +865,39 @@ const onion = (x, y, r, c) => E(x, y, r, r * 1.05, c) + P(`M${x - r * .62} ${y -
 const oniondome = () => R(10, 28, 44, 20, '#f2ede2') + R(24, 18, 16, 12, '#f2ede2') + R(12, 22, 8, 8, '#f2ede2') + R(44, 22, 8, 8, '#f2ede2') + onion(32, 15, 6.4, '#2b6fd1') + onion(16, 20, 3.8, '#2f9e44') + onion(48, 20, 3.8, '#f2c230') + P('M28 48v-8c0-2.2 1.8-4 4-4s4 1.8 4 4v8z', '#6b3f1f') + rows(2, i => R(15 + i * 30, 34, 4, 7, GL, 2)) + rows(3, i => R(13 + i * 18, 27, 2, 1, '#d4c9b2'));
 const sub = () => P('M6 34c0-6 6-9 14-9h26c8 0 12 4 12 9s-4 9-12 9H20c-8 0-14-3-14-9z', '#2d3a44') + R(26, 15, 10, 11, '#2d3a44', 2.5) + R(32, 7, 1.6, 9, '#2d3a44') + R(32, 7, 4.4, 1.6, '#2d3a44') + P('M57 34l6-6v12z', '#2d3a44') + [16, 22, 40, 46].map(x => C(x, 34, 1.8, '#ffd84d')).join('') + R(8, 38, 48, 1.4, 'rgba(255,255,255,.12)') + E(32, 46, 28, 1.6, 'rgba(255,255,255,.35)');
 
+/* ---------- icon families for the big everyday list ---------- */
+const EMF = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+const EM = (e, s = 34) => `<text x="32" y="${32 + s * .36}" text-anchor="middle" font-size="${s}" font-family="${EMF}">${e}</text>`;
+const BADGE = (c, g = '') => C(51, 13, 8.5, c, K('#fff', 2)) + (g ? `<text x="51" y="16.4" text-anchor="middle" font-size="${[...g].length > 2 ? 5.4 : 9}" font-weight="700" font-family="Arial,Helvetica,sans-serif,${EMF}" fill="${['#fff', '#f2f2ef', '#f2c230', '#ffcc00', '#ffdd00', '#d8c08a', '#7fd3ff', '#c3c8ce', '#f3a6c0', '#6fc27b'].includes(c) ? '#222' : '#fff'}">${g}</text>` : '');
+const POST = () => R(30.8, 30, 2.4, 18, '#8a8f96') + SHD(8);
+const GT = (x, y, s, t, f) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" font-family="Arial,Helvetica,sans-serif,${EMF}" fill="${f}">${t}</text>`;
+const RS = (ring, fill, g, gc = '#222', gs = 13) => POST() + C(32, 20, 15, ring) + C(32, 20, 11.4, fill) + GT(32, 20 + gs * .36, gs, g, gc);
+const TS = (g, gs = 12) => POST() + P('M32 4L51 36H13z', '#d7261e', 'stroke-linejoin="round"') + P('M32 10.5L45.4 33H18.6z', '#fff') + GT(32, 30, gs, g, '#222');
+const TSD = () => POST() + P('M13 6h38L32 38z', '#d7261e') + P('M19.6 10h24.8L32 31.4z', '#fff');
+const SQ = (bg, g, gc = '#fff', gs = 14) => POST() + R(16, 5, 32, 30, bg, 3.5, K('#fff', 1.4)) + GT(32, 20 + gs * .36, gs, g, gc);
+const DIA = () => POST() + P('M32 4l16 16-16 16-16-16z', '#fff', K('#9aa4ad', 1)) + P('M32 9l11 11-11 11-11-11z', '#f2c230');
+const GSN = (bg, t1, t2 = '', tc = '#fff') => R(14, 32, 2.6, 16, '#8a8f96') + R(47.4, 32, 2.6, 16, '#8a8f96') + R(6, 8, 52, 26, bg, 3, K('#fff', 1.4)) + GT(32, t2 ? 19 : 25, t2 ? 8 : 10, t1, tc) + (t2 ? GT(32, 30, 7, t2, tc) : '') + SHD(24);
+const ROADTXT = (t, c = '#fff') => P('M18 10h28l12 38H6z', '#5b6168') + P('M31 10h2v6h-2zM31 20h2v6h-2z', '#f2f2ef') + GT(32, 43, [...t].length > 2 ? 9 : 15, t, c);
+const truckC = (cab, box) => SHD(27) + R(4, 16, 38, 28, box, 2) + rows(6, i => R(9 + i * 5.6, 18, 1, 24, 'rgba(0,0,0,.08)')) + P('M43 44V26c0-1.5 1-2.5 2.5-2.5H52l6 8v12.5z', cab) + P('M47 26.5h4.5l4.5 6H47z', GL) + wheel(12) + wheel(22) + wheel(51);
+const SHP = (wall, sb, text, e, tc = '#fff') => R(6, 15, 52, 33, wall) + R(4, 9, 56, 10, sb, 1.5) + T(32, 16.8, text.length > 9 ? 5.2 : 6.6, text, tc) + R(10, 27, 15, 21, GL, 1) + R(29, 25, 25, 15, 'rgba(160,205,232,.9)', 1) + `<text x="41.5" y="37.4" text-anchor="middle" font-size="11" font-family="${EMF}">${e}</text>`;
+const HSE = (w, roof = '#8a3b2b') => SHD(24) + R(12, 22, 40, 26, w) + P('M8 24L32 8l24 16z', roof) + rows(2, r => rows(3, c => R(16 + c * 12, 27 + r * 10, 7, 6, GL, 1))) + R(28.5, 39, 7, 9, '#5a3a22', 1);
+const DOOR = c => R(14, 6, 36, 42, '#e8e2d6') + R(20, 10, 24, 38, c, 2) + R(23, 14, 18, 14, 'rgba(255,255,255,.18)', 1) + C(39, 31, 1.6, '#f2c230') + R(14, 46, 36, 2.4, '#a8a29a');
+const AWN = c => R(6, 22, 52, 26, '#efe7da') + P('M4 10h56l-4 12H8z', c) + rows(5, i => P(`M${8 + i * 10.4} 10h5.2l-.8 12h-5.2z`, '#fff')) + R(12, 28, 40, 16, 'rgba(160,205,232,.9)', 1);
+const SHUT = (c = '#a8adb4') => R(8, 8, 48, 40, c, 1) + rows(13, i => R(8, 10 + i * 3, 48, 1, 'rgba(0,0,0,.18)')) + R(28, 44, 8, 2, '#555', 1);
+const RAIL = c => SHD(26) + R(6, 18, 52, 3, c, 1) + R(6, 32, 52, 3, c, 1) + rows(7, i => R(8 + i * 8, 12, 3, 36, c, 1));
+const BUNT = () => P('M2 10q30 18 60 0', 'none', K('#555', .8)) + rows(8, i => { const x = 6 + i * 7, y = 10 + Math.sin(i / 7 * Math.PI) * 9; return P(`M${x - 3} ${y}h6l-3 7z`, ['#d7261e', '#f2c230', '#2b6fd1', '#2f9e44'][i % 4]); });
+const WIRES = () => R(8, 8, 3, 40, '#8a6a4a') + R(53, 8, 3, 40, '#8a6a4a') + [12, 17, 22].map(y => P(`M9 ${y}q23 ${10} 46 0`, 'none', K('#222', 1))).join('');
+const MAN = () => C(32, 30, 18, '#6b7077') + C(32, 30, 15, '#7b8089') + rows(5, i => R(19, 21 + i * 4, 26, 1.4, '#5b6168'));
+const GRATE = () => R(10, 18, 44, 24, '#7b8089', 3) + rows(9, i => R(14 + i * 4.4, 21, 2, 18, '#33373c', 1));
+const BOLL = () => '';
+const BARN = () => SHD(24) + P('M8 26L20 12h24l12 14v22H8z', '#b5332a') + P('M8 26L20 12h24l12 14', 'none', K('#fff', 1.6)) + R(24, 32, 16, 16, '#7a1f1a') + P('M24 32l16 16M40 32L24 48', 'none', K('#fff', 1.2));
+const TURB = () => R(31, 20, 2.4, 28, '#e8ecef') + C(32.2, 19, 2, '#c3c8ce') + P('M32 19L31 2l3 0z', '#f2f2ef') + P('M32 19l15 8-1.6 2.4z', '#f2f2ef') + P('M32 19l-15 8 1.6 2.4z', '#f2f2ef');
+const F3h = (a, b, c, x = '') => R(0, 0, 30, 6.67, a) + R(0, 6.67, 30, 6.67, b) + R(0, 13.33, 30, 6.67, c) + x;
+const F3v = (a, b, c, x = '') => R(0, 0, 10, 20, a) + R(10, 0, 10, 20, b) + R(20, 0, 10, 20, c) + x;
+const F2h = (a, b, x = '') => R(0, 0, 30, 10, a) + R(0, 10, 30, 10, b) + x;
+const FN = (bg, cr, inn = '') => R(0, 0, 30, 20, bg) + R(8, 0, 5, 20, cr) + R(0, 7.5, 30, 5, cr) + (inn ? R(9.25, 0, 2.5, 20, inn) + R(0, 8.75, 30, 2.5, inn) : '');
+const UJ = () => R(0, 0, 15, 10, '#012169') + P('M0 0l15 10M15 0L0 10', 'none', K('#fff', 2)) + P('M0 0l15 10M15 0L0 10', 'none', K('#c8102e', .7)) + R(6, 0, 3, 10, '#fff') + R(0, 3.5, 15, 3, '#fff') + R(6.75, 0, 1.5, 10, '#c8102e') + R(0, 4.25, 15, 1.5, '#c8102e');
+
 /* ---------- the things to find ----------
    t: tier (0 common, 1 uncommon, 2 rare, 3 legendary)   g: scene ground   rep: statues/murals/models count
    look: what it looks like (also sent to the AI)   tip: the paid hint   hs: hint hotspots [label, lat, lng, zoom] */
@@ -925,7 +962,6 @@ const O = [
   {id:'clocktower', n:'a clock tower', t:1, g:'plaza', d:clocktower, look:'a tower with a big clock face', tip:'Old town centres and railway stations.'},
   {id:'mural', n:'a mural', t:1, g:'street', d:mural, look:'a big painting or street art on a wall', tip:'Arty neighbourhoods. Look at large blank walls.'},
   {id:'phonebox', n:'a red phone box', t:1, g:'street', d:phonebox, look:'a red telephone box', tip:'British towns still have them.', hs:[['Oxford Street, London', 51.5152, -0.1419, 17]]},
-  {id:'umbrella', n:'someone with an umbrella', t:1, g:'street', d:umbrella, look:'a person holding an open umbrella', tip:'Rainy cities, or sunny markets where vendors shade themselves.'},
   {id:'crane', n:'a construction crane', t:1, g:'street', d:crane, look:'a tall construction crane', tip:'Building sites in fast-growing cities.'},
   {id:'tractor', n:'a tractor', t:1, g:'park', d:tractor, look:'a farm tractor', tip:'Country roads through farmland, especially around harvest.'},
   {id:'postbox', n:'a postbox', t:1, g:'street', d:postbox, look:'a postbox or letter box for posting mail', tip:'Outside post offices. British towns have red pillar boxes.', hs:[['Oxford Street, London', 51.5152, -0.1419, 17]]},
@@ -957,7 +993,6 @@ const O = [
   {id:'lighthouse', n:'a lighthouse', t:2, g:'sea', d:lighthouse, look:'a lighthouse tower', tip:"Coastal roads and harbours, like Chennai's Marina Beach.", hs:[['Marina Beach, Chennai', 13.0398, 80.2794, 17]]},
   {id:'ferris', n:'a Ferris wheel', t:2, g:'plaza', d:ferris, look:'a big Ferris wheel', tip:'Fairgrounds and waterfronts, like the London Eye.', hs:[['London Eye', 51.5033, -0.1196, 17]]},
   {id:'dino', n:'a dinosaur', t:2, g:'park', rep:1, d:dino, look:'a dinosaur statue or model', tip:'Theme parks, museums and roadside attractions.'},
-  {id:'icecream', n:'an ice-cream cart', t:2, g:'plaza', d:icecream, look:'an ice-cream cart, van or kiosk', tip:'Beaches, parks and seafronts.'},
   {id:'letters', n:'giant letters', t:2, g:'plaza', d:letters, look:'a sign made of giant standalone letters, like an "I ♥ (city)" sign', tip:'Tourist spots love giant city-name signs.'},
   {id:'monkey', n:'a monkey', t:2, g:'park', d:monkey, look:'a monkey', tip:"Temples in Jaipur, Bali's forests and the Rock of Gibraltar.", hs:[['Galta Ji, Jaipur', 26.917, 75.8597, 17]]},
   {id:'donkey', n:'a donkey', t:2, g:'sand', d:donkey, look:'a donkey or mule', tip:'Greek islands, Moroccan medinas and rural villages.'},
@@ -985,6 +1020,468 @@ const O = [
   {id:'jet', n:'a fighter jet', t:3, g:'plaza', rep:1, d:jet, look:'a fighter jet, usually on display', tip:'Air force museums and memorials.', hs:[['Pima Air & Space Museum', 32.1393, -110.8664, 17]]},
   {id:'steam', n:'a steam locomotive', t:3, g:'park', rep:1, d:steam, look:'an old steam locomotive', tip:'Railway museums and heritage stations.', hs:[['National Rail Museum, Delhi', 28.5855, 77.1806, 17]]},
   {id:'pyramid', n:'a pyramid', t:3, g:'sand', d:pyramid, look:'a pyramid', tip:'The most famous ones are near Cairo.', hs:[['Pyramids of Giza', 29.9773, 31.1325, 16]]},
+  /* ---- the big everyday list ---- */
+  {id:"xbluecar", n:"a blue car", t:0, g:"street", d:() => car('#2b6fd1'), look:"a blue car, parked or driving", tip:"Any busy road or car park."},
+  {id:"xsilvercar", n:"a silver car", t:0, g:"street", d:() => car('#c3c8ce'), look:"a silver car, parked or driving", tip:"Any busy road or car park."},
+  {id:"xgreycar", n:"a grey car", t:0, g:"street", d:() => car('#7b8089'), look:"a dark or medium grey car", tip:"Any busy road or car park."},
+  {id:"xgreencar", n:"a green car", t:1, g:"street", d:() => car('#2f9e44'), look:"a green car", tip:"Any busy road or car park."},
+  {id:"xyellowcar", n:"a yellow car", t:1, g:"street", d:() => car('#f2c230'), look:"a yellow car that is not a taxi", tip:"Any busy road or car park."},
+  {id:"xbeigeorgoldcar", n:"a beige or gold car", t:1, g:"street", d:() => car('#d8c08a'), look:"a beige, champagne or gold coloured car", tip:"Any busy road or car park."},
+  {id:"xpickuptruck", n:"a pickup truck", t:0, g:"street", d:() => EM('🛻'), look:"a pickup truck with an open cargo bed at the back", tip:"Any busy road or car park."},
+  {id:"xsuv", n:"an SUV", t:0, g:"street", d:() => EM('🚙'), look:"an SUV: a tall, boxy car", tip:"Any busy road or car park."},
+  {id:"xminivan", n:"a minivan", t:0, g:"street", d:() => EM('🚐'), look:"a minivan or people carrier", tip:"Any busy road or car park."},
+  {id:"xhatchback", n:"a hatchback", t:0, g:"street", d:() => car('#e8453c'), look:"a small hatchback car with a short, sloped back", tip:"Any busy road or car park."},
+  {id:"xsedancar", n:"a sedan car", t:0, g:"street", d:() => car('#3a3d42'), look:"a saloon or sedan car with a separate boot", tip:"Any busy road or car park."},
+  {id:"xcampervan", n:"a camper van", t:1, g:"street", d:() => EM('🚐')+BADGE('#f2c230'), look:"a camper van", tip:"Any busy road or car park."},
+  {id:"xjeep", n:"a jeep", t:0, g:"street", d:() => EM('🚙')+BADGE('#4f7a3a'), look:"a jeep or rugged off-road vehicle", tip:"Any busy road or car park."},
+  {id:"xblacklondonstyletaxi", n:"a black London-style taxi", t:1, g:"street", d:() => car('#1d1f22')+R(28,20,8,4,'#f2c230',1), look:"a black London cab", tip:"London."},
+  {id:"xwhitetaxi", n:"a white taxi", t:1, g:"street", d:() => car('#f2f2ef')+R(28,20,8,4,'#f2c230',1), look:"a white taxi with a taxi sign or markings", tip:"Any busy road or car park."},
+  {id:"xtaxiwitharoofsign", n:"a taxi with a roof sign", t:0, g:"street", d:() => EM('🚕'), look:"any taxi with a TAXI sign on the roof", tip:"Any busy road or car park."},
+  {id:"xpolicevan", n:"a police van", t:1, g:"street", d:() => EM('🚐')+BADGE('#2b6fd1','P'), look:"a police van with police markings", tip:"Any busy road or car park."},
+  {id:"xpostalvan", n:"a postal van", t:1, g:"street", d:() => EM('🚐')+BADGE('#d7261e','✉'), look:"a post or mail delivery van with postal markings", tip:"Any busy road or car park."},
+  {id:"xrowofparkedcars", n:"a row of parked cars", t:0, g:"street", d:() => EM('🚗🚙🚗',18), look:"several cars parked in a row along a street", tip:"Any busy road or car park."},
+  {id:"xcarparkfullofcars", n:"a car park full of cars", t:0, g:"street", d:() => EM('🅿️')+BADGE('#2b6fd1','🚗'), look:"a car park or parking lot with many cars", tip:"Any busy road or car park."},
+  {id:"xwhitevan", n:"a white van", t:0, g:"street", d:() => EM('🚐')+BADGE('#f2f2ef'), look:"a white van", tip:"Any busy road or car park."},
+  {id:"xsemitruck", n:"a semi-truck", t:0, g:"street", d:() => EM('🚛'), look:"a big articulated truck: a tractor unit pulling a long trailer", tip:"Highways, ring roads and industrial areas."},
+  {id:"xtankertruck", n:"a tanker truck", t:1, g:"street", d:() => EM('🚛')+BADGE('#c3c8ce','⛽'), look:"a tanker truck carrying fuel, gas or water in a round tank", tip:"Highways, ring roads and industrial areas."},
+  {id:"xdumptruck", n:"a dump truck", t:1, g:"street", d:() => EM('🚚')+BADGE('#f2c230'), look:"a dump or tipper truck with a tipping open box", tip:"Highways, ring roads and industrial areas."},
+  {id:"xcementmixer", n:"a cement mixer", t:1, g:"street", d:() => EM('🚚')+BADGE('#c3c8ce','⟳'), look:"a cement mixer truck with a rotating drum", tip:"Building sites in growing cities."},
+  {id:"xgarbagetruck", n:"a garbage truck", t:1, g:"street", d:() => EM('🚛')+BADGE('#2f9e44','♻'), look:"a garbage or bin lorry collecting rubbish", tip:"Highways, ring roads and industrial areas."},
+  {id:"xexcavator", n:"an excavator", t:0, g:"street", d:() => EM('🚜')+BADGE('#f2c230'), look:"an excavator or digger with an arm and bucket", tip:"Road works and building sites."},
+  {id:"xbulldozer", n:"a bulldozer", t:1, g:"street", d:() => EM('🚜')+BADGE('#ff9f1a'), look:"a bulldozer with a big blade at the front", tip:"Road works and building sites."},
+  {id:"xwatertanker", n:"a water tanker", t:1, g:"street", d:() => truckC('#2b6fd1','#3e8ed0')+BADGE('#7fd3ff','💧'), look:"a truck or tractor pulling a water tank", tip:"Indian cities and suburbs."},
+  {id:"xcoach", n:"a coach", t:0, g:"street", d:() => bus('#f2f2ef','#2b6fd1'), look:"a long-distance coach or tour bus", tip:"Highways, ring roads and industrial areas."},
+  {id:"xminibus", n:"a minibus", t:0, g:"street", d:() => EM('🚐')+BADGE('#f2c230','🚌'), look:"a minibus carrying passengers", tip:"Highways, ring roads and industrial areas."},
+  {id:"xbendybus", n:"a bendy bus", t:1, g:"street", d:() => bus('#2f9e44','#e8eef7')+BADGE('#fff','⇄'), look:"an articulated bus with a bendy joint in the middle", tip:"Big European and Chinese cities."},
+  {id:"xfoodtruck", n:"a food truck", t:1, g:"street", d:() => EM('🚚')+BADGE('#ff6b5e','🍔'), look:"a van or truck selling food from a hatch", tip:"Highways, ring roads and industrial areas."},
+  {id:"xcaravan", n:"a caravan", t:1, g:"street", d:() => EM('🏕️')+BADGE('#f2f2ef'), look:"a caravan or travel trailer", tip:"Holiday areas and campsites."},
+  {id:"xredtruck", n:"a red truck", t:0, g:"street", d:() => truckC('#d8332a','#efefea'), look:"a truck with a red cab or body", tip:"Highways, ring roads and industrial areas."},
+  {id:"xbluetruck", n:"a blue truck", t:0, g:"street", d:() => truckC('#2b6fd1','#efefea'), look:"a truck with a blue cab or body", tip:"Highways, ring roads and industrial areas."},
+  {id:"xwhitetruck", n:"a white truck", t:0, g:"street", d:() => truckC('#f2f2ef','#efefea'), look:"a truck with a white cab and body", tip:"Highways, ring roads and industrial areas."},
+  {id:"xyellowtruck", n:"a yellow truck", t:1, g:"street", d:() => truckC('#f2c230','#f2c230'), look:"a yellow truck", tip:"Highways, ring roads and industrial areas."},
+  {id:"xwhitebus", n:"a white bus", t:0, g:"street", d:() => bus('#f2f2ef','#c3c8ce'), look:"a white bus", tip:"Highways, ring roads and industrial areas."},
+  {id:"xredbus", n:"a red bus", t:0, g:"street", d:() => bus('#d7261e','#b51d17'), look:"a red single-deck bus", tip:"Highways, ring roads and industrial areas."},
+  {id:"xbluebus", n:"a blue bus", t:0, g:"street", d:() => bus('#2b6fd1','#1d4f99'), look:"a blue bus", tip:"Highways, ring roads and industrial areas."},
+  {id:"xyellowbus", n:"a yellow bus", t:1, g:"street", d:() => bus('#f2c230','#e7a800'), look:"a yellow bus (a school bus counts too)", tip:"Highways, ring roads and industrial areas."},
+  {id:"xcyclist", n:"a cyclist", t:0, g:"street", d:() => EM('🚴'), look:"a person riding a bicycle", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xbicyclewithabasket", n:"a bicycle with a basket", t:1, g:"street", d:() => EM('🚲')+BADGE('#c8956b','🧺'), look:"a bicycle with a basket on the front or back", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xrowofbicycles", n:"a row of bicycles", t:0, g:"street", d:() => EM('🚲🚲',24), look:"several bicycles parked together", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xbikesharedock", n:"a bike-share dock", t:1, g:"street", d:() => EM('🚲')+BADGE('#2f9e44','⚓'), look:"a row of matching rental bikes in docking stands", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xdeliveryrider", n:"a delivery rider", t:0, g:"street", d:() => EM('🛵')+BADGE('#ff6b5e','📦'), look:"a rider on a motorbike, scooter or bicycle with a food or delivery box", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xmoped", n:"a moped", t:0, g:"street", d:() => EM('🛵'), look:"a small moped or step-through scooter", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xmotorbikewithapassenger", n:"a motorbike with a passenger", t:0, g:"street", d:() => EM('🏍️')+BADGE('#f2c230','2'), look:"a motorbike or scooter carrying two people", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xrentalescooter", n:"a rental e-scooter", t:1, g:"street", d:() => EM('🛴')+BADGE('#2f9e44','⚡'), look:"a shared electric scooter parked on the pavement", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xrowofparkedmotorbikes", n:"a row of parked motorbikes", t:0, g:"street", d:() => EM('🏍️🏍️',22), look:"several motorbikes or scooters parked together", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xredmotorbike", n:"a red motorbike", t:0, g:"street", d:() => EM('🏍️')+BADGE('#d7261e'), look:"a red motorbike or scooter", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xblackmotorbike", n:"a black motorbike", t:0, g:"street", d:() => EM('🏍️')+BADGE('#26282b'), look:"a black motorbike or scooter", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xwhitescooter", n:"a white scooter", t:0, g:"street", d:() => EM('🛵')+BADGE('#f2f2ef'), look:"a white scooter or motorbike", tip:"Busy city streets, especially in Asia and Europe."},
+  {id:"xmetroentrance", n:"a metro entrance", t:1, g:"street", d:() => SQ('#2b6fd1','M'), look:"an entrance to a metro or subway station, usually with an M or U sign", tip:"Big city centres."},
+  {id:"xtrainstation", n:"a train station", t:1, g:"street", d:() => EM('🚉'), look:"a railway station building or platform. Count it only if its sign or a clear symbol shows what it is.", tip:"Big cities and transport hubs."},
+  {id:"xlevelcrossing", n:"a level crossing", t:1, g:"street", d:() => EM('🚦')+BADGE('#d7261e','✕'), look:"a place where a road crosses railway tracks, often with barriers", tip:"Big cities and transport hubs."},
+  {id:"xrailwaytracks", n:"railway tracks", t:0, g:"park", d:() => EM('🛤️'), look:"railway tracks", tip:"Big cities and transport hubs."},
+  {id:"xtramstop", n:"a tram stop", t:1, g:"street", d:() => SQ('#2f9e44','T'), look:"a tram or streetcar stop", tip:"European cities like Amsterdam, Lisbon or Melbourne."},
+  {id:"xtaxirank", n:"a taxi rank", t:1, g:"street", d:() => SQ('#f2c230','TAXI','#222',8), look:"a taxi stand or a line of waiting taxis", tip:"Big cities and transport hubs."},
+  {id:"xbusshelter", n:"a bus shelter", t:0, g:"street", d:() => EM('🚏'), look:"a covered bus shelter", tip:"Big cities and transport hubs."},
+  {id:"xbusstation", n:"a bus station", t:1, g:"street", d:() => EM('🚌')+BADGE('#2b6fd1','🏢'), look:"a bus station or depot with several buses. Count it only if its sign or a clear symbol shows what it is.", tip:"Big cities and transport hubs."},
+  {id:"xbuslane", n:"a bus lane", t:1, g:"street", d:() => ROADTXT('BUS'), look:"a lane marked for buses, often with BUS painted on the road", tip:"Big cities and transport hubs."},
+  {id:"xbikelane", n:"a bike lane", t:0, g:"street", d:() => ROADTXT('🚲'), look:"a cycle lane marked on the road or a separate bike path", tip:"Big cities and transport hubs."},
+  {id:"xtollbooth", n:"a toll booth", t:1, g:"street", d:() => EM('🛂'), look:"a toll booth or toll gate on a road", tip:"Highways and expressways."},
+  {id:"xevchargingstation", n:"an EV charging station", t:1, g:"street", d:() => EM('🔌')+BADGE('#2f9e44','⚡'), look:"charging points for electric cars", tip:"Big cities and transport hubs."},
+  {id:"xcarwash", n:"a car wash", t:1, g:"street", d:() => EM('🚗')+BADGE('#7fd3ff','🫧'), look:"a car wash. Count it only if its sign or a clear symbol shows what it is.", tip:"Big cities and transport hubs."},
+  {id:"xparkingmeter", n:"a parking meter", t:1, g:"street", d:() => EM('⏱️')+BADGE('#7b8089','P'), look:"a parking meter or pay-and-display machine", tip:"Big cities and transport hubs."},
+  {id:"xmultistoreycarpark", n:"a multi-storey car park", t:1, g:"street", d:() => SQ('#2b6fd1','P')+BADGE('#7b8089','🏢'), look:"a parking garage with several levels", tip:"Big cities and transport hubs."},
+  {id:"xroundabout", n:"a roundabout", t:0, g:"street", d:() => EM('🔄'), look:"a roundabout or traffic circle", tip:"Big cities and transport hubs."},
+  {id:"xfootbridge", n:"a footbridge", t:1, g:"street", d:() => EM('🌉')+BADGE('#7b8089','🚶'), look:"a pedestrian bridge over a road or railway", tip:"Big cities and transport hubs."},
+  {id:"xroadtunnel", n:"a road tunnel", t:1, g:"street", d:() => EM('🚇'), look:"the entrance to a road tunnel", tip:"Big cities and transport hubs."},
+  {id:"xflyover", n:"a flyover", t:0, g:"street", d:() => EM('🛣️')+BADGE('#7b8089','⤴'), look:"a flyover or overpass: a road raised on pillars over another road", tip:"Big cities and transport hubs."},
+  {id:"xmotorway", n:"a motorway", t:0, g:"street", d:() => EM('🛣️'), look:"a motorway, freeway or big multi-lane highway", tip:"Big cities and transport hubs."},
+  {id:"xmotorwayexit", n:"a motorway exit", t:0, g:"street", d:() => GSN('#2f9e44','EXIT','➚'), look:"a motorway exit or slip road with an exit sign", tip:"Big cities and transport hubs."},
+  {id:"xspeedbump", n:"a speed bump", t:0, g:"street", d:() => ROADTXT('▲','#f2c230'), look:"a speed bump or speed hump across the road", tip:"Big cities and transport hubs."},
+  {id:"xspeedcamera", n:"a speed camera", t:1, g:"street", d:() => EM('📷')+BADGE('#f2c230'), look:"a speed camera by the road", tip:"Big cities and transport hubs."},
+  {id:"xcctvcamera", n:"a CCTV camera", t:0, g:"street", d:() => EM('📹'), look:"a security camera on a pole or wall", tip:"Big cities and transport hubs."},
+  {id:"xtrafficisland", n:"a traffic island", t:0, g:"street", d:() => EM('🛣️')+BADGE('#2f9e44','▲'), look:"a raised island in the middle of a road", tip:"Big cities and transport hubs."},
+  {id:"xarrowspaintedontheroad", n:"arrows painted on the road", t:0, g:"street", d:() => ROADTXT('⬆'), look:"direction arrows painted on a road lane", tip:"Big cities and transport hubs."},
+  {id:"xcobblestonestreet", n:"a cobblestone street", t:1, g:"street", d:() => EM('🧱')+BADGE('#7b8089'), look:"a street paved with cobblestones or setts", tip:"Old European town centres."},
+  {id:"xdirtroad", n:"a dirt road", t:0, g:"park", d:() => EM('🛤️')+BADGE('#a07850'), look:"an unpaved dirt or earth road", tip:"Big cities and transport hubs."},
+  {id:"xgravelroad", n:"a gravel road", t:1, g:"park", d:() => EM('🛤️')+BADGE('#a8a29a'), look:"a road covered in loose gravel", tip:"Country roads in Scandinavia, Canada and Australia."},
+  {id:"xharbour", n:"a harbour", t:1, g:"sea", d:() => EM('⚓'), look:"a harbour or marina with boats", tip:"Coastal towns."},
+  {id:"xferry", n:"a ferry", t:1, g:"sea", d:() => EM('⛴️'), look:"a ferry carrying people or cars", tip:"Port cities and islands."},
+  {id:"xpier", n:"a pier", t:1, g:"sea", d:() => EM('🌊')+BADGE('#a07850','▬'), look:"a pier, jetty or long walkway over water", tip:"Seaside towns."},
+  {id:"xshippingcontainers", n:"shipping containers", t:1, g:"sea", d:() => EM('📦')+BADGE('#d7261e'), look:"stacked metal shipping containers", tip:"Ports and industrial areas."},
+  {id:"xcontainercrane", n:"a container crane", t:1, g:"sea", d:() => EM('🏗️')+BADGE('#2b6fd1','📦'), look:"a big crane for loading container ships", tip:"Big ports like Rotterdam, Singapore or Mumbai."},
+  {id:"xcanal", n:"a canal", t:1, g:"sea", d:() => EM('🛶'), look:"a canal with water running between banks or walls", tip:"Amsterdam, Venice and Bruges."},
+  {id:"xdoubleyellowlines", n:"double yellow lines", t:1, g:"street", d:() => ROADTXT('═','#f2c230'), look:"two yellow lines painted along the edge of a road", tip:"UK and Irish streets."},
+  {id:"xblackandwhitekerb", n:"a black-and-white kerb", t:0, g:"street", d:() => ROADTXT('▚'), look:"a kerb painted in black-and-white or red-and-white stripes", tip:"Indian, Asian and European roads."},
+  {id:"xpedestriantrafficlight", n:"a pedestrian traffic light", t:0, g:"street", d:() => EM('🚦')+BADGE('#2f9e44','🚶'), look:"a crossing signal showing a walking or standing figure", tip:"Big cities and transport hubs."},
+  {id:"xcountdowntrafficlight", n:"a countdown traffic light", t:1, g:"street", d:() => EM('🚦')+BADGE('#222','9'), look:"a traffic light with a number countdown display", tip:"Indian and Asian cities."},
+  {id:"xcrashbarrier", n:"a crash barrier", t:0, g:"street", d:() => EM('🛣️')+BADGE('#c3c8ce','═'), look:"a metal crash barrier or guardrail beside a road", tip:"Big cities and transport hubs."},
+  {id:"xmotorwaysigngantry", n:"a motorway sign gantry", t:1, g:"street", d:() => GSN('#2b6fd1','⬆ ⬆',''), look:"big signs on a frame spanning across a motorway", tip:"Big cities and transport hubs."},
+  {id:"xpetrolpricesign", n:"a petrol price sign", t:0, g:"street", d:() => EM('⛽')+BADGE('#222','₹'), look:"a tall sign showing fuel prices at a petrol station", tip:"Big cities and transport hubs."},
+  {id:"xtramtracksintheroad", n:"tram tracks in the road", t:1, g:"street", d:() => ROADTXT('║','#9aa4ad'), look:"tram rails set into the road surface", tip:"Big cities and transport hubs."},
+  {id:"xoverheadtramwires", n:"overhead tram wires", t:1, g:"street", d:() => EM('🚋')+BADGE('#7b8089','⚡'), look:"electric wires hanging above the road for trams or trolleybuses", tip:"Big cities and transport hubs."},
+  {id:"xdualcarriageway", n:"a dual carriageway", t:0, g:"street", d:() => EM('🛣️')+BADGE('#2f9e44','‖'), look:"a road with two separate sides divided by a median", tip:"Big cities and transport hubs."},
+  {id:"xgivewaysign", n:"a give way sign", t:0, g:"street", d:() => TSD(), look:"a give way or yield sign: an upside-down triangle", tip:"Look along main roads and at junctions."},
+  {id:"xnoentrysign", n:"a no-entry sign", t:0, g:"street", d:() => RS('#d7261e','#d7261e','▬','#fff',14), look:"a round red sign with a white bar across it", tip:"Look along main roads and at junctions."},
+  {id:"xonewaysign", n:"a one-way sign", t:0, g:"street", d:() => SQ('#2b6fd1','➜','#fff',14), look:"a one-way street sign", tip:"Look along main roads and at junctions."},
+  {id:"xnoparkingsign", n:"a no-parking sign", t:0, g:"street", d:() => RS('#d7261e','#2b6fd1','⊘','#d7261e',16), look:"a no-parking sign (blue with a red ring and slash, or a crossed-out P)", tip:"Look along main roads and at junctions."},
+  {id:"xnouturnsign", n:"a no U-turn sign", t:1, g:"street", d:() => RS('#d7261e','#fff','↶','#222',13), look:"a sign forbidding U-turns", tip:"Look along main roads and at junctions."},
+  {id:"xroundaboutsign", n:"a roundabout sign", t:1, g:"street", d:() => RS('#2b6fd1','#2b6fd1','⟳','#fff',15), look:"a sign showing a roundabout ahead or round arrows", tip:"Look along main roads and at junctions."},
+  {id:"xpedestriancrossingsign", n:"a pedestrian crossing sign", t:0, g:"street", d:() => SQ('#2b6fd1','🚶','#fff',14), look:"a sign marking a pedestrian crossing", tip:"Look along main roads and at junctions."},
+  {id:"xchildrencrossingsign", n:"a children crossing sign", t:1, g:"street", d:() => TS('🚸',12), look:"a sign warning of children crossing", tip:"Look along main roads and at junctions."},
+  {id:"xanimalwarningsign", n:"an animal warning sign", t:1, g:"park", d:() => TS('🦌',12), look:"a road sign warning of deer, cattle or other animals crossing", tip:"Rural roads in Europe, North America and Australia."},
+  {id:"xroadworkssign", n:"a road works sign", t:0, g:"street", d:() => TS('🚧',12), look:"a sign warning of road works", tip:"Look along main roads and at junctions."},
+  {id:"xdeadendsign", n:"a dead end sign", t:1, g:"street", d:() => SQ('#2b6fd1','⊤','#fff',14), look:"a dead end or no-through-road sign", tip:"Look along main roads and at junctions."},
+  {id:"xheightlimitsign", n:"a height limit sign", t:1, g:"street", d:() => RS('#d7261e','#fff','⇕','#222',14), look:"a sign showing a maximum vehicle height", tip:"Look along main roads and at junctions."},
+  {id:"xturnarrowsign", n:"a turn arrow sign", t:0, g:"street", d:() => RS('#2b6fd1','#2b6fd1','↰','#fff',16), look:"a round blue sign with an arrow telling you to turn", tip:"Look along main roads and at junctions."},
+  {id:"xdisabledparkingsign", n:"a disabled parking sign", t:0, g:"street", d:() => SQ('#2b6fd1','♿','#fff',14), look:"a wheelchair symbol for disabled parking", tip:"Look along main roads and at junctions."},
+  {id:"xstreetnamesign", n:"a street name sign", t:0, g:"street", d:() => GSN('#2b6fd1','MAIN ST',''), look:"a sign showing the name of a street", tip:"Look along main roads and at junctions."},
+  {id:"xdistancesign", n:"a distance sign", t:0, g:"street", d:() => GSN('#2f9e44','12 km',''), look:"a road sign showing distances to towns in km or miles", tip:"Look along main roads and at junctions."},
+  {id:"xtownwelcomesign", n:"a town welcome sign", t:1, g:"street", d:() => GSN('#f2f2ef','WELCOME','','#222'), look:"a sign welcoming you to a town, city or village", tip:"Roads into small towns."},
+  {id:"xrailwaycrossingsign", n:"a railway crossing sign", t:1, g:"street", d:() => TS('🚂',12), look:"a sign warning of a railway or level crossing", tip:"Roads near railway lines."},
+  {id:"xgreenmotorwaysign", n:"a green motorway sign", t:0, g:"street", d:() => GSN('#2f9e44','A1 ⬆',''), look:"a big green direction sign on a highway", tip:"Look along main roads and at junctions."},
+  {id:"xbluemotorwaysign", n:"a blue motorway sign", t:1, g:"street", d:() => GSN('#2b6fd1','M1 ⬆',''), look:"a big blue direction sign on a motorway", tip:"UK, France, Germany and Italy have blue motorway signs."},
+  {id:"xbrowntouristsign", n:"a brown tourist sign", t:1, g:"street", d:() => GSN('#7a4a2a','🏰',''), look:"a brown sign pointing to a tourist attraction", tip:"Look along main roads and at junctions."},
+  {id:"xslowpaintedontheroad", n:"SLOW painted on the road", t:1, g:"street", d:() => ROADTXT('SLOW'), look:"the word SLOW painted on the road", tip:"Look along main roads and at junctions."},
+  {id:"xstoppaintedontheroad", n:"STOP painted on the road", t:1, g:"street", d:() => ROADTXT('STOP'), look:"the word STOP painted on the road", tip:"Look along main roads and at junctions."},
+  {id:"xelectronicroadsign", n:"an electronic road sign", t:1, g:"street", d:() => GSN('#222','▒▒▒','','#f2c230'), look:"an electronic message board or LED road sign", tip:"Look along main roads and at junctions."},
+  {id:"xcurbsidemailbox", n:"a curbside mailbox", t:1, g:"street", d:() => EM('📫'), look:"a mailbox on a post by the road, at the end of a driveway", tip:"American and Canadian suburbs."},
+  {id:"xpublictoilet", n:"a public toilet", t:1, g:"street", d:() => EM('🚻'), look:"a public toilet. Count it only if its sign or a clear symbol shows what it is.", tip:"Residential and shopping streets."},
+  {id:"xbikerack", n:"a bike rack", t:0, g:"street", d:() => EM('🚲')+BADGE('#7b8089','∩'), look:"a metal rack for parking bicycles", tip:"Residential and shopping streets."},
+  {id:"xbollards", n:"bollards", t:0, g:"street", d:() => EM('🛑')+BOLL(), look:"short posts or bollards on the pavement or road", tip:"Residential and shopping streets."},
+  {id:"xbigstreetplanter", n:"a big street planter", t:0, g:"street", d:() => EM('🪴'), look:"a large planter with plants on a street or square", tip:"Residential and shopping streets."},
+  {id:"xflowerpotsbyadoor", n:"flower pots by a door", t:0, g:"street", d:() => EM('🌺')+BADGE('#c8956b','🚪'), look:"potted plants or flower pots next to a doorway", tip:"Residential and shopping streets."},
+  {id:"xhangingflowerbaskets", n:"hanging flower baskets", t:1, g:"street", d:() => EM('💐'), look:"flower baskets hanging from lamp posts or buildings", tip:"UK towns and Swiss villages."},
+  {id:"xstreetclock", n:"a street clock", t:1, g:"street", d:() => EM('🕰️'), look:"a clock on a post on the street", tip:"Residential and shopping streets."},
+  {id:"xcitymapboard", n:"a city map board", t:1, g:"street", d:() => EM('🗺️'), look:"a map board for visitors on the street", tip:"Residential and shopping streets."},
+  {id:"xrecyclingbins", n:"recycling bins", t:0, g:"street", d:() => EM('♻️'), look:"recycling bins or containers", tip:"Residential and shopping streets."},
+  {id:"xskip", n:"a skip", t:0, g:"street", d:() => EM('🗑️')+BADGE('#f2c230'), look:"a big skip or dumpster for rubbish", tip:"Residential and shopping streets."},
+  {id:"xmanholecover", n:"a manhole cover", t:0, g:"street", d:() => MAN(), look:"a round manhole cover in the road or pavement", tip:"Residential and shopping streets."},
+  {id:"xdraingrate", n:"a drain grate", t:0, g:"street", d:() => GRATE(), look:"a metal drain grate by the kerb", tip:"Residential and shopping streets."},
+  {id:"xelectricitypole", n:"an electricity pole", t:0, g:"street", d:() => EM('🗼')+BADGE('#a07850'), look:"a wooden or concrete electricity pole", tip:"Residential and shopping streets."},
+  {id:"xpowerlines", n:"power lines", t:0, g:"street", d:() => WIRES(), look:"overhead power lines crossing the scene", tip:"Residential and shopping streets."},
+  {id:"xtangleofwires", n:"a tangle of wires", t:1, g:"street", d:() => WIRES()+BADGE('#222','∿'), look:"a messy tangle of overhead cables", tip:"Indian, Thai and Vietnamese streets."},
+  {id:"xpicnictable", n:"a picnic table", t:1, g:"park", d:() => EM('🧺')+BADGE('#a07850','▬'), look:"a picnic table", tip:"Residential and shopping streets."},
+  {id:"xoutdoorcafseating", n:"outdoor café seating", t:0, g:"street", d:() => EM('☕')+BADGE('#c8956b','🪑'), look:"tables and chairs outside a café or restaurant", tip:"Residential and shopping streets."},
+  {id:"xcafparasols", n:"café parasols", t:0, g:"street", d:() => EM('⛱️'), look:"parasols or big umbrellas over outdoor tables", tip:"Residential and shopping streets."},
+  {id:"xshopawning", n:"a shop awning", t:0, g:"street", d:() => AWN('#d7261e'), look:"a fabric awning over a shop window", tip:"Residential and shopping streets."},
+  {id:"xclosedshopshutter", n:"a closed shop shutter", t:0, g:"street", d:() => SHUT(), look:"a pulled-down metal roller shutter on a shop", tip:"Residential and shopping streets."},
+  {id:"xoldstylelamppost", n:"an old-style lamp post", t:1, g:"street", d:() => EM('🏮')+BADGE('#222'), look:"a decorative old-fashioned lamp post", tip:"Residential and shopping streets."},
+  {id:"xbunting", n:"bunting", t:1, g:"street", d:() => BUNT(), look:"strings of little flags hung across a street", tip:"Residential and shopping streets."},
+  {id:"xstreetbanners", n:"street banners", t:1, g:"street", d:() => EM('🎏'), look:"banners hanging from lamp posts", tip:"Residential and shopping streets."},
+  {id:"xfairylightsoverastreet", n:"fairy lights over a street", t:1, g:"street", d:() => EM('✨')+BUNT(), look:"strings of lights hung across a street", tip:"Residential and shopping streets."},
+  {id:"xroadbarrier", n:"a road barrier", t:0, g:"street", d:() => EM('🚧'), look:"a temporary road barrier or traffic barrier", tip:"Residential and shopping streets."},
+  {id:"xmetalrailing", n:"a metal railing", t:0, g:"street", d:() => RAIL('#7b8089'), look:"a metal railing along a pavement or road", tip:"Residential and shopping streets."},
+  {id:"xwoodenfence", n:"a wooden fence", t:0, g:"park", d:() => RAIL('#a07850'), look:"a wooden fence", tip:"Residential and shopping streets."},
+  {id:"xbrickwall", n:"a brick wall", t:0, g:"street", d:() => EM('🧱'), look:"a brick wall", tip:"Residential and shopping streets."},
+  {id:"xstonewall", n:"a stone wall", t:1, g:"park", d:() => EM('🪨')+BADGE('#a8a29a','▬'), look:"a wall made of stones", tip:"Country roads in the UK and Ireland."},
+  {id:"xbiggate", n:"a big gate", t:0, g:"street", d:() => EM('⛩️')+BADGE('#222','▤'), look:"a large gate across a driveway or entrance", tip:"Residential and shopping streets."},
+  {id:"xgraffititags", n:"graffiti tags", t:0, g:"street", d:() => EM('🎨')+BADGE('#222','✎'), look:"spray-painted graffiti tags on a wall or shutter", tip:"Residential and shopping streets."},
+  {id:"xsculpture", n:"a sculpture", t:1, g:"plaza", d:() => EM('🗿'), look:"a sculpture or piece of public art", tip:"Residential and shopping streets."},
+  {id:"xwarmemorial", n:"a war memorial", t:1, g:"plaza", d:() => EM('🎖️'), look:"a war memorial or monument with names", tip:"Residential and shopping streets."},
+  {id:"xstonearch", n:"a stone arch", t:1, g:"plaza", d:() => EM('🏛️')+BADGE('#a8a29a','∩'), look:"a stone archway or arch", tip:"Residential and shopping streets."},
+  {id:"xgatewayarch", n:"a gateway arch", t:1, g:"plaza", d:() => EM('⛩️'), look:"a big decorative gateway arch over a road or entrance", tip:"Chinatowns and Indian city gates."},
+  {id:"xsatellitedishes", n:"satellite dishes", t:0, g:"street", d:() => EM('📡'), look:"satellite dishes on buildings", tip:"Residential and shopping streets."},
+  {id:"xairconditionerunits", n:"air-conditioner units", t:0, g:"street", d:() => EM('❄️')+BADGE('#c3c8ce','▢'), look:"air-conditioning units on the outside of a building", tip:"Residential and shopping streets."},
+  {id:"xsolarpanels", n:"solar panels", t:0, g:"street", d:() => EM('☀️')+BADGE('#2b6fd1','▦'), look:"solar panels on a roof", tip:"Residential and shopping streets."},
+  {id:"xrooftopwatertanks", n:"rooftop water tanks", t:0, g:"street", d:() => EM('🛢️'), look:"water tanks on rooftops", tip:"Indian, Middle Eastern and Latin American cities."},
+  {id:"xlaundryhangingout", n:"laundry hanging out", t:0, g:"street", d:() => EM('👕')+BADGE('#7fd3ff','〰'), look:"clothes hanging out to dry", tip:"Residential and shopping streets."},
+  {id:"xbalconieswithplants", n:"balconies with plants", t:0, g:"street", d:() => EM('🪴')+BADGE('#c3c8ce','▤'), look:"balconies with potted plants", tip:"Residential and shopping streets."},
+  {id:"xchimney", n:"a chimney", t:0, g:"street", d:() => EM('🏠')+BADGE('#a0412b','▮'), look:"a chimney on a roof", tip:"Residential and shopping streets."},
+  {id:"xtvaerial", n:"a TV aerial", t:0, g:"street", d:() => EM('📡')+BADGE('#7b8089','⫛'), look:"a TV aerial or antenna on a roof", tip:"Residential and shopping streets."},
+  {id:"xfireescape", n:"a fire escape", t:1, g:"street", d:() => EM('🪜')+BADGE('#222'), look:"a metal fire escape staircase on a building", tip:"New York and other US cities."},
+  {id:"xoutdoorstaircase", n:"an outdoor staircase", t:1, g:"street", d:() => EM('🪜'), look:"an outdoor staircase on a building or a steep street", tip:"Residential and shopping streets."},
+  {id:"xcoveredwalkway", n:"a covered walkway", t:1, g:"street", d:() => EM('🏛️')+BADGE('#c3c8ce','▬'), look:"a covered walkway or arcade along shops", tip:"Singapore, Malaysia and Italian old towns."},
+  {id:"xstatueofananimal", n:"a statue of an animal", t:1, g:"plaza", d:() => EM('🦁')+BADGE('#a8a29a'), look:"a statue or sculpture of an animal", tip:"Residential and shopping streets."},
+  {id:"xclockonabuilding", n:"a clock on a building", t:1, g:"plaza", d:() => EM('🕓')+BADGE('#c3c8ce','🏛'), look:"a big clock on the front of a building", tip:"Residential and shopping streets."},
+  {id:"xdoorwaywithsteps", n:"a doorway with steps", t:0, g:"street", d:() => EM('🚪')+BADGE('#a8a29a','▤'), look:"a front door with steps leading up to it", tip:"Residential and shopping streets."},
+  {id:"xreddoor", n:"a red door", t:1, g:"street", d:() => DOOR('#d7261e'), look:"a red front door", tip:"Residential and shopping streets."},
+  {id:"xbluedoor", n:"a blue door", t:1, g:"street", d:() => DOOR('#2b6fd1'), look:"a blue front door", tip:"Residential and shopping streets."},
+  {id:"xgreendoor", n:"a green door", t:1, g:"street", d:() => DOOR('#2f9e44'), look:"a green front door", tip:"Residential and shopping streets."},
+  {id:"xyellowdoor", n:"a yellow door", t:1, g:"street", d:() => DOOR('#f2c230'), look:"a yellow front door", tip:"Residential and shopping streets."},
+  {id:"xgaragedoor", n:"a garage door", t:0, g:"street", d:() => SHUT('#e8e2d6'), look:"a garage door on a house", tip:"Residential and shopping streets."},
+  {id:"xdriveway", n:"a driveway", t:0, g:"street", d:() => EM('🏡')+BADGE('#a8a29a','▬'), look:"a driveway in front of a house", tip:"Residential and shopping streets."},
+  {id:"xbasketballhooponadrivewa", n:"a basketball hoop on a driveway", t:1, g:"street", d:() => EM('🏀'), look:"a basketball hoop at a house or driveway", tip:"American suburbs."},
+  {id:"xwindowflowerbox", n:"a window flower box", t:1, g:"street", d:() => EM('🌼')+BADGE('#a07850','▬'), look:"a window box with flowers", tip:"Residential and shopping streets."},
+  {id:"xwoodenwindowshutters", n:"wooden window shutters", t:1, g:"street", d:() => EM('🪟')+BADGE('#2f9e44','‖'), look:"wooden shutters on windows", tip:"France, Italy and Spain."},
+  {id:"xstripedawning", n:"a striped awning", t:1, g:"street", d:() => AWN('#2b6fd1'), look:"a striped fabric awning", tip:"Residential and shopping streets."},
+  {id:"xrooftopbillboard", n:"a rooftop billboard", t:1, g:"street", d:() => EM('🪧')+BADGE('#7b8089','🏢'), look:"an advertising board on top of a building", tip:"Residential and shopping streets."},
+  {id:"xcorrugatedmetalroof", n:"a corrugated metal roof", t:0, g:"street", d:() => EM('🏠')+BADGE('#9aa4ad','≋'), look:"a roof made of corrugated metal sheets", tip:"Residential and shopping streets."},
+  {id:"xbluetarponaroof", n:"a blue tarp on a roof", t:1, g:"street", d:() => EM('🏠')+BADGE('#2b6fd1','▭'), look:"a blue plastic tarpaulin covering a roof or stall", tip:"Residential and shopping streets."},
+  {id:"xpinkbuilding", n:"a pink building", t:1, g:"street", d:() => HSE('#f3a6c0'), look:"a building painted pink", tip:"Residential and shopping streets."},
+  {id:"xyellowbuilding", n:"a yellow building", t:0, g:"street", d:() => HSE('#f2c230'), look:"a building painted yellow", tip:"Residential and shopping streets."},
+  {id:"xgreenbuilding", n:"a green building", t:1, g:"street", d:() => HSE('#6fc27b'), look:"a building painted green", tip:"Residential and shopping streets."},
+  {id:"xbluebuilding", n:"a blue building", t:1, g:"street", d:() => HSE('#6fa8e0'), look:"a building painted blue", tip:"Residential and shopping streets."},
+  {id:"xflorist", n:"a florist", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','FLOWERS','💐','#fff'), look:"a florist or flower shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xbutcher", n:"a butcher", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','BUTCHER','🥩','#fff'), look:"a butcher or meat shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xfishmonger", n:"a fishmonger", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','FISH','🐟','#fff'), look:"a fish shop or fish stall. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xgreengrocer", n:"a greengrocer", t:0, g:"street", d:() => SHP('#efe7da','#2f9e44','FRUIT & VEG','🥕','#fff'), look:"a fruit and vegetable shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xgrocerystore", n:"a grocery store", t:0, g:"street", d:() => SHP('#efe7da','#ff7a1a','GROCERY','🛒','#fff'), look:"a grocery or general store. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xconveniencestore", n:"a convenience store", t:0, g:"street", d:() => SHP('#efe7da','#2b6fd1','24/7','🏪','#fff'), look:"a convenience store or mini-mart. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xliquorstore", n:"a liquor store", t:0, g:"street", d:() => SHP('#efe7da','#7a1f3d','WINE','🍷','#fff'), look:"a liquor, wine or beer shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xbookshop", n:"a bookshop", t:1, g:"street", d:() => SHP('#efe7da','#7a4a2a','BOOKS','📚','#fff'), look:"a bookshop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xtoyshop", n:"a toy shop", t:1, g:"street", d:() => SHP('#efe7da','#f2c230','TOYS','🧸','#222'), look:"a toy shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xshoeshop", n:"a shoe shop", t:0, g:"street", d:() => SHP('#efe7da','#3a3d42','SHOES','👟','#fff'), look:"a shoe shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xjewelleryshop", n:"a jewellery shop", t:0, g:"street", d:() => SHP('#efe7da','#b8901a','JEWELLERS','💍','#fff'), look:"a jewellery or gold shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xoptician", n:"an optician", t:0, g:"street", d:() => SHP('#efe7da','#2b6fd1','OPTICIAN','👓','#fff'), look:"an optician or glasses shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xbarbershop", n:"a barber shop", t:0, g:"street", d:() => SHP('#efe7da','#222','BARBER','💈','#fff'), look:"a barber's or men's hair salon. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xbarberspole", n:"a barber's pole", t:1, g:"street", d:() => EM('💈'), look:"a striped barber's pole", tip:"High streets, markets and shopping areas."},
+  {id:"xhairsalon", n:"a hair salon", t:0, g:"street", d:() => SHP('#efe7da','#c2185b','SALON','💇','#fff'), look:"a hair salon or hairdresser. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xbeautysalon", n:"a beauty salon", t:0, g:"street", d:() => SHP('#efe7da','#e91e63','BEAUTY','💄','#fff'), look:"a beauty salon or parlour. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xnailsalon", n:"a nail salon", t:1, g:"street", d:() => SHP('#efe7da','#e91e63','NAILS','💅','#fff'), look:"a nail salon. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xtattooparlour", n:"a tattoo parlour", t:1, g:"street", d:() => SHP('#efe7da','#222','TATTOO','🖋️','#fff'), look:"a tattoo studio. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xlaundromat", n:"a laundromat", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','LAUNDRY','🧺','#fff'), look:"a laundromat or launderette. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xtailor", n:"a tailor", t:1, g:"street", d:() => SHP('#efe7da','#7a4a2a','TAILOR','🧵','#fff'), look:"a tailor's shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xhardwarestore", n:"a hardware store", t:0, g:"street", d:() => SHP('#efe7da','#d8332a','HARDWARE','🔨','#fff'), look:"a hardware store. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xelectricalshop", n:"an electrical shop", t:0, g:"street", d:() => SHP('#efe7da','#f2c230','ELECTRICALS','💡','#222'), look:"an electrical goods shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xelectronicsstore", n:"an electronics store", t:0, g:"street", d:() => SHP('#efe7da','#2b6fd1','ELECTRONICS','📺','#fff'), look:"an electronics or appliance store. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xcomputershop", n:"a computer shop", t:1, g:"street", d:() => SHP('#efe7da','#3a3d42','COMPUTERS','💻','#fff'), look:"a computer or laptop shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xfurniturestore", n:"a furniture store", t:1, g:"street", d:() => SHP('#efe7da','#7a4a2a','FURNITURE','🛋️','#fff'), look:"a furniture store. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xpetshop", n:"a pet shop", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','PETS','🐶','#fff'), look:"a pet shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xbicycleshop", n:"a bicycle shop", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','BIKES','🚲','#fff'), look:"a bicycle shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xtyreshop", n:"a tyre shop", t:0, g:"street", d:() => SHP('#efe7da','#222','TYRES','🛞','#fff'), look:"a tyre shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xcardealership", n:"a car dealership", t:0, g:"street", d:() => SHP('#efe7da','#2b6fd1','MOTORS','🚗','#fff'), look:"a car showroom or dealership. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xmotorbikedealer", n:"a motorbike dealer", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','MOTO','🏍️','#fff'), look:"a motorbike or scooter showroom. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xcarpartsshop", n:"a car parts shop", t:1, g:"street", d:() => SHP('#efe7da','#d8332a','AUTO PARTS','⚙️','#fff'), look:"a car parts or spares shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xsportsshop", n:"a sports shop", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','SPORTS','⚽','#fff'), look:"a sports goods shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xsouvenirshop", n:"a souvenir shop", t:1, g:"street", d:() => SHP('#efe7da','#ff7a1a','GIFTS','🎁','#fff'), look:"a gift or souvenir shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Tourist streets and old towns."},
+  {id:"xdepartmentstore", n:"a department store", t:1, g:"street", d:() => SHP('#efe7da','#222','DEPT STORE','🛍️','#fff'), look:"a large department store. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xprintshop", n:"a print shop", t:0, g:"street", d:() => SHP('#efe7da','#2b6fd1','XEROX','🖨️','#fff'), look:"a print or photocopy shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Near colleges and offices, especially in India."},
+  {id:"xsweetshop", n:"a sweet shop", t:1, g:"street", d:() => SHP('#efe7da','#ff7a1a','SWEETS','🍬','#fff'), look:"a sweet, mithai or candy shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xdonutshop", n:"a donut shop", t:1, g:"street", d:() => SHP('#efe7da','#e91e63','DONUTS','🍩','#fff'), look:"a donut shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xicecreamparlour", n:"an ice-cream parlour", t:1, g:"street", d:() => SHP('#efe7da','#7fd3ff','GELATO','🍨','#222'), look:"an ice-cream or gelato shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xjuicebar", n:"a juice bar", t:1, g:"street", d:() => SHP('#efe7da','#ff7a1a','JUICE','🧃','#fff'), look:"a juice bar or fresh juice shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xbubbleteashop", n:"a bubble tea shop", t:1, g:"street", d:() => SHP('#efe7da','#6a3d9a','BUBBLE TEA','🧋','#fff'), look:"a bubble tea shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Taiwan and East Asian cities."},
+  {id:"xmarkethall", n:"a market hall", t:1, g:"street", d:() => EM('🏛️')+BADGE('#2f9e44','🥕'), look:"an indoor market hall building. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xgoodsspillingontothepave", n:"goods spilling onto the pavement", t:0, g:"street", d:() => EM('📦')+BADGE('#ff7a1a','🛍'), look:"a shop with its goods displayed out on the pavement", tip:"High streets, markets and shopping areas."},
+  {id:"xsalesign", n:"a SALE sign", t:0, g:"street", d:() => SQ('#d7261e','SALE','#fff',9), look:"a SALE sign in a shop window", tip:"High streets, markets and shopping areas."},
+  {id:"xmobilerepairshop", n:"a mobile repair shop", t:0, g:"street", d:() => SHP('#efe7da','#2b6fd1','MOBILE REPAIR','📱','#fff'), look:"a phone repair shop. Count it only if its sign or a clear symbol shows what it is.", tip:"High streets, markets and shopping areas."},
+  {id:"xpizzaplace", n:"a pizza place", t:0, g:"street", d:() => SHP('#efe7da','#d7261e','PIZZA','🍕','#fff'), look:"a pizza restaurant or takeaway. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xburgerplace", n:"a burger place", t:0, g:"street", d:() => SHP('#efe7da','#ff7a1a','BURGERS','🍔','#fff'), look:"a burger restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xfriedchickenshop", n:"a fried chicken shop", t:0, g:"street", d:() => SHP('#efe7da','#d7261e','CHICKEN','🍗','#fff'), look:"a fried chicken shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xkebabshop", n:"a kebab shop", t:0, g:"street", d:() => SHP('#efe7da','#c8601a','KEBAB','🥙','#fff'), look:"a kebab, shawarma or doner shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xnoodleshop", n:"a noodle shop", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','NOODLES','🍜','#fff'), look:"a noodle shop. Count it only if its sign or a clear symbol shows what it is.", tip:"East and Southeast Asian cities."},
+  {id:"xsushirestaurant", n:"a sushi restaurant", t:1, g:"street", d:() => SHP('#efe7da','#222','SUSHI','🍣','#fff'), look:"a sushi restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xchineserestaurant", n:"a Chinese restaurant", t:0, g:"street", d:() => SHP('#efe7da','#d7261e','CHINESE','🥡','#fff'), look:"a Chinese restaurant or takeaway. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xindianrestaurant", n:"an Indian restaurant", t:0, g:"street", d:() => SHP('#efe7da','#ff9933','INDIAN','🍛','#fff'), look:"an Indian restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xmexicanrestaurant", n:"a Mexican restaurant", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','TACOS','🌮','#fff'), look:"a Mexican restaurant or taqueria. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xitalianrestaurant", n:"an Italian restaurant", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','TRATTORIA','🍝','#fff'), look:"an Italian restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xthairestaurant", n:"a Thai restaurant", t:1, g:"street", d:() => SHP('#efe7da','#6a3d9a','THAI','🍲','#fff'), look:"a Thai restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xramenshop", n:"a ramen shop", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','RAMEN','🍜','#fff'), look:"a ramen restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Japan."},
+  {id:"xkoreanbbqrestaurant", n:"a Korean BBQ restaurant", t:1, g:"street", d:() => SHP('#efe7da','#222','BBQ','🥩','#fff'), look:"a Korean barbecue restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Seoul and Koreatowns."},
+  {id:"xseafoodrestaurant", n:"a seafood restaurant", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','SEAFOOD','🦐','#fff'), look:"a seafood restaurant. Count it only if its sign or a clear symbol shows what it is.", tip:"Coastal towns."},
+  {id:"xbar", n:"a bar", t:0, g:"street", d:() => SHP('#efe7da','#222','BAR','🍸','#fff'), look:"a bar. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xpub", n:"a pub", t:0, g:"street", d:() => SHP('#efe7da','#2f5a3a','PUB','🍺','#fff'), look:"a pub with a pub sign. Count it only if its sign or a clear symbol shows what it is.", tip:"UK and Irish streets."},
+  {id:"xteastall", n:"a tea stall", t:1, g:"street", d:() => EM('🫖'), look:"a tea or chai stall. Count it only if its sign or a clear symbol shows what it is.", tip:"Indian streets, near bus stands and offices."},
+  {id:"xfoodcourt", n:"a food court", t:1, g:"street", d:() => SHP('#efe7da','#ff7a1a','FOOD COURT','🍱','#fff'), look:"a food court or hawker centre. Count it only if its sign or a clear symbol shows what it is.", tip:"Singapore and Malaysia."},
+  {id:"xdiner", n:"a diner", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','DINER','🥞','#fff'), look:"a diner or breakfast café. Count it only if its sign or a clear symbol shows what it is.", tip:"American roadsides."},
+  {id:"xdrivethrough", n:"a drive-through", t:1, g:"street", d:() => EM('🚗')+BADGE('#f2c230','🍔'), look:"a drive-through lane or sign. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xmenuboardonthepavement", n:"a menu board on the pavement", t:0, g:"street", d:() => EM('🪧')+BADGE('#222','📋'), look:"a menu or chalkboard sign on the pavement", tip:"Restaurant streets and city centres."},
+  {id:"xpeopleeatingoutside", n:"people eating outside", t:0, g:"street", d:() => EM('🍽️')+BADGE('#2f9e44','👥'), look:"people eating or drinking at outdoor tables", tip:"Restaurant streets and city centres."},
+  {id:"xdumplingshop", n:"a dumpling shop", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','DUMPLINGS','🥟','#fff'), look:"a dumpling shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xfalafelshop", n:"a falafel shop", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','FALAFEL','🧆','#fff'), look:"a falafel shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xbiryanirestaurant", n:"a biryani restaurant", t:1, g:"street", d:() => SHP('#efe7da','#b8901a','BIRYANI','🍛','#fff'), look:"a restaurant whose sign says biryani. Count it only if its sign or a clear symbol shows what it is.", tip:"Hyderabad, Bengaluru and Indian cities."},
+  {id:"xdosarestaurant", n:"a dosa restaurant", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','DARSHINI','🥞','#fff'), look:"a South Indian restaurant serving dosa or idli. Count it only if its sign or a clear symbol shows what it is.", tip:"Bengaluru and Chennai."},
+  {id:"xtapasbar", n:"a tapas bar", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','TAPAS','🫒','#fff'), look:"a tapas bar. Count it only if its sign or a clear symbol shows what it is.", tip:"Spain."},
+  {id:"xsandwichshop", n:"a sandwich shop", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','SANDWICHES','🥪','#fff'), look:"a sandwich shop. Count it only if its sign or a clear symbol shows what it is.", tip:"Restaurant streets and city centres."},
+  {id:"xpostoffice", n:"a post office", t:0, g:"street", d:() => SHP('#efe7da','#d7261e','POST','✉️','#fff'), look:"a post office. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xfirestation", n:"a fire station", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','FIRE STATION','🚒','#fff'), look:"a fire station. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xtownhall", n:"a town hall", t:1, g:"plaza", d:() => SHP('#efe7da','#7b8089','TOWN HALL','🏛️','#fff'), look:"a town or city hall. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xlibrary", n:"a library", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','LIBRARY','📚','#fff'), look:"a public library. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xmuseum", n:"a museum", t:1, g:"plaza", d:() => SHP('#efe7da','#7a4a2a','MUSEUM','🏛️','#fff'), look:"a museum. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xartgallery", n:"an art gallery", t:1, g:"street", d:() => SHP('#efe7da','#222','GALLERY','🖼️','#fff'), look:"an art gallery. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xtheatre", n:"a theatre", t:1, g:"plaza", d:() => SHP('#efe7da','#7a1f3d','THEATRE','🎭','#fff'), look:"a theatre. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xuniversity", n:"a university", t:1, g:"plaza", d:() => SHP('#efe7da','#2b6fd1','UNIVERSITY','🎓','#fff'), look:"a university building or gate. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xcollege", n:"a college", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','COLLEGE','🎓','#fff'), look:"a college. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xkindergarten", n:"a kindergarten", t:1, g:"street", d:() => SHP('#efe7da','#f2c230','KIDS','🧸','#222'), look:"a kindergarten, nursery or preschool. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xdrivingschool", n:"a driving school", t:1, g:"street", d:() => SHP('#efe7da','#2b6fd1','DRIVING SCHOOL','🚗','#fff'), look:"a driving school or a driving-school car. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xswimmingpool", n:"a swimming pool", t:1, g:"park", d:() => EM('🏊'), look:"a swimming pool", tip:"City centres and town main streets."},
+  {id:"xfootballpitch", n:"a football pitch", t:1, g:"park", d:() => EM('⚽')+BADGE('#2f9e44','▭'), look:"a football pitch with goals", tip:"City centres and town main streets."},
+  {id:"xbasketballcourt", n:"a basketball court", t:1, g:"park", d:() => EM('🏀')+BADGE('#ff7a1a','▭'), look:"an outdoor basketball court", tip:"City centres and town main streets."},
+  {id:"xtenniscourt", n:"a tennis court", t:1, g:"park", d:() => EM('🎾'), look:"a tennis court", tip:"City centres and town main streets."},
+  {id:"xcricketground", n:"a cricket ground", t:1, g:"park", d:() => EM('🏏'), look:"a cricket ground or pitch", tip:"India, England and Australia."},
+  {id:"xgolfcourse", n:"a golf course", t:1, g:"park", d:() => EM('⛳'), look:"a golf course", tip:"City centres and town main streets."},
+  {id:"xskatepark", n:"a skate park", t:1, g:"park", d:() => EM('🛹'), look:"a skate park with ramps", tip:"City centres and town main streets."},
+  {id:"xcemetery", n:"a cemetery", t:1, g:"park", d:() => EM('🪦'), look:"a cemetery or graveyard", tip:"City centres and town main streets."},
+  {id:"xweddinghall", n:"a wedding hall", t:1, g:"street", d:() => SHP('#efe7da','#b8901a','WEDDINGS','💒','#fff'), look:"a wedding, marriage or banquet hall. Count it only if its sign or a clear symbol shows what it is.", tip:"Indian cities."},
+  {id:"xhostel", n:"a hostel", t:1, g:"street", d:() => SHP('#efe7da','#ff7a1a','HOSTEL','🛏️','#fff'), look:"a hostel. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xmotel", n:"a motel", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','MOTEL','🛏️','#fff'), look:"a motel. Count it only if its sign or a clear symbol shows what it is.", tip:"American highways."},
+  {id:"xguesthouse", n:"a guesthouse", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','B&B','🏡','#fff'), look:"a guesthouse, B&B or homestay. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xdentist", n:"a dentist", t:0, g:"street", d:() => SHP('#efe7da','#3e8ed0','DENTAL','🦷','#fff'), look:"a dental clinic. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xdoctorsclinic", n:"a doctor's clinic", t:0, g:"street", d:() => SHP('#efe7da','#2f9e44','CLINIC','🩺','#fff'), look:"a doctor's clinic or surgery. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xvetclinic", n:"a vet clinic", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','VET','🐾','#fff'), look:"a vet clinic or animal hospital. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xrealestateagent", n:"a real estate agent", t:0, g:"street", d:() => SHP('#efe7da','#b8901a','REAL ESTATE','🏠','#fff'), look:"an estate agent or real estate office. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xtravelagency", n:"a travel agency", t:1, g:"street", d:() => SHP('#efe7da','#3e8ed0','TRAVEL','✈️','#fff'), look:"a travel agency. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xcurrencyexchange", n:"a currency exchange", t:1, g:"street", d:() => SHP('#efe7da','#2f9e44','EXCHANGE','💱','#fff'), look:"a currency exchange office. Count it only if its sign or a clear symbol shows what it is.", tip:"Tourist areas and airports."},
+  {id:"xtollplaza", n:"a toll plaza", t:1, g:"street", d:() => EM('🛂')+BADGE('#f2c230','💰'), look:"a big toll plaza with several booths across a highway", tip:"Indian and Chinese expressways."},
+  {id:"xmarketsquare", n:"a market square", t:1, g:"plaza", d:() => EM('⛲')+BADGE('#ff7a1a','🛍'), look:"a market square or market place", tip:"City centres and town main streets."},
+  {id:"xtownsquare", n:"a town square", t:1, g:"plaza", d:() => EM('⛲'), look:"a town square or plaza", tip:"City centres and town main streets."},
+  {id:"xparkentrance", n:"a park entrance", t:0, g:"park", d:() => EM('🌳')+BADGE('#2f9e44','⛩'), look:"the entrance or gate of a park", tip:"City centres and town main streets."},
+  {id:"xpublicgarden", n:"a public garden", t:0, g:"park", d:() => EM('🌷'), look:"a public garden or park with flower beds", tip:"City centres and town main streets."},
+  {id:"xoutdoorgym", n:"an outdoor gym", t:1, g:"park", d:() => EM('🏋️'), look:"outdoor exercise machines in a park", tip:"City centres and town main streets."},
+  {id:"xrunningtrack", n:"a running track", t:1, g:"park", d:() => EM('🏃')+BADGE('#d8332a','◯'), look:"an athletics running track", tip:"City centres and town main streets."},
+  {id:"xviewpoint", n:"a viewpoint", t:1, g:"park", d:() => EM('🔭'), look:"a scenic viewpoint or lookout", tip:"City centres and town main streets."},
+  {id:"xpicnicarea", n:"a picnic area", t:1, g:"park", d:() => EM('🧺'), look:"a picnic area", tip:"City centres and town main streets."},
+  {id:"xcarparkbarrier", n:"a car park barrier", t:1, g:"street", d:() => EM('🅿️')+BADGE('#d7261e','▬'), look:"a barrier arm at the entrance of a car park", tip:"City centres and town main streets."},
+  {id:"xofficetower", n:"an office tower", t:0, g:"street", d:() => EM('🏢'), look:"a tall office building", tip:"City centres and town main streets."},
+  {id:"xfactory", n:"a factory", t:1, g:"street", d:() => EM('🏭'), look:"a factory", tip:"City centres and town main streets."},
+  {id:"xwarehouse", n:"a warehouse", t:0, g:"street", d:() => EM('🏭')+BADGE('#7b8089','📦'), look:"a warehouse or storage building", tip:"City centres and town main streets."},
+  {id:"xpowersubstation", n:"a power substation", t:1, g:"street", d:() => EM('⚡')+BADGE('#7b8089','🏭'), look:"an electrical substation with transformers behind a fence", tip:"City centres and town main streets."},
+  {id:"xbusdepot", n:"a bus depot", t:1, g:"street", d:() => EM('🚌')+BADGE('#7b8089','🏭'), look:"a bus depot with parked buses. Count it only if its sign or a clear symbol shows what it is.", tip:"City centres and town main streets."},
+  {id:"xrailwaybridge", n:"a railway bridge", t:1, g:"street", d:() => EM('🌉')+BADGE('#7b8089','🚆'), look:"a bridge carrying railway tracks", tip:"City centres and town main streets."},
+  {id:"xcathedral", n:"a cathedral", t:1, g:"plaza", d:() => EM('⛪')+BADGE('#a8a29a','✝'), look:"a large cathedral", tip:"Old towns and city centres."},
+  {id:"xchapel", n:"a chapel", t:1, g:"plaza", d:() => EM('⛪'), look:"a small chapel", tip:"Old towns and city centres."},
+  {id:"xchurchspire", n:"a church spire", t:0, g:"plaza", d:() => EM('⛪')+BADGE('#7b8089','▲'), look:"a pointed church spire or steeple", tip:"Old towns and city centres."},
+  {id:"xbelltower", n:"a bell tower", t:1, g:"plaza", d:() => EM('🔔'), look:"a bell tower", tip:"Old towns and city centres."},
+  {id:"xbuddhisttemple", n:"a Buddhist temple", t:1, g:"plaza", d:() => EM('🛕')+BADGE('#f2c230','☸'), look:"a Buddhist temple", tip:"Thailand, Sri Lanka, Japan and Myanmar."},
+  {id:"xroadsideshrine", n:"a roadside shrine", t:1, g:"street", d:() => EM('🕯️'), look:"a small shrine by the road", tip:"Old towns and city centres."},
+  {id:"xshrineunderatree", n:"a shrine under a tree", t:1, g:"street", d:() => EM('🌳')+BADGE('#ff7a1a','🛕'), look:"a small Hindu shrine at the foot of a tree", tip:"Indian streets."},
+  {id:"xminaret", n:"a minaret", t:1, g:"plaza", d:() => EM('🕌')+BADGE('#a8a29a','▮'), look:"a minaret tower", tip:"Old towns and city centres."},
+  {id:"xbigdome", n:"a big dome", t:1, g:"plaza", d:() => EM('🕌')+BADGE('#2b6fd1','◠'), look:"a big dome on a building", tip:"Old towns and city centres."},
+  {id:"xchurchwithagraveyard", n:"a church with a graveyard", t:1, g:"park", d:() => EM('⛪')+BADGE('#7b8089','🪦'), look:"a church with gravestones around it", tip:"Old towns and city centres."},
+  {id:"xreligiousstatue", n:"a religious statue", t:1, g:"plaza", d:() => EM('🙏'), look:"a religious statue or figure", tip:"Old towns and city centres."},
+  {id:"xskyscraper", n:"a skyscraper", t:0, g:"street", d:() => EM('🏙️'), look:"a skyscraper", tip:"Cities and suburbs."},
+  {id:"xglassofficebuilding", n:"a glass office building", t:0, g:"street", d:() => EM('🏢')+BADGE('#7fd3ff','▦'), look:"a building with a glass front", tip:"Cities and suburbs."},
+  {id:"xconcreteapartmentblock", n:"a concrete apartment block", t:0, g:"street", d:() => EM('🏬')+BADGE('#a8a29a'), look:"a concrete apartment block", tip:"Cities and suburbs."},
+  {id:"xredbrickbuilding", n:"a red-brick building", t:0, g:"street", d:() => HSE('#b5533c'), look:"a red-brick building", tip:"Cities and suburbs."},
+  {id:"xterracedhouses", n:"terraced houses", t:0, g:"street", d:() => EM('🏘️'), look:"a row of joined houses", tip:"Cities and suburbs."},
+  {id:"xtownhousewithfrontsteps", n:"a townhouse with front steps", t:1, g:"street", d:() => EM('🏠')+BADGE('#a8a29a','▤'), look:"a townhouse with steps up to the front door", tip:"Cities and suburbs."},
+  {id:"xhousewithagarden", n:"a house with a garden", t:0, g:"street", d:() => EM('🏡'), look:"a detached house with a front garden", tip:"Cities and suburbs."},
+  {id:"xwhitepicketfence", n:"a white picket fence", t:1, g:"street", d:() => RAIL('#f2f2ef'), look:"a white picket fence", tip:"American suburbs."},
+  {id:"xparisianstylebuilding", n:"a Parisian-style building", t:1, g:"street", d:() => EM('🏛️')+BADGE('#a8a29a','▤'), look:"a cream stone building with iron balconies", tip:"Paris."},
+  {id:"xterracottatiledroof", n:"a terracotta-tiled roof", t:0, g:"street", d:() => EM('🏠')+BADGE('#c8601a','≋'), look:"a roof with orange terracotta tiles", tip:"Cities and suburbs."},
+  {id:"xroofterrace", n:"a roof terrace", t:0, g:"street", d:() => EM('🏢')+BADGE('#2f9e44','🪴'), look:"a flat roof used as a terrace", tip:"Cities and suburbs."},
+  {id:"xbrightlypaintedhouse", n:"a brightly painted house", t:0, g:"street", d:() => HSE('#ff7a1a'), look:"a house painted a bright colour", tip:"Cities and suburbs."},
+  {id:"xoldcitywall", n:"an old city wall", t:1, g:"plaza", d:() => EM('🏰')+BADGE('#a8a29a','▬'), look:"an old city wall or ramparts", tip:"Cities and suburbs."},
+  {id:"xbuildingunderconstructio", n:"a building under construction", t:0, g:"street", d:() => EM('🏗️'), look:"a building being built", tip:"Cities and suburbs."},
+  {id:"xbuildingwrappedinnetting", n:"a building wrapped in netting", t:1, g:"street", d:() => EM('🏗️')+BADGE('#2f9e44','▦'), look:"a building covered in green or blue construction netting", tip:"Cities and suburbs."},
+  {id:"xshack", n:"a shack", t:1, g:"street", d:() => EM('🛖'), look:"a shack or makeshift house", tip:"Cities and suburbs."},
+  {id:"xfarmhouse", n:"a farmhouse", t:1, g:"park", d:() => EM('🏡')+BADGE('#2f9e44','🌾'), look:"a farmhouse in the countryside", tip:"Cities and suburbs."},
+  {id:"xredbarn", n:"a red barn", t:1, g:"park", d:() => BARN(), look:"a red barn", tip:"Rural USA, Canada and Scandinavia."},
+  {id:"xgreenhouse", n:"a greenhouse", t:1, g:"park", d:() => EM('🌱')+BADGE('#7fd3ff','⌂'), look:"a greenhouse or glasshouse", tip:"Cities and suburbs."},
+  {id:"xgrainsilo", n:"a grain silo", t:1, g:"park", d:() => EM('🌾')+BADGE('#c3c8ce','▮'), look:"a tall grain silo", tip:"Farmland in the US, Canada and Australia."},
+  {id:"xwatertower", n:"a water tower", t:1, g:"street", d:() => EM('🗼')+BADGE('#7fd3ff','💧'), look:"a water tower", tip:"Cities and suburbs."},
+  {id:"xwindturbine", n:"a wind turbine", t:1, g:"park", d:() => TURB(), look:"a modern wind turbine", tip:"Northern Europe and windy coasts."},
+  {id:"xmobilephonetower", n:"a mobile phone tower", t:0, g:"street", d:() => EM('📶')+BADGE('#7b8089','🗼'), look:"a mobile phone mast or cell tower", tip:"Cities and suburbs."},
+  {id:"xradiomast", n:"a radio mast", t:1, g:"street", d:() => EM('🗼'), look:"a tall radio or TV transmission mast", tip:"Cities and suburbs."},
+  {id:"xpinetree", n:"a pine tree", t:0, g:"park", d:() => EM('🌲'), look:"a pine or fir tree", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xbigleafytree", n:"a big leafy tree", t:0, g:"park", d:() => EM('🌳'), look:"a big broad-leaved tree", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xcactus", n:"a cactus", t:1, g:"sand", d:() => EM('🌵'), look:"a cactus", tip:"Arizona, Mexico and dry places."},
+  {id:"xbamboo", n:"bamboo", t:1, g:"park", d:() => EM('🎋'), look:"bamboo plants", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xflowerbed", n:"a flower bed", t:0, g:"park", d:() => EM('🌷')+BADGE('#a07850','▬'), look:"a flower bed", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xhedge", n:"a hedge", t:0, g:"park", d:() => EM('🌳')+BADGE('#2f9e44','▬'), look:"a hedge", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xlawn", n:"a lawn", t:0, g:"park", d:() => EM('🌿')+BADGE('#6fc27b','▬'), look:"a mowed grass lawn", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xrowoftrees", n:"a row of trees", t:0, g:"street", d:() => EM('🌳🌳',24), look:"a row of trees along a road", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xtreewithapaintedtrunk", n:"a tree with a painted trunk", t:1, g:"street", d:() => EM('🌳')+BADGE('#f2f2ef','▮'), look:"a tree with its trunk painted white or striped", tip:"Roadsides in India, Russia and Southeast Asia."},
+  {id:"xricepaddy", n:"a rice paddy", t:1, g:"park", d:() => EM('🌾')+BADGE('#7fd3ff','≋'), look:"a flooded rice field", tip:"Southeast Asia, India and southern China."},
+  {id:"xwheatfield", n:"a wheat field", t:1, g:"park", d:() => EM('🌾'), look:"a field of wheat or other grain", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xvineyard", n:"a vineyard", t:1, g:"park", d:() => EM('🍇'), look:"a vineyard with rows of vines", tip:"France, Italy, Spain and California."},
+  {id:"xorchard", n:"an orchard", t:1, g:"park", d:() => EM('🍎')+BADGE('#2f9e44','🌳'), look:"an orchard of fruit trees", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xmaizefield", n:"a maize field", t:1, g:"park", d:() => EM('🌽'), look:"a field of maize or corn", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xhaybales", n:"hay bales", t:1, g:"park", d:() => EM('🌾')+BADGE('#d8c08a','◎'), look:"round or square hay bales in a field", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xmountain", n:"a mountain", t:0, g:"park", d:() => EM('⛰️'), look:"a mountain", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xsnowymountainpeak", n:"a snowy mountain peak", t:1, g:"snow", d:() => EM('🏔️'), look:"a mountain with snow on top", tip:"The Alps, Himalayas, Andes and Rockies."},
+  {id:"xhill", n:"a hill", t:0, g:"park", d:() => EM('⛰️')+BADGE('#6fc27b'), look:"a hill", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xvalley", n:"a valley", t:1, g:"park", d:() => EM('🏞️'), look:"a valley between hills or mountains", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xriver", n:"a river", t:0, g:"park", d:() => EM('🏞️')+BADGE('#3e8ed0','〰'), look:"a river", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xlake", n:"a lake", t:1, g:"park", d:() => EM('🏞️')+BADGE('#3e8ed0','◯'), look:"a lake", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xpond", n:"a pond", t:1, g:"park", d:() => EM('🦆')+BADGE('#3e8ed0','◯'), look:"a pond", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xstream", n:"a stream", t:1, g:"park", d:() => EM('💧')+BADGE('#3e8ed0','〰'), look:"a small stream or brook", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xbeach", n:"a beach", t:1, g:"sand", d:() => EM('🏖️'), look:"a beach", tip:"Coastal roads."},
+  {id:"xcliff", n:"a cliff", t:1, g:"sea", d:() => EM('🪨')+BADGE('#a8a29a','◣'), look:"a cliff", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xbigboulders", n:"big boulders", t:1, g:"park", d:() => EM('🪨'), look:"big boulders or rocks", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xforest", n:"a forest", t:0, g:"park", d:() => EM('🌲🌲',24), look:"a forest or woods", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xjungle", n:"a jungle", t:1, g:"park", d:() => EM('🌴')+BADGE('#2f5a3a','🌿'), look:"dense tropical jungle", tip:"Tropical roads in Southeast Asia, Africa and South America."},
+  {id:"xdesert", n:"a desert", t:1, g:"sand", d:() => EM('🏜️'), look:"a desert landscape", tip:"The Middle East, North Africa, Australia and the US Southwest."},
+  {id:"xgrazinganimalsinafield", n:"grazing animals in a field", t:0, g:"park", d:() => EM('🐄')+BADGE('#6fc27b','🌾'), look:"cows, sheep or horses grazing in a field", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xvegetablegarden", n:"a vegetable garden", t:1, g:"park", d:() => EM('🥬')+BADGE('#a07850','▤'), look:"a vegetable patch or allotment", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xislandinthedistance", n:"an island in the distance", t:1, g:"sea", d:() => EM('🏝️'), look:"an island visible across the water", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xrockycoastline", n:"a rocky coastline", t:1, g:"sea", d:() => EM('🌊')+BADGE('#a8a29a','🪨'), look:"a rocky coast with waves", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xsandytrack", n:"a sandy track", t:1, g:"sand", d:() => EM('🛤️')+BADGE('#d8c08a'), look:"a sandy track or road", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xmountainroad", n:"a mountain road", t:1, g:"park", d:() => EM('⛰️')+BADGE('#7b8089','〰'), look:"a road climbing through mountains", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xgrassverge", n:"a grass verge", t:0, g:"street", d:() => EM('🌿')+BADGE('#7b8089','▬'), look:"a strip of grass beside a road", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xploughedfield", n:"a ploughed field", t:1, g:"park", d:() => EM('🟫')+BADGE('#a07850','≋'), look:"a ploughed farm field", tip:"Leave the city: countryside and scenic roads."},
+  {id:"xpalmlinedroad", n:"a palm-lined road", t:1, g:"sand", d:() => EM('🌴🌴',24), look:"a road lined with palm trees", tip:"Los Angeles, Florida and tropical cities."},
+  {id:"xpigeons", n:"pigeons", t:0, g:"plaza", d:() => EM('🕊️'), look:"pigeons", tip:"Busy city streets and squares."},
+  {id:"xsheep", n:"sheep", t:1, g:"park", d:() => EM('🐑'), look:"sheep", tip:"Country roads in the UK, Ireland and New Zealand."},
+  {id:"xstreetvendor", n:"a street vendor", t:0, g:"street", d:() => EM('🧑‍🍳')+BADGE('#ff7a1a','🛒'), look:"someone selling things on the street", tip:"Busy city streets in the daytime."},
+  {id:"xcrowdofpeople", n:"a crowd of people", t:0, g:"plaza", d:() => EM('👥'), look:"lots of people together", tip:"Busy city streets in the daytime."},
+  {id:"xconstructionworker", n:"a construction worker", t:0, g:"street", d:() => EM('👷'), look:"a worker in a hard hat or hi-vis vest", tip:"Busy city streets in the daytime."},
+  {id:"xpeopleatabusstop", n:"people at a bus stop", t:0, g:"street", d:() => EM('🚏')+BADGE('#f2c230','👥'), look:"people waiting at a bus stop", tip:"Busy city streets in the daytime."},
+  {id:"xsomeonesittingonabench", n:"someone sitting on a bench", t:0, g:"park", d:() => EM('🪑')+BADGE('#2b6fd1','🧍'), look:"a person sitting on a bench", tip:"Busy city streets in the daytime."},
+  {id:"xmotorcyclistwithahelmet", n:"a motorcyclist with a helmet", t:0, g:"street", d:() => EM('🏍️')+BADGE('#222','⛑'), look:"someone riding a motorbike wearing a helmet", tip:"Busy city streets in the daytime."},
+  {id:"xpeoplecrossingtheroad", n:"people crossing the road", t:0, g:"street", d:() => EM('🚶')+BADGE('#f2f2ef','▤'), look:"people crossing a road", tip:"Busy city streets in the daytime."},
+  {id:"xindianflag", n:"an Indian flag", t:1, g:"plaza", d:() => flagOn(F3h('#ff9933','#fff','#138808',C(15,10,2.4,'none',K('#000080',.8)))), look:"the flag of India (saffron, white and green with a blue wheel)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xgermanflag", n:"a German flag", t:1, g:"plaza", d:() => flagOn(F3h('#000','#dd0000','#ffce00')), look:"the flag of Germany (black, red, gold)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xfrenchflag", n:"a French flag", t:1, g:"plaza", d:() => flagOn(F3v('#0055a4','#fff','#ef4135')), look:"the flag of France (blue, white, red stripes)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xitalianflag", n:"an Italian flag", t:1, g:"plaza", d:() => flagOn(F3v('#009246','#fff','#ce2b37')), look:"the flag of Italy (green, white, red)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xspanishflag", n:"a Spanish flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#aa151b')+R(0,5,30,10,'#f1bf00')), look:"the flag of Spain (red, yellow, red)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xaustralianflag", n:"an Australian flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#012169')+UJ()+T(22,15,7,'✦')+T(7,17,5,'✦')), look:"the flag of Australia (blue with the Union Jack and white stars)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xchineseflag", n:"a Chinese flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#de2910')+T(6,9,7,'★','#ffde00')), look:"the flag of China (red with yellow stars)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xrussianflag", n:"a Russian flag", t:1, g:"plaza", d:() => flagOn(F3h('#fff','#0039a6','#d52b1e')), look:"the flag of Russia (white, blue, red)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xeuropeanunionflag", n:"a European Union flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#003399')+rows(12,i=>C(15+6*Math.cos(i*Math.PI/6),10+6*Math.sin(i*Math.PI/6),.8,'#ffcc00'))), look:"the European Union flag (blue with a ring of yellow stars)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xswissflag", n:"a Swiss flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#da291c')+R(13,4,4,12,'#fff')+R(9,8,12,4,'#fff')), look:"the flag of Switzerland (red with a white cross)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xdutchflag", n:"a Dutch flag", t:1, g:"plaza", d:() => flagOn(F3h('#ae1c28','#fff','#21468b')), look:"the flag of the Netherlands (red, white, blue)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xswedishflag", n:"a Swedish flag", t:1, g:"plaza", d:() => flagOn(FN('#006aa7','#fecc00')), look:"the flag of Sweden (blue with a yellow cross)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xukrainianflag", n:"a Ukrainian flag", t:1, g:"plaza", d:() => flagOn(F2h('#0057b7','#ffd700')), look:"the flag of Ukraine (blue over yellow)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xgreekflag", n:"a Greek flag", t:1, g:"plaza", d:() => flagOn(rows(9,i=>R(0,i*2.22,30,2.22,i%2?'#fff':'#0d5eaf'))+R(0,0,11,11.1,'#0d5eaf')+R(4.4,0,2.2,11.1,'#fff')+R(0,4.4,11,2.2,'#fff')), look:"the flag of Greece (blue and white stripes with a cross)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xirishflag", n:"an Irish flag", t:1, g:"plaza", d:() => flagOn(F3v('#169b62','#fff','#ff883e')), look:"the flag of Ireland (green, white, orange)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xargentineflag", n:"an Argentine flag", t:1, g:"plaza", d:() => flagOn(F3h('#74acdf','#fff','#74acdf',C(15,10,2,'#f6b40e'))), look:"the flag of Argentina (light blue and white with a sun)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xsouthafricanflag", n:"a South African flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,10,'#e03c31')+R(0,10,30,10,'#001489')+P('M0 0h5l11 8h14v4H16L5 20H0z','#fff')+P('M0 1.6h3.4L14.6 9H30v2H14.6L3.4 18.4H0z','#007749')+P('M0 3l9 7-9 7z','#ffb612')+P('M0 4.6l7 5.4-7 5.4z','#000')), look:"the flag of South Africa (a colourful Y shape)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xisraeliflag", n:"an Israeli flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#fff')+R(0,2.2,30,2.4,'#0038b8')+R(0,15.4,30,2.4,'#0038b8')+T(15,12.6,8,'✡','#0038b8')), look:"the flag of Israel (white with blue stripes and a Star of David)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xthaiflag", n:"a Thai flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#a51931')+R(0,3.33,30,13.33,'#f4f5f8')+R(0,6.67,30,6.67,'#2d2a4a')), look:"the flag of Thailand (red, white and blue stripes)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xscottishflag", n:"a Scottish flag", t:1, g:"plaza", d:() => flagOn(R(0,0,30,20,'#005eb8')+P('M0 0l30 20M30 0L0 20','none',K('#fff',3))), look:"the flag of Scotland (blue with a white X)", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xrainbowflag", n:"a rainbow flag", t:1, g:"plaza", d:() => flagOn(rows(6,i=>R(0,i*3.33,30,3.34,['#e40303','#ff8c00','#ffed00','#008026','#004dff','#750787'][i]))), look:"a rainbow flag", tip:"Go to that country: government buildings, hotels and embassies fly flags."},
+  {id:"xneonsign", n:"a neon sign", t:1, g:"street", d:() => EM('🏮')+BADGE('#e91e63','✨'), look:"a glowing neon sign", tip:"Hong Kong, Tokyo and Las Vegas."},
+  {id:"xgiantledscreen", n:"a giant LED screen", t:1, g:"plaza", d:() => EM('📺')+BADGE('#2b6fd1','▦'), look:"a giant digital screen on a building", tip:"Times Square, Shibuya and Piccadilly."},
+  {id:"xelectionposter", n:"an election poster", t:1, g:"street", d:() => EM('🗳️'), look:"a poster or banner for an election candidate or party", tip:"Busy shopping streets and main roads."},
+  {id:"xfilmposter", n:"a film poster", t:1, g:"street", d:() => EM('🎬'), look:"a poster advertising a film", tip:"Busy shopping streets and main roads."},
+  {id:"xforsalesign", n:"a For Sale sign", t:0, g:"street", d:() => SQ('#d7261e','SALE','#fff',8)+BADGE('#f2f2ef','🏠'), look:"a For Sale sign outside a house or property", tip:"Busy shopping streets and main roads."},
+  {id:"xforrentsign", n:"a For Rent sign", t:0, g:"street", d:() => SQ('#2b6fd1','RENT','#fff',8), look:"a To Let or For Rent sign", tip:"Busy shopping streets and main roads."},
+  {id:"xopensign", n:"an OPEN sign", t:0, g:"street", d:() => SQ('#d7261e','OPEN','#fff',8), look:"an OPEN sign in a shop window", tip:"Busy shopping streets and main roads."},
+  {id:"xhandpaintedshopsign", n:"a hand-painted shop sign", t:1, g:"street", d:() => EM('🖌️')+BADGE('#ff7a1a','▬'), look:"a shop sign painted by hand", tip:"Busy shopping streets and main roads."},
+  {id:"xadvertpaintedonawall", n:"an advert painted on a wall", t:1, g:"street", d:() => EM('🧱')+BADGE('#2b6fd1','AD'), look:"an advertisement painted directly on a wall", tip:"Indian towns and highways."},
+  {id:"xgreenpharmacycross", n:"a green pharmacy cross", t:1, g:"street", d:() => R(17,7,30,30,'#fff',3)+R(29,10,6,24,'#2f9e44')+R(20,19,24,6,'#2f9e44'), look:"a green cross sign of a pharmacy", tip:"France, Spain, Italy and Germany."},
+  {id:"xsigninchinese", n:"a sign in Chinese", t:1, g:"street", d:() => GSN('#d7261e','中文','','#fff'), look:"a sign written in Chinese characters", tip:"China, Taiwan, Hong Kong, Singapore and Chinatowns."},
+  {id:"xsigninarabic", n:"a sign in Arabic", t:1, g:"street", d:() => GSN('#2f9e44','عربي','','#fff'), look:"a sign written in Arabic script", tip:"The Middle East and North Africa."},
+  {id:"xsignincyrillic", n:"a sign in Cyrillic", t:1, g:"street", d:() => GSN('#2b6fd1','ДА','','#fff'), look:"a sign written in the Cyrillic alphabet", tip:"Russia, Ukraine, Serbia, Bulgaria and Central Asia."},
+  {id:"xsigninhindi", n:"a sign in Hindi", t:1, g:"street", d:() => GSN('#ff9933','हिंदी','','#fff'), look:"a sign written in Devanagari (Hindi or Marathi)", tip:"North India."},
+  {id:"xsigninthai", n:"a sign in Thai", t:1, g:"street", d:() => GSN('#2d2a4a','ไทย','','#fff'), look:"a sign written in Thai script", tip:"Thailand."},
+  {id:"xsigninjapanese", n:"a sign in Japanese", t:1, g:"street", d:() => GSN('#fff','日本','','#bc002d'), look:"a sign written in Japanese", tip:"Japan."},
+  {id:"xsigninkorean", n:"a sign in Korean", t:1, g:"street", d:() => GSN('#fff','한국','','#0047a0'), look:"a sign written in Korean (Hangul)", tip:"South Korea."},
+  {id:"xsigninhebrew", n:"a sign in Hebrew", t:1, g:"street", d:() => GSN('#0038b8','עברית','','#fff'), look:"a sign written in Hebrew", tip:"Israel."},
+  {id:"xsigningreek", n:"a sign in Greek", t:1, g:"street", d:() => GSN('#0d5eaf','ΓΕΙΑ','','#fff'), look:"a sign written in the Greek alphabet", tip:"Greece and Cyprus."},
+  {id:"xsignintamil", n:"a sign in Tamil", t:1, g:"street", d:() => GSN('#d7261e','தமிழ்','','#fff'), look:"a sign written in Tamil script", tip:"Tamil Nadu, Sri Lanka and Singapore."},
+  {id:"xsigninbengali", n:"a sign in Bengali", t:1, g:"street", d:() => GSN('#006a4e','বাংলা','','#fff'), look:"a sign written in Bengali script", tip:"Bangladesh and West Bengal."},
+  {id:"xmcdonalds", n:"a McDonald's", t:0, g:"street", d:() => SHP('#efe7da','#da291c','McDONALD’S','🍟','#ffc72c'), look:"a McDonald's restaurant or its golden arches sign", tip:"Big cities, malls and highways."},
+  {id:"xkfc", n:"a KFC", t:0, g:"street", d:() => SHP('#efe7da','#a3080c','KFC','🍗','#fff'), look:"a KFC restaurant or sign", tip:"Big cities, malls and highways."},
+  {id:"xstarbucks", n:"a Starbucks", t:1, g:"street", d:() => SHP('#efe7da','#00704a','STARBUCKS','☕','#fff'), look:"a Starbucks café or its green logo", tip:"Big cities, malls and highways."},
+  {id:"xsubway", n:"a Subway", t:0, g:"street", d:() => SHP('#efe7da','#008c15','SUBWAY','🥪','#ffc600'), look:"a Subway sandwich shop sign", tip:"Big cities, malls and highways."},
+  {id:"xdominos", n:"a Domino's", t:0, g:"street", d:() => SHP('#efe7da','#006491','DOMINO’S','🍕','#fff'), look:"a Domino's Pizza shop or sign", tip:"Big cities, malls and highways."},
+  {id:"xpizzahut", n:"a Pizza Hut", t:1, g:"street", d:() => SHP('#efe7da','#ee3124','PIZZA HUT','🍕','#fff'), look:"a Pizza Hut restaurant or sign", tip:"Big cities, malls and highways."},
+  {id:"xburgerking", n:"a Burger King", t:1, g:"street", d:() => SHP('#efe7da','#d62300','BURGER KING','🍔','#f5ebdc'), look:"a Burger King restaurant or sign", tip:"Big cities, malls and highways."},
+  {id:"x7eleven", n:"a 7-Eleven", t:1, g:"street", d:() => SHP('#efe7da','#008061','7-ELEVEN','🏪','#fff'), look:"a 7-Eleven store", tip:"Big cities, malls and highways."},
+  {id:"xcocacolasign", n:"a Coca-Cola sign", t:0, g:"street", d:() => SHP('#efe7da','#f40009','Coca-Cola','🥤','#fff'), look:"a Coca-Cola sign, logo or fridge", tip:"Big cities, malls and highways."},
+  {id:"xpepsisign", n:"a Pepsi sign", t:0, g:"street", d:() => SHP('#efe7da','#004b93','PEPSI','🥤','#fff'), look:"a Pepsi sign or logo", tip:"Big cities, malls and highways."},
+  {id:"xshellpetrolstation", n:"a Shell petrol station", t:1, g:"street", d:() => SHP('#efe7da','#fbce07','SHELL','⛽','#dd1d21'), look:"a Shell petrol station or its yellow shell logo", tip:"Big cities, malls and highways."},
+  {id:"xikea", n:"an IKEA", t:1, g:"street", d:() => SHP('#efe7da','#0058a3','IKEA','🛋️','#ffdb00'), look:"an IKEA store", tip:"Big cities, malls and highways."},
+  {id:"xwalmart", n:"a Walmart", t:1, g:"street", d:() => SHP('#efe7da','#0071ce','WALMART','🛒','#ffc220'), look:"a Walmart store", tip:"US towns and cities."},
+  {id:"xtesco", n:"a Tesco", t:1, g:"street", d:() => SHP('#efe7da','#00539f','TESCO','🛒','#fff'), look:"a Tesco store", tip:"UK towns and cities."},
+  {id:"xcarrefour", n:"a Carrefour", t:1, g:"street", d:() => SHP('#efe7da','#004e9f','CARREFOUR','🛒','#fff'), look:"a Carrefour store", tip:"France, Spain and the Middle East."},
+  {id:"xaldiorlidl", n:"an Aldi or Lidl", t:1, g:"street", d:() => SHP('#efe7da','#0050aa','ALDI LIDL','🛒','#fff200'), look:"an Aldi or Lidl supermarket", tip:"Germany and across Europe."},
+  {id:"xcostacoffee", n:"a Costa Coffee", t:1, g:"street", d:() => SHP('#efe7da','#6d1f37','COSTA','☕','#fff'), look:"a Costa Coffee café", tip:"UK and the Middle East."},
+  {id:"xdunkin", n:"a Dunkin'", t:1, g:"street", d:() => SHP('#efe7da','#ff671f','DUNKIN’','🍩','#fff'), look:"a Dunkin' shop or sign", tip:"Big cities, malls and highways."},
+  {id:"xwesternunionsign", n:"a Western Union sign", t:1, g:"street", d:() => SHP('#efe7da','#ffdd00','WESTERN UNION','💸','#000'), look:"a Western Union sign", tip:"Big cities, malls and highways."},
+  {id:"xtoyotashowroom", n:"a Toyota showroom", t:1, g:"street", d:() => SHP('#efe7da','#eb0a1e','TOYOTA','🚗','#fff'), look:"a Toyota car showroom or service centre", tip:"Big cities, malls and highways."},
+  {id:"xhondashowroom", n:"a Honda showroom", t:1, g:"street", d:() => SHP('#efe7da','#cc0000','HONDA','🏍️','#fff'), look:"a Honda car or motorbike showroom", tip:"Big cities, malls and highways."},
+  {id:"xhyundaishowroom", n:"a Hyundai showroom", t:1, g:"street", d:() => SHP('#efe7da','#002c5f','HYUNDAI','🚗','#fff'), look:"a Hyundai car showroom", tip:"Big cities, malls and highways."},
+  {id:"xsamsungstore", n:"a Samsung store", t:1, g:"street", d:() => SHP('#efe7da','#1428a0','SAMSUNG','📱','#fff'), look:"a Samsung store or sign", tip:"Big cities, malls and highways."},
+  {id:"xnikestore", n:"a Nike store", t:1, g:"street", d:() => SHP('#efe7da','#111','NIKE ✓','👟','#fff'), look:"a Nike store or sign", tip:"Big cities, malls and highways."},
+  {id:"xadidasstore", n:"an Adidas store", t:1, g:"street", d:() => SHP('#efe7da','#111','ADIDAS','👟','#fff'), look:"an Adidas store or sign", tip:"Big cities, malls and highways."},
+  {id:"xzara", n:"a Zara", t:1, g:"street", d:() => SHP('#efe7da','#111','ZARA','👗','#fff'), look:"a Zara clothes shop", tip:"Big cities, malls and highways."},
+  {id:"xhandm", n:"an H&M", t:1, g:"street", d:() => SHP('#efe7da','#e50010','H&M','👕','#fff'), look:"an H&M clothes shop", tip:"Big cities, malls and highways."},
+  {id:"xjioorairtelshop", n:"a Jio or Airtel shop", t:1, g:"street", d:() => SHP('#efe7da','#0f3cc9','JIO AIRTEL','📶','#fff'), look:"a Jio or Airtel mobile store or sign", tip:"Indian cities."},
+  {id:"xcafcoffeeday", n:"a Café Coffee Day", t:1, g:"street", d:() => SHP('#efe7da','#d6001c','CCD','☕','#fff'), look:"a Café Coffee Day café", tip:"Indian cities."},
+  {id:"xhaldirams", n:"a Haldiram's", t:1, g:"street", d:() => SHP('#efe7da','#d7261e','HALDIRAM’S','🍬','#fff'), look:"a Haldiram's sweet shop or restaurant", tip:"North Indian cities."}
 ];
 const BY = Object.fromEntries(O.map(o => [o.id, o]));
 const spr = o => `<span class="spr g-${o.g}"><svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#sh)">${o.d()}</g></svg></span>`;
@@ -1065,7 +1562,7 @@ async function snapStreet(full) {
 /* ---------- AI referee (Gemini or Claude, called straight from this page) ---------- */
 const DEF = {gemini: 'gemini-flash-lite-latest', claude: 'claude-haiku-5-5'};   // Flash-Lite answers fast: a yes/no photo check doesn't need long thinking
 const HELP = {
-  free: 'Nothing to set up: Street Spotter checks your photos for you, free, within fair-use limits. If it is ever busy, you can still log a find unverified (half points), or add your own key here.',
+  free: 'Nothing to set up: ItemGuessr checks your photos for you, free, within fair-use limits. If it is ever busy, you can still log a find unverified (half points), or add your own key here.',
   gemini: 'Free: open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, sign in with Google and create an API key. No card needed; free keys have daily limits.',
   claude: 'Use a Claude API key from <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>. It is pay-as-you-go; a check with Claude Haiku costs well under a cent.'
 };
@@ -1369,7 +1866,7 @@ function showResults() {
     const host = NET.role === 'host' && NET.code === G0.code, guest = NET.role === 'guest' && NET.code === G0.code;
     $('#rTitle').textContent = G0.mode === 'bingo' && G0.bw ? bgTitle() : G0.early ? 'Party ended' : 'Party results';
     $('#rScore').textContent = (mine ? mine.score : G0.score || 0).toLocaleString();
-    $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', dvm ? `${mine ? mine.finds : 0} first-place votes` : G0.mode === 'bingo' ? bgSub() : `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
+    $('#rSub').textContent = [k >= 0 && st.length > 1 ? `You came ${ord(k + 1)} of ${st.length}` : '', dvm ? `${mine ? mine.finds : 0} top votes` : G0.mode === 'bingo' ? bgSub() : `${mine ? mine.finds : got.length} of ${G0.rounds} found`, G0.endMsg || ''].filter(Boolean).join(' · ');
     $('#rStand').innerHTML = st.map(p => `<li${p.id === G0.me ? ' class="you"' : ''}><span>${ESC(p.name)}${p.id === G0.me ? ' (you)' : ''}</span><small>${dvm ? `${p.finds} ★` : G0.mode === 'bingo' ? `${G0.kind === 'team' ? `${TEAMS[p.team].n} · ` : ''}${p.finds} squares` : `${p.finds} found`}</small><b>${p.score.toLocaleString()}</b></li>`).join('');
     $('#rStand').hidden = !st.length; $('#rLogH').hidden = !L.length;
     const gal = G0.gallery || [];
@@ -1396,10 +1893,10 @@ function showResults() {
   show('#ovResults');
 }
 function resultText() {
-  if (G0.party) return [G0.mode === 'bingo' ? `Street Spotter ${G0.kind === 'team' ? 'team bingo' : 'bingo'}: ${G0.bw ? bgTitle() : 'game over'}` : `Street Spotter party, ${G0.rounds} rounds`, ...standings().map((p, k) => G0.mode === 'bingo' ? `${k + 1}. ${p.name}: ${p.finds} squares` : `${k + 1}. ${p.name}: ${p.score.toLocaleString()} pts (${p.finds} found)`),
+  if (G0.party) return [G0.mode === 'bingo' ? `ItemGuessr ${G0.kind === 'team' ? 'team bingo' : 'bingo'}: ${G0.bw ? bgTitle() : 'game over'}` : `ItemGuessr party, ${G0.rounds} rounds`, ...standings().map((p, k) => G0.mode === 'bingo' ? `${k + 1}. ${p.name}: ${p.finds} squares` : `${k + 1}. ${p.name}: ${p.score.toLocaleString()} pts (${p.finds} found)`),
     ...G0.log.filter(x => x.status === 'found' && x.spot).map(x => `${x.v ? '✓' : '•'} I found ${x.o.n} in ${fmt(x.sec * 1000)}: ${spotURL(x.spot)}`)].join('\n');
   const got = G0.log.filter(x => x.status === 'found').length;
-  return [`Street Spotter: ${G0.score.toLocaleString()} pts (${got}/${G0.rounds} found)`, ...G0.log.map(x => x.status === 'found' && x.spot
+  return [`ItemGuessr: ${G0.score.toLocaleString()} pts (${got}/${G0.rounds} found)`, ...G0.log.map(x => x.status === 'found' && x.spot
     ? `${x.v ? '✓' : '•'} ${cap(x.o.n)} in ${fmt(x.sec * 1000)}: ${spotURL(x.spot)}`
     : `✗ ${cap(x.o.n)}: gave up`)].join('\n');
 }
@@ -1482,13 +1979,14 @@ GS.wait = new Promise(done => {
   document.head.appendChild(s);
   setTimeout(() => end('failed'), 12000);
 });
-function gFail() {   // the key was refused (e.g. this copy isn't on the website): carry on with Mapillary
+const gQuota = e => /OVER_QUERY_LIMIT|REQUEST_DENIED|quota|limit/i.test(String(e && (e.code || e.message || e)));
+function gFail(quota) {   // the key was refused, or today's quota ran out: carry on with Mapillary
   if (GS.state === 'failed') return;
   const was = curImg && curImg.g;
   GS.state = 'failed'; GS.pano = null; $('#pano').innerHTML = '';
   if (was) { curImg = null; stage.classList.remove('has-img'); $('#empty').hidden = false; setMode('map'); if (G0 && G0.state === 'hunt') render(); }
   addCoverage(); renderStart();
-  toast(mlyToken() ? "Google Street View isn't available here, so the game switched to Mapillary." : "Google Street View isn't available here. Add a Mapillary token in Setup to use free street photos instead.");
+  toast(mlyToken() ? (quota ? 'Google Street View is busy today, so the game switched to Mapillary photos.' : "Google Street View isn't available here, so the game switched to Mapillary.") : "Google Street View isn't available here. Add a Mapillary token in Setup to use free street photos instead.");
 }
 function gPano() {
   if (GS.pano) return GS.pano;
@@ -1534,6 +2032,7 @@ async function snapGoogle(full) {
   const r = await fetch(u);
   if (!r.ok) {
     const t = await r.text().catch(() => '');
+    if (r.status === 429 || (r.status === 403 && /quota|limit/i.test(t))) { gFail(true); throw Object.assign(new Error('Google Street View is busy today. Find it again in the Mapillary photos.'), {user: true}); }
     throw Object.assign(new Error(r.status === 403 && /not activated|not authorized|API/i.test(t) ? 'Turn on the Street View Static API for your Google key, then try again.' : "Couldn't grab the Street View photo. Try again."), {user: true});
   }
   const bmp = await createImageBitmap(await r.blob());
@@ -1611,7 +2110,7 @@ async function onMapClick(e) {
   if (useG()) {
     toast('Looking for Street View here…');
     let pano = '';
-    try { pano = await nearestPano(e.lngLat.lat, e.lngLat.lng); } catch (err) { toast("Couldn't reach Google Street View. Try again."); return; }
+    try { pano = await nearestPano(e.lngLat.lat, e.lngLat.lng); } catch (err) { if (gQuota(err)) gFail(true); else toast("Couldn't reach Google Street View. Try again."); return; }
     if (pano) openPano(pano); else toast('No Street View right there. Tap closer to a road.');
     return;
   }
@@ -1630,7 +2129,7 @@ async function goHotspot(h) {
     const g = useG(), id = g ? await nearestPano(h[1], h[2], 400) : await nearestImage(h[1], h[2]);
     await wait(2000);
     if (id) (g ? openPano : openImage)(id); else toast(`No street photos right at ${h[0]}. ${cap(TAP())} nearby.`);
-  } catch (e) { toast(useG() ? "Couldn't reach Google Street View. Try again." : mlyMsg(e)); }
+  } catch (e) { if (useG() && gQuota(e)) gFail(true); else toast(useG() ? "Couldn't reach Google Street View. Try again." : mlyMsg(e)); }
 }
 if (window.maplibregl) {
   mapG = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [40, 20], zoom: 1.3, attributionControl: {compact: true}, dragRotate: false, pitchWithRotate: false,
@@ -2266,8 +2765,8 @@ async function dvRefPic(s) {   // the host fetches the reference photo once and 
 }
 async function dvStart() {
   const H = NET.H; if (H.loading) return;
-  if (livePs().length < 3) { $('#lbWait').textContent = 'Déjà View needs at least 3 players.'; return; }
-  if (!useG()) { $('#lbWait').textContent = 'Déjà View needs Google Street View, which only works on your website.'; return; }
+  if (livePs().length < 2) { $('#lbWait').textContent = 'Déjà View needs at least 2 players.'; return; }
+  if (!useG()) { $('#lbWait').textContent = "Déjà View needs Google Street View, which isn't available right now."; return; }
   for (const [id, P] of NET.players) if (P.gone) NET.players.delete(id); else Object.assign(P, {score: 0, finds: 0});
   Object.assign(H, {mode: 'dv', plan: new Array(NET.cfg.rounds).fill(0), used: new Set(), i: 0, tb: false, tied: []});
   $('#lbWait').textContent = 'Loading the first picture…';
@@ -2310,7 +2809,8 @@ function dvVote() {
 function dvBallot(P, d) {
   const H = NET.H; if (!H || H.mode !== 'dv' || H.state !== 'vote' || (d.i | 0) !== H.i || !P.list) return;
   P.ballot = (Array.isArray(d.order) ? d.order : []).map(String).filter((k, j, a) => P.list.includes(k) && a.indexOf(k) === j);
-  if (d.lock && P.ballot.length === P.list.length) { P.lock = true; P.st = 'found'; }
+  P.stars = P.list.length === 1 ? Math.max(0, Math.min(5, d.stars | 0)) : 0;
+  if (d.lock && P.ballot.length === P.list.length && (P.list.length > 1 || P.stars)) { P.lock = true; P.st = 'found'; }
   hostLobby();
 }
 function dvReveal() {
@@ -2319,6 +2819,7 @@ function dvReveal() {
   for (const e of H.ents) { pts[e.pid] = 0; top[e.pid] = 0; }
   for (const P of NET.players.values()) {   // rank 1 is worth as many points as there were photos to rank; last place is worth 1
     if (!P.list) continue; const L = P.list.length;
+    if (L === 1) { const e = H.ents.find(x => x.k === (P.ballot || [])[0]); if (e && P.stars) { pts[e.pid] += P.stars; if (P.stars === 5) top[e.pid]++; } continue; }   // one photo to judge: its 1-5 star rating is the points
     (P.ballot || []).forEach((k, r) => { const e = H.ents.find(x => x.k === k); if (e) { pts[e.pid] += L - r; if (r === 0) top[e.pid]++; } });
   }
   for (const e of H.ents) { const P = NET.players.get(e.pid); if (P) { P.rp = pts[e.pid]; P.score += pts[e.pid]; P.finds += top[e.pid]; } }
@@ -2389,28 +2890,39 @@ function onDvOk(d) {
 function onDvVote(d) {
   if (!G0 || G0.mode !== 'dv' || (d.i | 0) !== G0.i) return;
   const list = (Array.isArray(d.list) ? d.list : []).slice(0, 12).map(e => ({k: String(e && e.k || '').slice(0, 6), pic: okImg(e && e.pic, 4e5)})).filter(e => e.k && e.pic);
-  Object.assign(G0, {vote: list, order: [], state: list.length ? 'vote' : 'voted', endAt: Date.now() + num(d.left, 2e5), warn: 0, timeUp: false, lock: false});
+  Object.assign(G0, {vote: list, order: [], stars: 0, state: list.length ? 'vote' : 'voted', endAt: Date.now() + num(d.left, 2e5), warn: 0, timeUp: false, lock: false});
   stopCountdown(); $('#congrats').hidden = true; $('#searchPanel').hidden = true;
   render(); if (list.length) { drawVote(); show('#ovVote'); } else toast(num(d.n, 20) ? 'Only your own photo to vote on this round.' : 'Nobody submitted a photo this round.');
 }
 function drawVote() {
   $('#vRef').src = G0.ref;
+  const one = G0.vote.length === 1;
+  $('#vTitle').textContent = one ? 'Rate the lookalike' : 'Rank the lookalikes';
+  $('#vHelp').innerHTML = one ? 'How well does this photo match the picture? <b>Tap 1 to 5 stars.</b>' : 'Tap the photos in order: <b>best match first</b>. Tap a numbered photo to take it back.';
+  if (one) {
+    const e = G0.vote[0], n = G0.stars || 0;
+    $('#vGrid').innerHTML = `<div class="vone"><img src="${e.pic}" alt="The other player's photo"><div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(k => `<button data-star="${k}" aria-pressed="${n >= k}" aria-label="${k} star${k > 1 ? 's' : ''}">★</button>`).join('')}</div></div>`;
+    $('#bVLock').disabled = !n; $('#bVLock').textContent = n ? 'Lock in my rating' : 'Pick a rating to lock in';
+    return;
+  }
   $('#vGrid').innerHTML = G0.vote.map(e => { const r = G0.order.indexOf(e.k); return `<button class="${r >= 0 ? 'on' : ''}" data-k="${ESC(e.k)}" aria-label="${r >= 0 ? `Ranked ${r + 1}` : 'Not ranked yet'}"><img src="${e.pic}" alt="">${r >= 0 ? `<b>${r + 1}</b>` : ''}</button>`; }).join('');
   $('#bVLock').disabled = G0.order.length !== G0.vote.length;
   $('#bVLock').textContent = G0.order.length === G0.vote.length ? 'Lock in my vote' : `Rank all ${G0.vote.length} to lock in`;
 }
 function sendBallot(lock) {
-  const m = {t: 'dv_ballot', i: G0.i, order: G0.order, lock: !!lock};
+  const m = {t: 'dv_ballot', i: G0.i, order: G0.order, stars: G0.stars || 0, lock: !!lock};
   if (NET.role === 'host') { const P = NET.players.get('h'); if (P) dvBallot(P, m); }
   else if (NET.conn && NET.conn.open) try { NET.conn.send(m); } catch (e) {}
 }
 $('#vGrid').onclick = e => {
+  const st = e.target.closest('button[data-star]');
+  if (st && G0 && G0.state === 'vote' && G0.vote.length === 1) { G0.stars = +st.dataset.star; G0.order = [G0.vote[0].k]; drawVote(); sendBallot(false); return; }
   const b = e.target.closest('button[data-k]'); if (!b || !G0 || G0.state !== 'vote') return;
   const k = b.dataset.k, r = G0.order.indexOf(k);
   if (r >= 0) G0.order.splice(r, 1); else G0.order.push(k);
   drawVote(); sendBallot(false);
 };
-$('#bVClear').onclick = () => { if (!G0 || G0.state !== 'vote') return; G0.order = []; drawVote(); sendBallot(false); };
+$('#bVClear').onclick = () => { if (!G0 || G0.state !== 'vote') return; G0.order = []; G0.stars = 0; drawVote(); sendBallot(false); };
 $('#bVLock').onclick = () => { if (!G0 || G0.state !== 'vote' || G0.order.length !== G0.vote.length) return; sendBallot(true); G0.state = 'voted'; hide('#ovVote'); render(); };
 function onDvReveal(d) {
   if (!G0 || G0.mode !== 'dv' || (d.i | 0) !== G0.i) return;
@@ -2443,7 +2955,7 @@ function renderDv() {
   let h = '';
   if (st === 'search' || st === 'submitted') h = `<div class="res">${ref}<div class="msg"><h2>${st === 'submitted' ? 'Submitted ✓' : g.tb ? 'Tie-break!' : 'Find a place like this'}</h2><p>${st === 'submitted' ? `You can still change it until voting starts.${waiting ? ` ${waiting} still searching.` : ''}` : 'Go anywhere in the world and line up a view that looks like this picture. The exact spot counts too.'}</p></div></div><div class="acts">${endB}<button class="b go${curImg && !g.lock && !g.sending ? '' : ' dim'}" id="bDvSub">${g.sending ? 'Sending…' : st === 'submitted' ? 'Submit again' : 'Submit this view'}</button></div>`;
   else if (st === 'spec') h = `<div class="res">${ref}<div class="msg"><h2>Tie-break</h2><p>${g.names.map(ESC).join(' and ')} are searching for a match. You'll help vote when they're done.</p></div></div><div class="acts">${endB}</div>`;
-  else if (st === 'vote' || st === 'voted') h = `<div class="res">${ref}<div class="msg"><h2>${st === 'voted' ? 'Vote locked in' : 'Time to vote'}</h2><p>${st === 'voted' ? `Waiting for the others.${waiting ? ` ${waiting} still voting.` : ''}` : 'Rank the lookalikes, best match first.'}</p></div></div><div class="acts">${endB}${st === 'vote' ? '<button class="b go" id="bDvVote">Open the vote</button>' : ''}</div>`;
+  else if (st === 'vote' || st === 'voted') h = `<div class="res">${ref}<div class="msg"><h2>${st === 'voted' ? 'Vote locked in' : 'Time to vote'}</h2><p>${st === 'voted' ? `Waiting for the others.${waiting ? ` ${waiting} still voting.` : ''}` : (G0.vote && G0.vote.length === 1 ? 'Rate the other photo from 1 to 5 stars.' : 'Rank the lookalikes, best match first.')}</p></div></div><div class="acts">${endB}${st === 'vote' ? '<button class="b go" id="bDvVote">Open the vote</button>' : ''}</div>`;
   else if (st === 'between') { const w = (g.res || [])[0]; h = `<div class="res">${ref}<div class="msg"><h2>${w ? `${ESC(w.name)} wins the round` : 'Round over'}</h2><p>The picture was ${ESC(g.place || '')}.</p></div></div><div class="acts"><button class="b go" id="bDvRev">See the results</button></div>`; }
   $('#dock').innerHTML = `<div class="dw">${h}</div>`;
   partyClock();
@@ -2463,7 +2975,7 @@ $('#dock').addEventListener('click', e => {
    'bingo' = everyone for themselves on a 5×5 card; 'team' = Red vs Blue (1 to 3 a side) on a 7×7 card. */
 const isBg = m => m === 'bingo' || m === 'team';
 const BG_SECS = [900, 1800, 3600];
-const BG_KIND = {bingo: {z: 5, mix: [11, 10, 4]}, team: {z: 7, mix: [20, 20, 9]}};
+const BG_KIND = {bingo: {z: 5, mix: [13, 12]}, team: {z: 7, mix: [25, 24]}};   // common and uncommon only: no square should stall a game
 const TEAMS = {A: {n: 'Red team', c: '#ef4444'}, B: {n: 'Blue team', c: '#3b82f6'}};
 const BG_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#64748b', '#84cc16', '#06b6d4', '#d946ef'];
 const teamCount = ps => ({A: ps.filter(p => (p.team || 'A') === 'A').length, B: ps.filter(p => p.team === 'B').length});
@@ -2897,7 +3409,7 @@ function renderLobby() {
   $('#lbInvite').hidden = !web; $('#lbLink').value = web ? `${location.href.split('#')[0]}#join-${NET.code}` : '';
   $('#bLbCopy').textContent = canShare() ? 'Share link' : 'Copy link';
   $('#lbHow').innerHTML = host
-    ? (web ? 'Send your friends this link, or tell them the code. Keep this page open while they join.' : 'Tell your friends the code. They open Street Spotter on their own phone or computer, tap <b>Join a party</b> and type it in. Keep this page open while they join.')
+    ? (web ? 'Send your friends this link, or tell them the code. Keep this page open while they join.' : 'Tell your friends the code. They open ItemGuessr on their own phone or computer, tap <b>Join a party</b> and type it in. Keep this page open while they join.')
     : (web ? 'More friends can join with this link or the code.' : 'More friends can join with this code.');
   $('#lbCount').textContent = `(${ps.length})`;
   const tm = NET.cfg.mode === 'team';
@@ -2915,9 +3427,9 @@ function renderLobby() {
     : tm ? "Two teams share a 7×7 lockout card: whoever spots a square first claims it, and the other team can't take it. First team to a full row, column or diagonal wins. If every line gets blocked, first team to 25 squares wins. Up to 3 a side; tap a team to switch."
     : bg ? "A 5×5 lockout card: whoever spots a square first claims it, and nobody else can take it. First to a full row, column or diagonal wins. If every line gets blocked, first to 13 squares wins."
     : 'Everyone hunts for the same object at the same time. First to find it gets a bonus.';
-  $('#bLbStart').disabled = (dv && ps.length < 3) || (tm && !tOK);
+  $('#bLbStart').disabled = (dv && ps.length < 2) || (tm && !tOK);
   const tWhy = tc.A > 3 || tc.B > 3 ? 'Teams can have at most 3 players. Move someone across.' : 'Team bingo needs at least one player on each team.';
-  $('#lbWait').textContent = host ? (dv && ps.length < 3 ? `Déjà View needs at least 3 players (${ps.length} here).` : tm && !tOK ? tWhy : ps.length < 2 ? 'Waiting for friends to join. You can also start on your own.' : tm ? `Red ${tc.A} vs Blue ${tc.B}. Ready!` : `${ps.length} players ready.`)
+  $('#lbWait').textContent = host ? (dv && ps.length < 2 ? `Déjà View needs at least 2 players (${ps.length} here).` : tm && !tOK ? tWhy : ps.length < 2 ? 'Waiting for friends to join. You can also start on your own.' : tm ? `Red ${tc.A} vs Blue ${tc.B}. Ready!` : `${ps.length} players ready.`)
     : NET.phase !== 'lobby' ? "A game is on. You'll join the next one." : tm ? `Waiting for ${NET.host} to start Team bingo: Red ${tc.A} vs Blue ${tc.B}, ${NET.cfg.secs / 60} minutes.` : bg ? `Waiting for ${NET.host} to start Bingo: a 5×5 lockout card, ${NET.cfg.secs / 60} minutes.` : `Waiting for ${NET.host} to start ${dv ? 'Déjà View' : 'a scavenger hunt'}: ${NET.cfg.rounds} rounds, ${NET.cfg.secs / 60} minutes ${dv ? 'to search' : 'each'}.`;
   $('#bLbLeave').textContent = host ? 'Close party' : 'Leave';
   $('#lbFine').textContent = host
@@ -2987,7 +3499,7 @@ $('#lbList').onclick = e => {
 $('#bLbLeave').onclick = () => { leaveParty(); hide('#ovLobby'); renderStart(); show('#ovStart'); };
 $('#bLbCopy').onclick = async () => {
   const url = $('#lbLink').value, b = $('#bLbCopy');
-  if (canShare()) { try { await navigator.share({title: 'Street Spotter', text: `Join my Street Spotter party! Code ${NET.code}`, url}); } catch (e) {} return; }
+  if (canShare()) { try { await navigator.share({title: 'ItemGuessr', text: `Join my ItemGuessr party! Code ${NET.code}`, url}); } catch (e) {} return; }
   try { await navigator.clipboard.writeText(url); b.textContent = 'Copied!'; setTimeout(() => { b.textContent = 'Copy link'; }, 1600); }
   catch (e) { $('#lbLink').select(); }
 };
