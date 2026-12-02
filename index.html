@@ -2215,7 +2215,17 @@ const ROOM = c => `streetspotter-v1-${c.toLowerCase()}`;
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ABC[b % 32]).join('');
 const okCode = s => { const c = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 5 ? c : ''; };
-const cleanName = s => Array.from(String(s || '').replace(/[\u0000-\u001f\u007f<>"]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 16).join('').trim();
+/* chat and name filter: masks swear words and slurs (English and common Hindi ones, including l33t spellings) and removes links */
+const BAD_ANY = ['fuck', 'fuk', 'fck', 'nigg', 'bhenchod', 'behenchod', 'madarchod', 'chutiya', 'chutia', 'bhosdi', 'motherf'];   // rude wherever they appear in a word
+const BAD_START = ['shit', 'bitch', 'cunt', 'pussy', 'asshole', 'bastard', 'slut', 'whore', 'fag', 'retard', 'rapist', 'porn', 'wank', 'twat', 'penis', 'vagina', 'boob', 'tits', 'nazi', 'hitler', 'gaand', 'randi', 'harami', 'kamina', 'lund', 'chod'];
+const BAD_EXACT = ['kys', 'mc', 'bc', 'bsdk', 'rape', 'dick', 'cock', 'tit', 'kutta', 'ass', 'sex'];
+const LEET = {'0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's', '!': 'i'};
+const badWord = w => {
+  const t = w.toLowerCase().replace(/[013457@$!]/g, c => LEET[c]).replace(/[^a-z]/g, ''); if (!t) return false;
+  return [t, t.replace(/(.)\1+/g, '$1')].some(v => BAD_ANY.some(b => v.includes(b)) || BAD_START.some(b => v.startsWith(b)) || BAD_EXACT.includes(v));
+};
+const tidy = s => String(s).replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link]').replace(/\S+/g, w => badWord(w) ? '*'.repeat(Math.min(8, Array.from(w).length)) : w);
+const cleanName = s => Array.from(tidy(String(s || '').replace(/[\u0000-\u001f\u007f<>"]/g, '')).replace(/\s+/g, ' ').trim()).slice(0, 16).join('').trim();
 const byId = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(BY, id) ? BY[id] : null;
 const ord = n => n + ([11, 12, 13].includes(n % 100) ? 'th' : {1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th');
 const num = (v, max) => Math.max(0, Math.min(max, Math.round(+v || 0)));
@@ -3337,7 +3347,7 @@ function closeNet(delay = 0) {
 /* party chat: the host relays every line (and keeps the last 40 for people who join later).
    In Team bingo there's also a team channel that only goes to your own team. */
 const CH = {log: [], open: false, un: {all: 0, team: 0}, tab: 'all', peekT: 0};
-const cleanChat = s => Array.from(String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 200).join('').trim();
+const cleanChat = s => Array.from(tidy(String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ')).replace(/\s+/g, ' ').trim()).slice(0, 200).join('').trim();
 const teamChat = () => NET.cfg.mode === 'team';
 const myTeam = () => { const p = NET.lobby.find(x => x.id === NET.me); return p ? p.team || 'A' : 'A'; };
 function hostChat(P, d) {
@@ -3524,5 +3534,6 @@ const hj = /^#join-([A-Za-z0-9]{5})$/.exec(location.hash);
 if (hj) openJoin('join', hj[1]);
 })();
 </script>
+<script data-goatcounter="https://itemguessr.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
